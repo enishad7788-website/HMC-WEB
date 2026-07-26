@@ -301,16 +301,10 @@
                 <p class="text-blue-200 text-xs mt-1 font-medium"><span id="hero-course">Course</span> · <span id="hero-semester">Semester</span></p>
             </div>
             <div class="flex flex-col items-end gap-2">
-                <!-- Theme Toggle -->
-                <button id="theme-toggle" onclick="toggleTheme()" title="Toggle theme"
-                        class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition">
-                    <i id="theme-icon" class="fa-solid fa-moon text-white text-sm"></i>
-                </button>
-                <!-- Profile avatar in header -->
-                <div onclick="toggleProfileDropdown(event)"
-                     class="w-12 h-12 rounded-full bg-white/30 border-2 border-white/50 flex items-center justify-center cursor-pointer overflow-hidden">
-                    <i class="fa-solid fa-user text-white text-lg" id="header-avatar-icon"></i>
-                    <img id="header-avatar-img" style="display:none;" class="w-full h-full object-cover rounded-full">
+                <!-- Group Profile Image -->
+                <div class="w-16 h-16 rounded-full bg-white/20 border-2 border-white/50 flex items-center justify-center overflow-hidden shadow-lg relative">
+                    <i class="fa-solid fa-users text-white text-xl" id="group-avatar-icon"></i>
+                    <img id="group-avatar-img" style="display:none;" class="w-full h-full object-cover">
                 </div>
             </div>
         </div>
@@ -651,9 +645,16 @@
         <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-6"></div>
         <div class="flex justify-between items-center mb-6">
             <h2 class="text-xl font-black text-slate-800">My Profile</h2>
-            <button onclick="closeProfileOverlay()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 transition">
-                <i class="fa-solid fa-xmark text-sm"></i>
-            </button>
+            <div class="flex items-center gap-3">
+                <!-- Theme Toggle -->
+                <button id="theme-toggle" onclick="toggleTheme()" title="Toggle theme"
+                        class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center hover:bg-slate-200 transition text-slate-500">
+                    <i id="theme-icon" class="fa-solid fa-moon text-sm"></i>
+                </button>
+                <button onclick="closeProfileOverlay()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
         </div>
         
         <div class="flex flex-col items-center mb-6">
@@ -778,6 +779,7 @@
     let hallTicketsUnsubscribe, studyMaterialsUnsubscribe, timetableUnsubscribe;
     let internshipUnsubscribe, attendanceUnsubscribe, internalMarksUnsubscribe;
     let currentSectionResultsUnsubscribe, broadcastsUnsubscribe, webButtonsUnsubscribe = null;
+    let groupProfileUnsubscribe = null;
     let listenersInitialized = false;
 
     // ── Navigate home helper ──
@@ -1090,6 +1092,20 @@
             updateStudentListsUI();
         }, (err) => console.error("Error listening to users:", err));
 
+        // Group Profile Listener
+        groupProfileUnsubscribe = onSnapshot(doc(db, "settings", "group_profile"), (docSnap) => {
+            const icon = document.getElementById('group-avatar-icon');
+            const img = document.getElementById('group-avatar-img');
+            if (docSnap.exists() && docSnap.data().groupImageUrl) {
+                const url = docSnap.data().groupImageUrl;
+                if (img) { img.src = url; img.style.display = 'block'; }
+                if (icon) icon.style.display = 'none';
+            } else {
+                if (img) { img.src = ''; img.style.display = 'none'; }
+                if (icon) icon.style.display = 'block';
+            }
+        }, (err) => console.error("Error listening to group profile:", err));
+
         // 2. Exam results
         examResultsUnsubscribe = onSnapshot(collection(db, "exam_results"), (snapshot) => {
             examResultsUids = new Set();
@@ -1399,6 +1415,7 @@
         if (currentSectionResultsUnsubscribe) { currentSectionResultsUnsubscribe(); currentSectionResultsUnsubscribe = null; }
         if (userDocUnsubscribe) { userDocUnsubscribe(); userDocUnsubscribe = null; }
         if (webButtonsUnsubscribe) { webButtonsUnsubscribe(); webButtonsUnsubscribe = null; }
+        if (groupProfileUnsubscribe) { groupProfileUnsubscribe(); groupProfileUnsubscribe = null; }
         if (typeof broadcastsUnsubscribe === "function") { broadcastsUnsubscribe(); broadcastsUnsubscribe = null; }
         listenersInitialized = false;
 

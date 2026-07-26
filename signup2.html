@@ -7,101 +7,65 @@
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
-            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80') center/cover fixed;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
-
-        #login-container {
-            width: 100%;
-            max-width: 430px;
-            background: rgba(255, 255, 255, 0.11);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 20px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
-            padding: 30px 25px;
-            text-align: center;
-            color: white;
-        }
-
-        /* Glassmorphism Inputs */
-        input {
-            width: 100%;
-            padding: 15px;
-            margin: 10px 0;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            background: rgba(255, 255, 255, 0.05); 
-            color: white; 
-            box-sizing: border-box;
-            outline: none;
-            font-size: 16px;
-            backdrop-filter: blur(5px);
-        }
-
-        input::placeholder {
-            color: rgba(255, 255, 255, 0.7);
-        }
-
-        input:focus {
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            background: rgba(255, 255, 255, 0.1);
-        }
-
-        .password-container {
-            position: relative;
-        }
-
-        #togglePassword {
-            position: absolute;
-            right: 15px;
-            top: 25px;
-            cursor: pointer;
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 18px;
-        }
-
-        .btn {
-            width: 100%;
-            padding: 14px;
-            margin-top: 15px;
-            border-radius: 12px;
-            border: none;
-            background: rgba(40, 167, 69, 0.6);
-            color: white;
-            font-weight: 800;
-            cursor: pointer;
-            text-transform: uppercase;
-            display: block;
-            text-align: center;
+        input::placeholder { color: rgba(255, 255, 255, 0.7); }
+        input:-webkit-autofill {
+            -webkit-box-shadow: 0 0 0 30px transparent inset;
+            -webkit-text-fill-color: white;
+            transition: background-color 5000s ease-in-out 0s;
         }
     </style>
 </head>
-<body>
+<body class="min-h-screen flex items-center justify-center p-4">
 
-<div id="login-container">
-    <h2 style="margin-bottom: 20px; font-style: italic;">Student Sign Up</h2>
-    <input type="text" id="studentName" placeholder="Full Name" required>
-    <input type="email" id="email" placeholder="Email Address" required>
+<div id="login-container" class="w-full max-w-md bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl shadow-2xl p-8 text-center text-white relative">
     
-    <div class="password-container">
-        <input type="password" id="password" placeholder="Password" required style="padding-right: 45px;">
-        <i class="fa-solid fa-eye" id="togglePassword"></i>
+    <!-- Logo & Headers -->
+    <div class="flex flex-col items-center mb-8">
+        <img src="https://lh3.googleusercontent.com/d/1CssRxOsG5_85homVKPYmz1GvKniVM6vQ" alt="College Logo" class="w-20 h-20 rounded-full object-cover border-2 border-white/40 shadow-lg mb-4">
+        <h2 class="text-[13px] font-bold uppercase tracking-wider text-white mb-1">HM College of Science and Technology Manjeri</h2>
+        <p class="text-[10px] text-white/70 uppercase tracking-widest">Alukkal, Malappuram, 676122</p>
+    </div>
+
+    <!-- Inputs -->
+    <div class="space-y-4 mb-6">
+        <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <i class="fa-solid fa-id-badge text-white/70 text-sm"></i>
+            </div>
+            <input type="text" id="studentName" placeholder="Full Name" required class="w-full pl-11 pr-4 py-3.5 bg-white/5 border border-white/20 rounded-xl outline-none focus:border-white/60 focus:bg-white/10 text-white text-sm transition">
+        </div>
+        <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <i class="fa-solid fa-envelope text-white/70 text-sm"></i>
+            </div>
+            <input type="email" id="email" placeholder="Email Address" required class="w-full pl-11 pr-4 py-3.5 bg-white/5 border border-white/20 rounded-xl outline-none focus:border-white/60 focus:bg-white/10 text-white text-sm transition">
+        </div>
+        <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <i class="fa-solid fa-lock text-white/70 text-sm"></i>
+            </div>
+            <input type="password" id="password" placeholder="Password" required class="w-full pl-11 pr-12 py-3.5 bg-white/5 border border-white/20 rounded-xl outline-none focus:border-white/60 focus:bg-white/10 text-white text-sm transition">
+            <div class="absolute inset-y-0 right-0 pr-4 flex items-center cursor-pointer" id="togglePassword">
+                <i class="fa-solid fa-eye text-white/70 text-sm hover:text-white transition"></i>
+            </div>
+        </div>
     </div>
     
-    <button id="btnSignup" class="btn">Register</button>
-    <p style="margin-top: 15px; font-size: 0.8rem;">Already have an account? <a href="login2.html" style="color: #4caf50; text-decoration: none;">Login here</a></p>
+    <!-- Signup Button -->
+    <button id="btnSignup" class="w-full bg-blue-600/80 hover:bg-blue-600 border border-blue-500/50 text-white font-bold py-3.5 rounded-xl uppercase tracking-wider text-sm transition shadow-lg flex items-center justify-center gap-2 mb-6">
+        Register <i class="fa-solid fa-user-plus"></i>
+    </button>
+    
+    <!-- Navigation Links -->
+    <div class="flex items-center justify-center text-[11px] font-semibold uppercase tracking-wider">
+        <a href="login2.html" class="text-blue-300 hover:text-blue-200 transition decoration-transparent hover:underline underline-offset-4">Already have an account? Login</a>
+    </div>
 </div>
 
 <script type="module">
@@ -123,14 +87,15 @@
     const db = getFirestore(app);
 
     // Password Eye Button Logic
-    const togglePassword = document.getElementById('togglePassword');
+    const togglePasswordBtn = document.getElementById('togglePassword');
+    const togglePasswordIcon = togglePasswordBtn.querySelector('i');
     const passwordInput = document.getElementById('password');
 
-    togglePassword.addEventListener('click', function () {
+    togglePasswordBtn.addEventListener('click', function () {
         const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
         passwordInput.setAttribute('type', type);
-        this.classList.toggle('fa-eye');
-        this.classList.toggle('fa-eye-slash');
+        togglePasswordIcon.classList.toggle('fa-eye');
+        togglePasswordIcon.classList.toggle('fa-eye-slash');
     });
 
     // Enter Key Registration Logic

@@ -207,13 +207,25 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col h-[400px]">
-                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-2"><i class="fa-solid fa-clock-rotate-left text-slate-500"></i> Recent Activities</h3>
-                            <p class="text-xs text-slate-400 mb-4">Audit log of recent dashboard actions.</p>
-                            <div class="flex-1 overflow-y-auto pr-1">
-                                <ul id="recent-activities-list" class="divide-y divide-slate-100">
-                                    <li class="text-slate-400 text-xs py-3 text-center">Loading audit log...</li>
-                                </ul>
+                        <div class="space-y-6">
+                            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-2"><i class="fa-solid fa-users-viewfinder text-purple-500"></i> Group Profile Image</h3>
+                                <p class="text-xs text-slate-400 mb-4">Update the default avatar image displayed on the student dashboard.</p>
+                                <input type="url" id="group-image-input" placeholder="https://... (Image URL)" class="w-full p-3 border border-slate-200 rounded-lg text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 mb-4">
+                                <div class="flex justify-end mt-auto">
+                                    <button onclick="updateGroupProfileImage()" class="bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition duration-150 flex items-center gap-2">
+                                        <i class="fa-solid fa-save"></i> Save Image
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col h-[280px]">
+                                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-2"><i class="fa-solid fa-clock-rotate-left text-slate-500"></i> Recent Activities</h3>
+                                <p class="text-xs text-slate-400 mb-4">Audit log of recent dashboard actions.</p>
+                                <div class="flex-1 overflow-y-auto pr-1">
+                                    <ul id="recent-activities-list" class="divide-y divide-slate-100">
+                                        <li class="text-slate-400 text-xs py-3 text-center">Loading audit log...</li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -725,6 +737,21 @@
             adminEmail: email,
             createdAt: new Date().toISOString()
         }).catch(err => console.error("Error logging activity:", err));
+    };
+
+    window.updateGroupProfileImage = function() {
+        const inputUrl = document.getElementById('group-image-input').value.trim();
+        const docRef = doc(db, "settings", "group_profile");
+        
+        setDoc(docRef, { groupImageUrl: inputUrl }, { merge: true })
+            .then(() => {
+                alert("Group Profile Image updated successfully!");
+                document.getElementById('group-image-input').value = "";
+                logActivity("Updated Group Profile Image.");
+            })
+            .catch(err => {
+                alert("Error updating Group Profile Image: " + err.message);
+            });
     };
 
     // Analytics

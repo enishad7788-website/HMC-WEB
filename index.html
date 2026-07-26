@@ -13,6 +13,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
@@ -160,9 +161,55 @@
         /* ── Progress bar animation ── */
         .progress-fill { animation: growBar 1.2s ease forwards; }
         @keyframes growBar { from { width: 0; } }
+
+        /* ════════════════════════════════════
+           DARK MODE OVERRIDES
+        ════════════════════════════════════ */
+        .dark body,
+        html.dark body { background-color: #0f172a !important; color: #e2e8f0; }
+        .dark #main-dashboard { background-color: #0f172a; }
+        .dark #auth-loading-overlay { background: rgba(15,23,42,0.97); }
+
+        /* Cards, panels, buttons */
+        .dark .feature-card { background: #1e293b !important; border-color: #334155 !important; }
+        .dark .feature-card span { color: #cbd5e1 !important; }
+        .dark .section-card { background: #1e293b !important; border-color: #334155 !important; }
+        .dark .more-card { background: #1e293b !important; border-color: #334155 !important; }
+        .dark .more-card span { color: #cbd5e1 !important; }
+        .dark .btn { background: #1e293b !important; border-color: #334155 !important; color: #93c5fd !important; }
+        .dark .btn i { color: #60a5fa !important; }
+        .dark .list-btn { background: #1e293b !important; border-color: #334155 !important; color: #93c5fd !important; }
+
+        /* Info cards & portal cards */
+        .dark .bg-white { background-color: #1e293b !important; }
+        .dark .bg-slate-100 { background-color: #0f172a !important; }
+        .dark .text-slate-500 { color: #94a3b8 !important; }
+        .dark .text-slate-700 { color: #cbd5e1 !important; }
+        .dark .text-slate-800 { color: #f1f5f9 !important; }
+        .dark .border-slate-100 { border-color: #334155 !important; }
+        .dark .border-slate-200 { border-color: #334155 !important; }
+
+        /* Bottom nav */
+        .dark #bottom-nav { background: #1e293b !important; border-color: #334155 !important; }
+
+        /* Profile overlay */
+        .dark #profile-overlay-content { background: #1e293b !important; }
+        .dark #profile-overlay-content h2 { color: #f1f5f9; }
+        .dark #profile-overlay-content input { background: #0f172a !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+        .dark #profile-overlay-content label { color: #94a3b8 !important; }
+
+        /* Section pages */
+        .dark .section-header h2 { color: #f1f5f9; }
     </style>
 </head>
 <body class="bg-slate-100 min-h-screen font-sans">
+
+<!-- ── Theme initializer (runs before paint to prevent flash) ── -->
+<script>
+    if (localStorage.getItem('hmc_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+    }
+</script>
 
 <!-- ══════════════════════════════════════════
      AUTH LOADING OVERLAY
@@ -254,10 +301,10 @@
                 <p class="text-blue-200 text-xs mt-1 font-medium"><span id="hero-course">Course</span> · <span id="hero-semester">Semester</span></p>
             </div>
             <div class="flex flex-col items-end gap-2">
-                <!-- Notification icon -->
-                <button id="notif-btn" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center relative hover:bg-white/30 transition">
-                    <i class="fa-solid fa-bell text-white text-sm"></i>
-                    <span class="absolute top-0 right-0 w-2.5 h-2.5 bg-amber-400 rounded-full border-2 border-blue-700"></span>
+                <!-- Theme Toggle -->
+                <button id="theme-toggle" onclick="toggleTheme()" title="Toggle theme"
+                        class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition">
+                    <i id="theme-icon" class="fa-solid fa-moon text-white text-sm"></i>
                 </button>
                 <!-- Profile avatar in header -->
                 <div onclick="toggleProfileDropdown(event)"
@@ -352,20 +399,40 @@
                 </button>
             </div>
 
-            <!-- More Sections -->
+            <!-- More Sections — 3-col card grid matching Quick Access style -->
             <p class="text-xs font-black uppercase tracking-widest text-slate-500 mb-3">More Sections</p>
-            <div class="space-y-2 mb-5">
-                <button onclick="showSection('hall-ticket-options-section','Hall Ticket Options')" class="btn">
-                    <span>Hall Ticket</span><i class="fa-solid fa-id-card"></i>
+            <div class="grid grid-cols-3 gap-3 mb-5" id="more-sections-grid">
+
+                <button onclick="showSection('hall-ticket-options-section','Hall Ticket Options')"
+                        class="more-card feature-card bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card border border-slate-100 cursor-pointer">
+                    <div class="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center">
+                        <i class="fa-solid fa-id-card text-indigo-600"></i>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-700 text-center leading-tight">Hall Ticket</span>
                 </button>
-                <button onclick="showSection('internships-section','Internship Details')" class="btn">
-                    <span>Internship Details</span><i class="fa-solid fa-briefcase"></i>
+
+                <button onclick="showSection('internships-section','Internship Details')"
+                        class="more-card feature-card bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card border border-slate-100 cursor-pointer">
+                    <div class="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center">
+                        <i class="fa-solid fa-briefcase text-amber-600"></i>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-700 text-center leading-tight">Internship</span>
                 </button>
-                <a href="https://hmcmanjeri.embase.in/" target="_blank" class="btn">
-                    <span>Embase Portal</span><i class="fa-solid fa-database"></i>
+
+                <a href="https://hmcmanjeri.embase.in/" target="_blank"
+                   class="more-card feature-card bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card border border-slate-100 cursor-pointer no-underline">
+                    <div class="w-10 h-10 bg-teal-100 rounded-xl flex items-center justify-center">
+                        <i class="fa-solid fa-database text-teal-600"></i>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-700 text-center leading-tight">Embase</span>
                 </a>
-                <a href="https://student.uoc.ac.in/" target="_blank" class="btn">
-                    <span>Student Portal</span><i class="fa-solid fa-user-graduate"></i>
+
+                <a href="https://student.uoc.ac.in/" target="_blank"
+                   class="more-card feature-card bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card border border-slate-100 cursor-pointer no-underline">
+                    <div class="w-10 h-10 bg-cyan-100 rounded-xl flex items-center justify-center">
+                        <i class="fa-solid fa-user-graduate text-cyan-600"></i>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-700 text-center leading-tight">Student Portal</span>
                 </a>
             </div>
 
@@ -670,7 +737,7 @@
 ════════════════════════════════════════════ -->
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+    import { getAuth, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
     import { getFirestore, doc, getDoc, updateDoc, collection, getDocs, onSnapshot, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -718,10 +785,10 @@
         showSection('home-section', 'HMC 24-27');
     };
 
-    // ── Update page heading ──
+    // ── Update page heading (hero-student-name is now dynamic from Firestore) ──
     function setPageTitle(title) {
-        const el = document.getElementById('main-title');
-        if (el) el.innerText = title;
+        // No-op: the hero title is now managed by the onSnapshot listener.
+        // Sub-section headers use their own inline h2 elements.
     }
 
     // ══════════════════════════════════════
@@ -1367,6 +1434,24 @@
                     updateAvatarUI(userData.profilePic);
                 }
 
+                // ── Sync profile data to hero card & overlay ──
+                const heroName = document.getElementById('hero-student-name');
+                const heroCourse = document.getElementById('hero-course');
+                const heroSemester = document.getElementById('hero-semester');
+                if (heroName) heroName.textContent = userData.name || 'Student';
+                if (heroCourse) heroCourse.textContent = userData.course || 'B.Com';
+                if (heroSemester) heroSemester.textContent = userData.semester || '2024–2027';
+
+                // ── Populate profile overlay fields (read-only + editable) ──
+                const profileName     = document.getElementById('profile-name');
+                const profileCourse   = document.getElementById('profile-course');
+                const profileSemester = document.getElementById('profile-semester');
+                const profilePhone    = document.getElementById('profile-phone');
+                if (profileName)     profileName.value     = userData.name     || '';
+                if (profileCourse)   profileCourse.value   = userData.course   || '';
+                if (profileSemester) profileSemester.value = userData.semester || '';
+                if (profilePhone)    profilePhone.value    = userData.phone    || '';
+
                 if (userData.approved === true) {
                     document.getElementById('pending-container').style.display = 'none';
                     unlockDashboard();
@@ -1520,29 +1605,84 @@
             profileImgHero.src = imageSrc;
             profileImgHero.style.display = 'block';
         }
+        // Profile overlay avatar
+        const overlayIcon = document.getElementById('overlay-avatar-icon');
+        const overlayImg  = document.getElementById('overlay-avatar-img');
+        if (overlayIcon && overlayImg) {
+            overlayIcon.style.display = 'none';
+            overlayImg.src = imageSrc;
+            overlayImg.style.display = 'block';
+        }
     }
 
     // ══════════════════════════════════════
-    // SEARCH FILTER
+    // SEARCH FILTER  (Quick Access + More Sections)
     // ══════════════════════════════════════
     const searchInput = document.getElementById('search-input');
     if (searchInput) {
         searchInput.addEventListener('input', function() {
             const q = this.value.toLowerCase().trim();
-            const activeSection = document.querySelector('.section.active');
-            if (!activeSection) return;
+            const homeSection = document.getElementById('home-section');
+            if (!homeSection) return;
 
-            const elements = activeSection.querySelectorAll('.btn, div[style*="margin-bottom"]');
-            elements.forEach(el => {
-                const text = el.innerText || el.textContent || '';
-                if (text.toLowerCase().includes(q)) {
-                    el.style.display = '';
-                } else {
-                    if (el.classList.contains('home-btn-container') || el.querySelector('.home-btn')) return;
-                    el.style.display = 'none';
-                }
+            // Target all feature-card buttons (Quick Access + More Sections)
+            const cards = homeSection.querySelectorAll('.feature-card, .more-card');
+            cards.forEach(card => {
+                const text = (card.innerText || card.textContent || '').toLowerCase();
+                card.style.display = (!q || text.includes(q)) ? '' : 'none';
             });
+
+            // When empty restore grid display (flex/block can be reset by clearing)
+            if (!q) {
+                cards.forEach(card => { card.style.display = ''; });
+            }
         });
+    }
+
+    // ══════════════════════════════════════
+    // PROFILE OVERLAY FUNCTIONS
+    // ══════════════════════════════════════
+    function openProfileOverlay() {
+        const overlay = document.getElementById('profile-overlay');
+        const content = document.getElementById('profile-overlay-content');
+        if (!overlay || !content) return;
+        overlay.style.display = 'flex';
+        // Trigger CSS transition
+        requestAnimationFrame(() => {
+            overlay.style.opacity = '1';
+            content.style.transform = 'translateY(0)';
+        });
+    }
+
+    function closeProfileOverlay() {
+        const overlay = document.getElementById('profile-overlay');
+        const content = document.getElementById('profile-overlay-content');
+        if (!overlay || !content) return;
+        overlay.style.opacity = '0';
+        content.style.transform = 'translateY(100%)';
+        setTimeout(() => { overlay.style.display = 'none'; }, 300);
+    }
+
+    async function saveStudentProfile() {
+        const user = auth.currentUser;
+        if (!user) { alert('Not signed in.'); return; }
+
+        const phone = document.getElementById('profile-phone')?.value.trim() || '';
+
+        try {
+            await updateDoc(doc(db, "users", user.uid), { phone: phone });
+            closeProfileOverlay();
+        } catch (e) {
+            alert('Failed to save: ' + e.message);
+        }
+    }
+
+    function sendResetPasswordEmail() {
+        const user = auth.currentUser;
+        if (!user || !user.email) { alert('No email address on file.'); return; }
+        sendPasswordResetEmail(auth, user.email)
+            .then(() => alert(`Password reset email sent to ${user.email}. Please check your inbox.`))
+            .catch(e => alert('Error: ' + e.message));
     }
 
     // ══════════════════════════════════════
@@ -1553,6 +1693,39 @@
     window.logoutUser = logoutUser;
     window.triggerProfilePicUpload = triggerProfilePicUpload;
     window.handleProfilePicChange = handleProfilePicChange;
+    window.openProfileOverlay = openProfileOverlay;
+    window.closeProfileOverlay = closeProfileOverlay;
+    window.saveStudentProfile = saveStudentProfile;
+    window.sendResetPasswordEmail = sendResetPasswordEmail;
+
+    // ══════════════════════════════════════
+    // THEME TOGGLE
+    // ══════════════════════════════════════
+    function toggleTheme() {
+        const html = document.documentElement;
+        const icon = document.getElementById('theme-icon');
+        if (html.classList.contains('dark')) {
+            html.classList.remove('dark');
+            localStorage.setItem('hmc_theme', 'light');
+            if (icon) { icon.classList.remove('fa-sun'); icon.classList.add('fa-moon'); }
+        } else {
+            html.classList.add('dark');
+            localStorage.setItem('hmc_theme', 'dark');
+            if (icon) { icon.classList.remove('fa-moon'); icon.classList.add('fa-sun'); }
+        }
+    }
+    window.toggleTheme = toggleTheme;
+
+    // Sync icon state on load
+    (function() {
+        const icon = document.getElementById('theme-icon');
+        if (!icon) return;
+        if (document.documentElement.classList.contains('dark')) {
+            icon.classList.remove('fa-moon'); icon.classList.add('fa-sun');
+        } else {
+            icon.classList.remove('fa-sun'); icon.classList.add('fa-moon');
+        }
+    })();
 </script>
 </body>
 </html>

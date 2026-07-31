@@ -64,8 +64,8 @@
                 }
             });
         } else {
-            // If not logged in, redirect to login page
-            window.location.href = "login2.html";
+            // If not logged in, redirect to auth page
+            window.location.href = "auth.html";
         }
     });
 
@@ -73,7 +73,7 @@
     document.getElementById('btnLogout').addEventListener('click', () => {
         signOut(auth).then(() => {
             alert("Logged out successfully!");
-            window.location.href = "login2.html";
+            window.location.href = "auth.html";
         });
     });
 </script>

@@ -1395,7 +1395,7 @@
                 history.replaceState({ section: 'home-section', title: 'HMC 24-27' }, '', window.location.pathname);
             } catch(e) { console.log("Running locally"); }
         } else if (localStorage.getItem('hmc_user_authenticated') !== 'true') {
-            window.location.href = "login2.html";
+            window.location.href = "auth.html";
         }
     });
 
@@ -1425,9 +1425,9 @@
         localStorage.removeItem('hmc_user_profile_pic');
 
         signOut(auth).then(() => {
-            window.location.href = "login2.html";
+            window.location.href = "auth.html";
         }).catch(() => {
-            window.location.href = "login2.html";
+            window.location.href = "auth.html";
         });
     }
 
@@ -1548,7 +1548,7 @@
                 localStorage.removeItem('hmc_user_authenticated');
             }
             hideAuthLoadingOverlay();
-            window.location.href = "login2.html";
+            window.location.href = "auth.html";
         }
     });
 

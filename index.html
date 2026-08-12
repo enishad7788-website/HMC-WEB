@@ -572,13 +572,36 @@
              ║  ATTENDANCE                ║
              ╚════════════════════════════╝ -->
         <div id="attendance-section" class="section">
-            <div class="section-header flex items-center gap-3 mb-5">
-                <button onclick="showSection('home-section','HMC 24-27')" class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200 transition">
-                    <i class="fa-solid fa-arrow-left text-sm"></i>
-                </button>
-                <h2 class="font-bold text-slate-800 text-lg">Attendance Sheets</h2>
+            <div class="section-header flex flex-col gap-4 mb-5">
+                <div class="flex items-center gap-3">
+                    <button onclick="showSection('home-section','HMC 24-27')" class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200 transition">
+                        <i class="fa-solid fa-arrow-left text-sm"></i>
+                    </button>
+                    <h2 class="font-bold text-slate-800 text-lg">Class Attendance</h2>
+                </div>
+                <div class="relative w-full">
+                    <i class="fa-solid fa-search absolute left-3 top-3.5 text-slate-400 text-sm"></i>
+                    <input type="text" id="attendance-student-search" placeholder="Search by student name..." class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" oninput="filterStudentAttendance()">
+                </div>
             </div>
-            <div id="attendance-list" class="space-y-2"></div>
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Student Name</th>
+                                <th class="px-4 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider text-center">Total Hrs</th>
+                                <th class="px-4 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider text-center">Attended</th>
+                                <th class="px-4 py-3 text-right text-xs font-bold text-slate-500 uppercase tracking-wider">Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-student-table-body" class="bg-white divide-y divide-slate-200">
+                            <!-- Rendered dynamically -->
+                            <tr><td colspan="4" class="px-4 py-6 text-center text-sm text-slate-400 italic">Loading attendance records...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
 
         <!-- ╔════════════════════════════╗
@@ -982,6 +1005,60 @@
     }
 
     // ══════════════════════════════════════
+    // DYNAMIC CLASS ATTENDANCE TABLE LOGIC
+    // ══════════════════════════════════════
+    function renderAttendanceTable(docsToRender) {
+        const tbody = document.getElementById('attendance-student-table-body');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        if (docsToRender.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-sm text-slate-400 italic">No attendance records found.</td></tr>';
+            return;
+        }
+
+        docsToRender.forEach(student => {
+            const row = document.createElement('tr');
+            row.className = "hover:bg-slate-50 transition";
+            
+            const totalHours = student.totalHours !== undefined ? student.totalHours : 0;
+            const attendedHours = student.attendedHours !== undefined ? student.attendedHours : 0;
+            let percentage = totalHours > 0 ? ((attendedHours / totalHours) * 100).toFixed(1) : 0;
+            
+            let colorClass = "bg-slate-100 text-slate-600 border-slate-200";
+            if (totalHours > 0) {
+                if (percentage >= 75) colorClass = "bg-emerald-100 text-emerald-800 border-emerald-200";
+                else if (percentage >= 60) colorClass = "bg-orange-100 text-orange-800 border-orange-200";
+                else colorClass = "bg-red-100 text-red-800 border-red-200";
+            }
+
+            row.innerHTML = `
+                <td class="px-4 py-4 whitespace-nowrap">
+                    <div class="text-sm font-bold text-slate-800">${student.name}</div>
+                </td>
+                <td class="px-4 py-4 whitespace-nowrap text-center text-sm font-medium text-slate-700">${totalHours}</td>
+                <td class="px-4 py-4 whitespace-nowrap text-center text-sm font-medium text-slate-700">${attendedHours}</td>
+                <td class="px-4 py-4 whitespace-nowrap text-right">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold border ${colorClass}">${percentage}%</span>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    window.filterStudentAttendance = function() {
+        const searchInput = (document.getElementById('attendance-student-search')?.value || '').toLowerCase();
+        const cached = localStorage.getItem('hmc_cache_attendance_class');
+        if (!cached) return;
+        
+        let docs = JSON.parse(cached);
+        if (searchInput) {
+            docs = docs.filter(d => d.name.toLowerCase().includes(searchInput));
+        }
+        renderAttendanceTable(docs);
+    };
+
+    // ══════════════════════════════════════
     // RENDER GLOBAL LIST
     // ══════════════════════════════════════
     function renderGlobalList(elementId, items, iconClass) {
@@ -1174,18 +1251,22 @@
             renderGlobalList('internship-details-list', items, 'fa-briefcase');
         }, (err) => console.error("Error listening to internship_details:", err));
 
-        // 8. Attendance (student-specific)
-        attendanceUnsubscribe = onSnapshot(
-            query(collection(db, "attendance"), where("studentUid", "==", currentUid)),
-            (snapshot) => {
-                const items = [];
-                snapshot.forEach(docSnap => items.push({ id: docSnap.id, ...docSnap.data() }));
-                items.sort((a, b) => a.label.localeCompare(b.label));
-                localStorage.setItem('hmc_cache_attendance', JSON.stringify(items));
-                renderGlobalList('attendance-list', items, 'fa-calendar-check');
-            },
-            (err) => console.error("Error listening to attendance:", err)
-        );
+        // 8. Class Attendance (from dedicated attendance collection)
+        attendanceUnsubscribe = onSnapshot(collection(db, "attendance"), (snapshot) => {
+            const docs = [];
+            snapshot.forEach(d => {
+                docs.push({ id: d.id, ...d.data() });
+            });
+            docs.sort((a, b) => {
+                const orderA = a.displayOrder !== undefined ? Number(a.displayOrder) : 9999;
+                const orderB = b.displayOrder !== undefined ? Number(b.displayOrder) : 9999;
+                if (orderA !== orderB) return orderA - orderB;
+                return (a.name || '').localeCompare(b.name || '');
+            });
+            
+            localStorage.setItem('hmc_cache_attendance_class', JSON.stringify(docs));
+            renderAttendanceTable(docs);
+        }, (err) => console.error("Error listening to class attendance:", err));
 
         // 9. Internal Marks (student-specific)
         internalMarksUnsubscribe = onSnapshot(
@@ -1440,12 +1521,30 @@
             userDocUnsubscribe = null;
         }
 
-        userDocUnsubscribe = onSnapshot(doc(db, "users", user.uid), (docSnap) => {
-            if (docSnap.exists()) {
-                const userData = docSnap.data();
+        userDocUnsubscribe = onSnapshot(doc(db, "users", user.uid), async (docSnap) => {
+            if (!docSnap.exists()) {
+                // Document may not exist yet for brand-new signups; sign out gracefully
+                console.warn("User document not found. Signing out.");
+                hideAuthLoadingOverlay();
+                logoutUser();
+                return;
+            }
 
-                localStorage.setItem('hmc_user_name', userData.name);
-                localStorage.setItem('hmc_user_email', userData.email);
+            const userData = docSnap.data();
+
+            // ── Resolve status: supports both legacy boolean and new string schema ──
+            let userStatus = 'pending';
+            if (userData.role === 'admin' || userData.isAdmin === true) {
+                userStatus = 'admin';
+            } else if (userData.status === 'approved' || userData.approved === true) {
+                userStatus = 'approved';
+            } else if (userData.status === 'rejected' || userData.approved === 'rejected') {
+                userStatus = 'rejected';
+            }
+
+            if (userStatus === 'approved') {
+                localStorage.setItem('hmc_user_name', userData.name || '');
+                localStorage.setItem('hmc_user_email', userData.email || '');
                 if (userData.profilePic) {
                     localStorage.setItem('hmc_user_profile_pic', userData.profilePic);
                     updateAvatarUI(userData.profilePic);
@@ -1459,7 +1558,7 @@
                 if (heroCourse) heroCourse.textContent = userData.course || 'B.Com';
                 if (heroSemester) heroSemester.textContent = userData.semester || '2024–2027';
 
-                // ── Populate profile overlay fields (read-only + editable) ──
+                // ── Populate profile overlay fields ──
                 const profileName     = document.getElementById('profile-name');
                 const profileCourse   = document.getElementById('profile-course');
                 const profileSemester = document.getElementById('profile-semester');
@@ -1469,34 +1568,29 @@
                 if (profileSemester) profileSemester.value = userData.semester || '';
                 if (profilePhone)    profilePhone.value    = userData.phone    || '';
 
-                if (userData.approved === true) {
-                    document.getElementById('pending-container').style.display = 'none';
-                    unlockDashboard();
-                    loadCachesAndRender();
-                    hideAuthLoadingOverlay();
-                    initializeRealtimeListeners(user.uid);
-                } else if (userData.approved === "rejected") {
-                    alert("Your account registration has been rejected by the admin.");
-                    hideAuthLoadingOverlay();
-                    logoutUser();
-                } else {
-                    // Pending
-                    const dashboard = document.getElementById('main-dashboard');
-                    if (dashboard) dashboard.style.display = 'none';
-                    const bottomNav = document.getElementById('bottom-nav');
-                    if (bottomNav) bottomNav.style.display = 'none';
-                    const profileMenu = document.getElementById('profile-menu-container');
-                    if (profileMenu) profileMenu.style.display = 'none';
-
-                    const pending = document.getElementById('pending-container');
-                    if (pending) pending.style.display = 'flex';
-
-                    hideAuthLoadingOverlay();
-                }
-            } else {
-                alert("User data not found in database.");
+                const pendingEl = document.getElementById('pending-container');
+                if (pendingEl) pendingEl.style.display = 'none';
+                unlockDashboard();
+                loadCachesAndRender();
                 hideAuthLoadingOverlay();
+                initializeRealtimeListeners(user.uid);
+
+            } else if (userStatus === 'rejected') {
+                hideAuthLoadingOverlay();
+                alert("Your account access has been rejected by Admin.");
                 logoutUser();
+
+            } else {
+                // pending — keep user signed in but show the pending screen only
+                hideAuthLoadingOverlay();
+                const dashboard = document.getElementById('main-dashboard');
+                if (dashboard) dashboard.style.display = 'none';
+                const bottomNav = document.getElementById('bottom-nav');
+                if (bottomNav) bottomNav.style.display = 'none';
+                const profileMenu = document.getElementById('profile-menu-container');
+                if (profileMenu) profileMenu.style.display = 'none';
+                const pending = document.getElementById('pending-container');
+                if (pending) pending.style.display = 'flex';
             }
         }, (err) => {
             console.error("Error listening to user document:", err);

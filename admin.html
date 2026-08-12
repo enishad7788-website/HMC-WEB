@@ -396,32 +396,41 @@
 
                 <!-- TAB: ATTENDANCE -->
                 <div id="tab-attendance" class="tab-panel hidden space-y-6">
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4 h-fit">
-                            <h3 class="text-base font-bold text-slate-800">Add Attendance Sheet</h3>
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[500px]">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Student</label>
-                                <select id="attendance-student-select" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" onchange="loadStudentSectionLinks('attendance')">
-                                    <option value="">Select student...</option>
-                                </select>
+                                <h3 class="text-lg font-bold text-slate-800">Manage Attendance</h3>
+                                <p class="text-sm text-slate-500">Update total and attended hours for students in the register.</p>
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Sheet Label</label>
-                                <input type="text" id="attendance-label-input" placeholder="e.g. June 2026 Attendance" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            <div class="relative w-full md:w-72">
+                                <i class="fa-solid fa-search absolute left-3 top-3.5 text-slate-400 text-sm"></i>
+                                <input type="text" id="attendance-admin-search" placeholder="Search attendance..." class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" oninput="filterAdminAttendance()">
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Google Drive URL</label>
-                                <input type="url" id="attendance-link-input" placeholder="https://drive.google.com/..." class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
-                            </div>
-                            <button onclick="addStudentSectionLink('attendance')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition duration-150 uppercase tracking-wider text-xs flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-plus"></i> Save Link
+                        </div>
+                        <div class="bg-blue-50/50 p-4 rounded-lg border border-blue-100 flex flex-col sm:flex-row items-center gap-3 mb-6">
+                            <select id="attendance-add-student-select" class="flex-1 w-full p-2.5 border border-slate-200 rounded-lg text-slate-700 bg-white text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                                <option value="">Select an approved student to add...</option>
+                            </select>
+                            <button onclick="addStudentToAttendance()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg text-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
+                                <i class="fa-solid fa-plus"></i> Add to Register
                             </button>
                         </div>
-                        <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[300px]">
-                            <h3 class="text-base font-bold text-slate-800 mb-4">Assigned Attendance Sheets</h3>
-                            <div class="flex-1 overflow-y-auto space-y-3 pr-1" id="attendance-list">
-                                <p class="text-slate-400 text-sm italic">Select a student to load records.</p>
-                            </div>
+                        <div class="flex-1 overflow-x-auto rounded-lg border border-slate-200">
+                            <table class="min-w-full divide-y divide-slate-200">
+                                <thead class="bg-slate-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-1/4">Student</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Total Hours</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Attended Hours</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Percentage</th>
+                                        <th class="px-6 py-3 text-right text-xs font-bold text-slate-500 uppercase tracking-wider">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-attendance-table-body" class="bg-white divide-y divide-slate-200">
+                                    <!-- Rendered dynamically -->
+                                    <tr><td colspan="5" class="px-6 py-4 text-center text-sm text-slate-400 italic">Loading students...</td></tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -584,7 +593,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
-    import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc, setDoc, query, where, getDocs, getDoc, orderBy, limit } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+    import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc, setDoc, query, where, getDocs, getDoc, orderBy, limit, deleteField } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 
     const ADMIN_EMAIL = "enishad7788@gmail.com";
 
@@ -762,7 +771,7 @@
                 const data = docSnap.data();
                 if (data.role !== 'admin') {
                     total++;
-                    if (data.approved === true) approved++;
+                    if (data.status === 'approved' || data.approved === true) approved++;
                 }
             });
             const tEl = document.getElementById('stat-total-students');
@@ -906,7 +915,7 @@
             tableBody.innerHTML = "";
 
             const studentSelectIds = [
-                'exam-student-select', 'supp-student-select', 'attendance-student-select',
+                'exam-student-select', 'supp-student-select',
                 'hall_tickets-student-select', 'internal_marks-student-select', 'db-student-select'
             ];
 
@@ -933,8 +942,16 @@
                 return a.name.localeCompare(b.name);
             });
 
+            // Store all approved users for cross-referencing in attendance
+            window.allUsersCache = sortedDocs;
+
             sortedDocs.forEach((student) => {
-                if (student.approved === true) {
+                // ── Resolve status: support both legacy boolean and new string schema ──
+                let resolvedStatus = 'pending';
+                if (student.status === 'approved' || student.approved === true) resolvedStatus = 'approved';
+                else if (student.status === 'rejected' || student.approved === 'rejected') resolvedStatus = 'rejected';
+
+                if (resolvedStatus === 'approved') {
                     studentSelectIds.forEach(id => {
                         const el = document.getElementById(id);
                         if (el) {
@@ -949,14 +966,14 @@
                 const row = document.createElement('tr');
                 let statusText = 'Pending', statusClass = 'text-amber-600 bg-amber-50 border-amber-200', actionButtons = '';
 
-                if (student.approved === true) {
+                if (resolvedStatus === 'approved') {
                     statusText = 'Approved';
                     statusClass = 'text-emerald-700 bg-emerald-50 border-emerald-200';
                     actionButtons = `
                         <button class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-lg text-xs font-semibold transition" onclick="rejectStudent('${student.id}')">Reject</button>
                         <button class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-2.5 py-1 rounded-lg text-xs font-semibold transition" onclick="deleteStudent('${student.id}')">Remove</button>
                     `;
-                } else if (student.approved === 'rejected') {
+                } else if (resolvedStatus === 'rejected') {
                     statusText = 'Rejected';
                     statusClass = 'text-red-700 bg-red-50 border-red-200';
                     actionButtons = `
@@ -998,7 +1015,8 @@
 
     // Approve / Reject / Delete
     window.approveStudent = function(uid) {
-        updateDoc(doc(db, "users", uid), { approved: true })
+        // Write both fields for full backwards-compatibility
+        updateDoc(doc(db, "users", uid), { status: "approved", approved: true })
             .then(() => {
                 alert("Student approved!");
                 getDoc(doc(db, "users", uid)).then(d => { if (d.exists()) logActivity(`Approved "${d.data().name}"`); });
@@ -1007,7 +1025,7 @@
 
     window.rejectStudent = function(uid) {
         if (confirm("Reject this student?")) {
-            updateDoc(doc(db, "users", uid), { approved: "rejected" })
+            updateDoc(doc(db, "users", uid), { status: "rejected", approved: "rejected" })
                 .then(() => {
                     alert("Student rejected!");
                     getDoc(doc(db, "users", uid)).then(d => { if (d.exists()) logActivity(`Rejected "${d.data().name}"`); });
@@ -1226,6 +1244,209 @@
         loadGlobalSectionLinks('study_materials');
         loadGlobalSectionLinks('internship_details');
     }
+
+    // ══════════════════════════════════════
+    // ATTENDANCE LOGIC (ADMIN)
+    // ══════════════════════════════════════
+    let currentAttendanceDocs = [];
+    let attendanceUnsubscribeAdmin = null;
+
+    // We initialize this when the admin panel loads
+    attendanceUnsubscribeAdmin = onSnapshot(collection(db, "attendance"), (snapshot) => {
+        const docs = [];
+        snapshot.forEach(d => {
+            docs.push({ id: d.id, ...d.data() });
+        });
+        currentAttendanceDocs = docs;
+        
+        // Rebuild UI immediately
+        if (document.getElementById('attendance-admin-search')) {
+            filterAdminAttendance();
+        } else {
+            buildAttendanceUI(currentAttendanceDocs);
+        }
+        updateAttendanceDropdown();
+    });
+
+    function updateAttendanceDropdown() {
+        const select = document.getElementById('attendance-add-student-select');
+        if (!select) return;
+        
+        const activeSelections = select.value;
+        select.innerHTML = '<option value="">Select an approved student to add...</option>';
+        
+        if (!window.allUsersCache) return;
+        
+        // Only show approved students who are NOT in the attendance collection yet
+        const approvedUsers = window.allUsersCache.filter(u => u.status === 'approved' || u.approved === true);
+        const existingAttendanceIds = currentAttendanceDocs.map(d => d.id);
+        
+        approvedUsers.forEach(user => {
+            if (!existingAttendanceIds.includes(user.id)) {
+                const opt = document.createElement('option');
+                opt.value = user.id;
+                // Store extra data safely on the option dataset to use when saving
+                opt.dataset.name = user.name;
+                opt.dataset.email = user.email;
+                opt.dataset.order = user.displayOrder;
+                opt.textContent = `${user.name} (${user.email})`;
+                select.appendChild(opt);
+            }
+        });
+        
+        if (activeSelections) select.value = activeSelections;
+    }
+
+    // Since users load asynchronously, ensure dropdown updates when users update
+    const originalUsersSnapshot = onSnapshot; // We can just trigger an update from the existing users snapshot if needed, or rely on interval/events. 
+    // A simpler way: just hook into loadStudents's loop. But since loadStudents creates window.allUsersCache, we'll just poll once to ensure sync.
+    setInterval(updateAttendanceDropdown, 2000); // lightweight sync to ensure dropdown populates when users load
+
+    window.addStudentToAttendance = function() {
+        const select = document.getElementById('attendance-add-student-select');
+        if (!select || !select.value) {
+            alert("Please select a student from the dropdown first.");
+            return;
+        }
+        
+        const opt = select.options[select.selectedIndex];
+        const uid = select.value;
+        const name = opt.dataset.name;
+        const email = opt.dataset.email;
+        const displayOrder = opt.dataset.order !== "undefined" ? Number(opt.dataset.order) : 9999;
+        
+        // Add them to attendance collection instantly
+        setDoc(doc(db, "attendance", uid), {
+            name: name,
+            email: email,
+            displayOrder: displayOrder,
+            totalHours: 0,
+            attendedHours: 0
+        }).then(() => {
+            alert(name + " added to the attendance register!");
+            select.value = "";
+        }).catch(err => alert("Error: " + err.message));
+    }
+
+    function buildAttendanceUI(docsToRender) {
+        const tbody = document.getElementById('admin-attendance-table-body');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        if (docsToRender.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-sm text-slate-400 italic">No attendance records found. Use the dropdown above to add students.</td></tr>';
+            return;
+        }
+
+        // Sort by order/name
+        docsToRender.sort((a, b) => {
+            const orderA = a.displayOrder !== undefined ? Number(a.displayOrder) : 9999;
+            const orderB = b.displayOrder !== undefined ? Number(b.displayOrder) : 9999;
+            if (orderA !== orderB) return orderA - orderB;
+            return (a.name || '').localeCompare(b.name || '');
+        });
+
+        docsToRender.forEach(student => {
+            const row = document.createElement('tr');
+            row.className = "hover:bg-slate-50 transition";
+            
+            const totalHours = student.totalHours !== undefined ? student.totalHours : 0;
+            const attendedHours = student.attendedHours !== undefined ? student.attendedHours : 0;
+            let percentage = totalHours > 0 ? ((attendedHours / totalHours) * 100).toFixed(1) : 0;
+            
+            let colorClass = "bg-slate-100 text-slate-600 border-slate-200";
+            if (totalHours > 0) {
+                if (percentage >= 75) colorClass = "bg-emerald-100 text-emerald-800 border-emerald-200";
+                else if (percentage >= 60) colorClass = "bg-orange-100 text-orange-800 border-orange-200";
+                else colorClass = "bg-red-100 text-red-800 border-red-200";
+            }
+
+            row.innerHTML = `
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="text-sm font-bold text-slate-800">${student.name}</div>
+                    <div class="text-xs text-slate-500">${student.email}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <input type="number" min="0" id="tot-${student.id}" value="${totalHours}" class="w-20 p-2 border border-slate-200 rounded text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" oninput="calcAdminPercentage('${student.id}')">
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <input type="number" min="0" id="att-${student.id}" value="${attendedHours}" class="w-20 p-2 border border-slate-200 rounded text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" oninput="calcAdminPercentage('${student.id}')">
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <span id="pct-${student.id}" class="px-3 py-1 rounded-full text-xs font-bold border ${colorClass}">${percentage}%</span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right">
+                    <div class="flex items-center justify-end gap-2">
+                        <button onclick="saveAttendance('${student.id}', '${(student.name || '').replace(/'/g, "\\'")}', '${(student.email || '').replace(/'/g, "\\'")}', ${student.displayOrder || 9999})" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-save"></i> Save
+                        </button>
+                        <button onclick="deleteAttendance('${student.id}')" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5" title="Delete Student Record">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    window.calcAdminPercentage = function(uid) {
+        const totEl = document.getElementById('tot-' + uid);
+        const attEl = document.getElementById('att-' + uid);
+        const pctEl = document.getElementById('pct-' + uid);
+        if (!totEl || !attEl || !pctEl) return;
+
+        const tot = parseFloat(totEl.value) || 0;
+        const att = parseFloat(attEl.value) || 0;
+        let percentage = tot > 0 ? ((att / tot) * 100).toFixed(1) : 0;
+
+        let colorClass = "bg-slate-100 text-slate-600 border-slate-200";
+        if (tot > 0) {
+            if (percentage >= 75) colorClass = "bg-emerald-100 text-emerald-800 border-emerald-200";
+            else if (percentage >= 60) colorClass = "bg-orange-100 text-orange-800 border-orange-200";
+            else colorClass = "bg-red-100 text-red-800 border-red-200";
+        }
+
+        pctEl.innerText = percentage + "%";
+        pctEl.className = `px-3 py-1 rounded-full text-xs font-bold border ${colorClass}`;
+    };
+
+    window.filterAdminAttendance = function() {
+        const searchInput = (document.getElementById('attendance-admin-search')?.value || '').toLowerCase();
+        const filtered = currentAttendanceDocs.filter(d => 
+            (d.name || '').toLowerCase().includes(searchInput) || 
+            (d.email || '').toLowerCase().includes(searchInput)
+        );
+        buildAttendanceUI(filtered);
+    };
+
+    window.saveAttendance = function(uid, name, email, order) {
+        const tot = parseFloat(document.getElementById('tot-' + uid).value) || 0;
+        const att = parseFloat(document.getElementById('att-' + uid).value) || 0;
+        
+        setDoc(doc(db, "attendance", uid), {
+            name: name,
+            email: email,
+            displayOrder: order,
+            totalHours: tot,
+            attendedHours: att
+        }, { merge: true }).then(() => {
+            alert("Attendance updated successfully!");
+        }).catch(err => {
+            alert("Error saving attendance: " + err.message);
+        });
+    };
+
+    window.deleteAttendance = function(uid) {
+        if (!confirm("Are you sure you want to delete this student's attendance record? They will be completely removed from the attendance menu.")) return;
+
+        deleteDoc(doc(db, "attendance", uid)).then(() => {
+            alert("Student attendance record deleted successfully.");
+        }).catch(err => {
+            alert("Error deleting attendance record: " + err.message);
+        });
+    };
+
     // ============================================
     // NEW LOGIC: ANNOUNCEMENT DELETE & LISTING
     // ============================================

@@ -125,7 +125,7 @@
 </div>
 
 <script>
-    // Tab switching UI logic
+    // ── Tab switching UI logic ──
     function switchTab(tab) {
         const tabLoginBtn = document.getElementById('tab-login');
         const tabSignupBtn = document.getElementById('tab-signup');
@@ -151,7 +151,7 @@
         }
     }
 
-    // Password toggle UI logic
+    // ── Password toggle UI logic ──
     function togglePw(inputId, iconContainer) {
         const input = document.getElementById(inputId);
         const icon = iconContainer.querySelector('i');
@@ -169,7 +169,7 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -186,84 +186,113 @@
     const db = getFirestore(app);
 
     const ADMIN_EMAIL = "enishad7788@gmail.com";
-    let redirecting = false;
+
+    // Suppress redirect while signup auto-signs in the new user
+    let suppressRedirect = false;
+
+    // ── Button helpers ──
+    function setLoginBtn(text, disabled) {
+        const btn = document.getElementById('btnLogin');
+        if (btn) { btn.disabled = disabled; btn.innerText = text; }
+    }
+    function setSignupBtn(text, disabled) {
+        const btn = document.getElementById('btnSignup');
+        if (btn) { btn.disabled = disabled; btn.innerText = text; }
+    }
+
+    // ── Resolve status supporting both legacy boolean and new string schema ──
+    function getUserStatus(userData) {
+        if (!userData) return 'pending';
+        if (userData.role === 'admin' || userData.isAdmin === true) return 'admin';
+        // New schema
+        if (userData.status === 'approved') return 'approved';
+        if (userData.status === 'rejected') return 'rejected';
+        if (userData.status === 'pending') return 'pending';
+        // Legacy schema (backwards compat)
+        if (userData.approved === true) return 'approved';
+        if (userData.approved === 'rejected') return 'rejected';
+        return 'pending';
+    }
 
     // ── AUTH STATE OBSERVER ──
-    onAuthStateChanged(auth, (user) => {
-        if (user && !redirecting) {
-            redirecting = true;
-            
-            const btnLogin = document.getElementById('btnLogin');
-            if (btnLogin) { btnLogin.disabled = true; btnLogin.innerText = "Redirecting..."; }
-            const btnSignup = document.getElementById('btnSignup');
-            if (btnSignup) { btnSignup.disabled = true; btnSignup.innerText = "Redirecting..."; }
+    onAuthStateChanged(auth, async (user) => {
+        if (!user || suppressRedirect) return;
 
-            getDoc(doc(db, "users", user.uid)).then((docSnap) => {
-                let isAdmin = (user.email === ADMIN_EMAIL);
-                let isApproved = false;
-                let isRejected = false;
-                let userData = null;
+        setLoginBtn('Redirecting...', true);
+        setSignupBtn('Redirecting...', true);
 
-                if (docSnap.exists()) {
-                    userData = docSnap.data();
-                    if (userData.role === 'admin' || userData.isAdmin === true) isAdmin = true;
-                    isApproved = (userData.approved === true);
-                    isRejected = (userData.approved === "rejected");
-                }
+        try {
+            const docSnap = await getDoc(doc(db, "users", user.uid));
+            let userData = null;
+            let userStatus = 'pending';
 
-                if (isAdmin) {
-                    localStorage.setItem('hmc_user_name', userData ? userData.name : 'Admin');
-                    localStorage.setItem('hmc_user_email', user.email);
-                    localStorage.setItem('hmc_user_authenticated', 'true');
-                    window.location.href = "admin.html";
-                } else if (isRejected) {
-                    alert("Your account registration has been rejected by the admin.");
-                    auth.signOut().then(() => {
-                        redirecting = false;
-                        if (btnLogin) { btnLogin.disabled = false; btnLogin.innerText = "Sign In"; }
-                        if (btnSignup) { btnSignup.disabled = false; btnSignup.innerText = "Create Account"; }
-                    });
-                } else if (isApproved) {
-                    localStorage.setItem('hmc_user_name', userData.name);
-                    localStorage.setItem('hmc_user_email', userData.email);
-                    localStorage.setItem('hmc_user_authenticated', 'true');
-                    window.location.href = "index.html?login=success";
-                } else {
-                    alert("Your account is pending Admin Approval.");
-                    localStorage.setItem('hmc_user_name', userData ? userData.name : 'Student');
-                    localStorage.setItem('hmc_user_email', user.email);
-                    localStorage.setItem('hmc_user_authenticated', 'true');
-                    window.location.href = "index.html?login=success";
-                }
-            }).catch((err) => {
-                console.error("Error loading user state:", err);
-                if (user.email === ADMIN_EMAIL) {
-                    localStorage.setItem('hmc_user_name', 'Admin');
-                    localStorage.setItem('hmc_user_email', user.email);
-                    localStorage.setItem('hmc_user_authenticated', 'true');
-                    window.location.href = "admin.html";
-                } else {
-                    localStorage.setItem('hmc_user_authenticated', 'true');
-                    window.location.href = "index.html?login=success";
-                }
-            });
+            if (docSnap.exists()) {
+                userData = docSnap.data();
+                userStatus = getUserStatus(userData);
+            } else if (user.email === ADMIN_EMAIL) {
+                userStatus = 'admin';
+            }
+            // If doc doesn't exist and not admin, treat as pending and block access
+
+            if (userStatus === 'admin') {
+                localStorage.setItem('hmc_user_name', userData ? (userData.name || 'Admin') : 'Admin');
+                localStorage.setItem('hmc_user_email', user.email);
+                localStorage.setItem('hmc_user_authenticated', 'true');
+                window.location.href = "admin.html";
+
+            } else if (userStatus === 'approved') {
+                localStorage.setItem('hmc_user_name', userData.name || '');
+                localStorage.setItem('hmc_user_email', userData.email || user.email);
+                localStorage.setItem('hmc_user_authenticated', 'true');
+                window.location.href = "index.html?login=success";
+
+            } else if (userStatus === 'rejected') {
+                await signOut(auth);
+                alert("Your account access has been rejected by Admin.");
+                setLoginBtn('Sign In', false);
+                setSignupBtn('Create Account', false);
+
+            } else {
+                // pending or missing doc
+                await signOut(auth);
+                alert("Your account is waiting for Admin approval. Please try again after approval.");
+                setLoginBtn('Sign In', false);
+                setSignupBtn('Create Account', false);
+            }
+
+        } catch (err) {
+            console.error("Auth state error:", err);
+            if (user.email === ADMIN_EMAIL) {
+                localStorage.setItem('hmc_user_name', 'Admin');
+                localStorage.setItem('hmc_user_email', user.email);
+                localStorage.setItem('hmc_user_authenticated', 'true');
+                window.location.href = "admin.html";
+            } else {
+                await signOut(auth).catch(() => {});
+                alert("An error occurred while verifying your account. Please try again.");
+                setLoginBtn('Sign In', false);
+                setSignupBtn('Create Account', false);
+            }
         }
     });
 
-    // ── LOGIN LOGIC ──
-    document.getElementById('btnLogin').addEventListener('click', () => {
-        const email = document.getElementById('loginEmail').value.trim();
+    // ── LOGIN ──
+    document.getElementById('btnLogin').addEventListener('click', async (e) => {
+        e.preventDefault(); // Stop any form submission reload
+        
+        const email = document.getElementById('loginEmail').value.trim().toLowerCase();
         const password = document.getElementById('loginPassword').value;
-
         if (!email || !password) { alert("Please fill all fields!"); return; }
 
-        const btn = document.getElementById('btnLogin');
-        btn.disabled = true; btn.innerText = "Signing in...";
-
-        signInWithEmailAndPassword(auth, email, password).catch((error) => {
+        setLoginBtn('Signing in...', true);
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
+            // onAuthStateChanged takes over from here
+        } catch (error) {
             alert("Login failed: " + error.message);
-            btn.disabled = false; btn.innerText = "Sign In";
-        });
+        } finally {
+            setLoginBtn('Sign In', false);
+        }
     });
 
     // ── FORGOT PASSWORD ──
@@ -271,7 +300,7 @@
         e.preventDefault();
         const email = document.getElementById('loginEmail').value.trim();
         if (!email) {
-            const userEmail = prompt("Please enter your email address to reset your password:");
+            const userEmail = prompt("Enter your email address to reset your password:");
             if (userEmail && userEmail.trim()) { resetPassword(userEmail.trim()); }
         } else {
             if (confirm(`Send password reset link to ${email}?`)) { resetPassword(email); }
@@ -280,53 +309,87 @@
 
     function resetPassword(email) {
         sendPasswordResetEmail(auth, email)
-            .then(() => alert("Password reset email sent! Please check your inbox (and spam folder)."))
-            .catch((error) => alert("Error sending password reset email: " + error.message));
+            .then(() => alert("Password reset email sent! Check your inbox (and spam folder)."))
+            .catch((error) => alert("Error: " + error.message));
     }
 
-    // ── REGISTRATION LOGIC ──
-    document.getElementById('btnSignup').addEventListener('click', () => {
-        const name = document.getElementById('signupName').value;
+    // ── SIGNUP ──
+    document.getElementById('btnSignup').addEventListener('click', async (e) => {
+        e.preventDefault(); // Stop any form submission reload
+
+        const nameRaw = document.getElementById('signupName').value.trim();
         const email = document.getElementById('signupEmail').value.trim().toLowerCase();
         const password = document.getElementById('signupPassword').value;
 
-        if (!name || !email || !password) { alert("Please fill all the fields!"); return; }
+        if (!nameRaw || !email || !password) { alert("Please fill all the fields!"); return; }
+        if (password.length < 6) { alert("Password must be at least 6 characters."); return; }
 
-        const btn = document.getElementById('btnSignup');
-        btn.disabled = true; btn.innerText = "Registering...";
+        setSignupBtn('Registering...', true);
 
-        createUserWithEmailAndPassword(auth, email, password).then(async (userCredential) => {
+        try {
+            // Prevent onAuthStateChanged from redirecting during registration
+            suppressRedirect = true;
+
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
             const user = userCredential.user;
+
+            // Check for a pre-imported placeholder document
             const q = query(collection(db, "users"), where("email", "==", email), where("importedPlaceholder", "==", true));
             const placeholderSnap = await getDocs(q);
 
-            let userData = { uid: user.uid, name: name, email: email, password: password, approved: false };
+            let userData = {
+                uid: user.uid,
+                name: nameRaw,
+                email: email,
+                role: "student",
+                status: "pending",
+                approved: false,
+                createdAt: new Date()
+            };
 
+            // Honour pre-approved placeholder if one exists
             if (!placeholderSnap.empty) {
-                const placeholderDoc = placeholderSnap.docs[0];
-                const placeholderData = placeholderDoc.data();
-                userData.approved = placeholderData.approved !== undefined ? placeholderData.approved : false;
-                userData.displayOrder = placeholderData.displayOrder !== undefined ? placeholderData.displayOrder : 9999;
-                if (placeholderData.name && placeholderData.name.trim() !== '') { userData.name = placeholderData.name; }
-                await deleteDoc(doc(db, "users", placeholderDoc.id));
+                const pd = placeholderSnap.docs[0].data();
+                if (pd.approved === true || pd.status === 'approved') {
+                    userData.status = 'approved';
+                    userData.approved = true;
+                }
+                if (pd.displayOrder !== undefined) userData.displayOrder = pd.displayOrder;
+                if (pd.name && pd.name.trim()) userData.name = pd.name;
+                await deleteDoc(doc(db, "users", placeholderSnap.docs[0].id));
             }
 
+            // Strictly await Firestore write to complete before anything else
             await setDoc(doc(db, "users", user.uid), userData);
 
-            if (userData.approved === true) {
-                alert("Registration successful! Your account has been pre-approved. You can log in now.");
-            } else {
-                alert("Registration successful! Wait for Admin Approval.");
-            }
+            // Immediately sign out — user must wait for admin approval before logging in
+            suppressRedirect = false;
+            await signOut(auth);
+
+            // Clear the form
+            document.getElementById('signupName').value = '';
+            document.getElementById('signupEmail').value = '';
+            document.getElementById('signupPassword').value = '';
+
+            const msg = userData.status === 'approved'
+                ? "Account created successfully! Your account has been pre-approved. You may now Sign In."
+                : "Account created successfully! Your account is currently pending Admin approval. You can log in once approved.";
+            alert(msg);
+
             switchTab('login');
-        }).catch((error) => {
-            alert(error.message);
-            btn.disabled = false; btn.innerText = "Create Account";
-        });
+
+        } catch (error) {
+            suppressRedirect = false;
+            // If Firebase Auth created the user but Firestore failed, sign them out to prevent a stuck state
+            if (auth.currentUser) await signOut(auth).catch(() => {});
+            alert("Registration error: " + error.message);
+        } finally {
+            setSignupBtn('Create Account', false);
+        }
     });
 
-    // Enter Key Logic
-    document.addEventListener('keypress', function(event) {
+    // ── Enter key support ──
+    document.addEventListener('keypress', (event) => {
         if (event.key === 'Enter') {
             if (document.getElementById('content-login').classList.contains('active')) {
                 document.getElementById('btnLogin').click();

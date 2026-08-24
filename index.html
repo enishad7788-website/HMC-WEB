@@ -9,202 +9,271 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
-                    colors: {
-                        primary: { 50:'#eff6ff', 100:'#dbeafe', 200:'#bfdbfe', 300:'#93c5fd', 400:'#60a5fa', 500:'#3b82f6', 600:'#2563eb', 700:'#1d4ed8', 800:'#1e40af', 900:'#1e3a8a' },
-                    },
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    boxShadow: { card: '0 2px 12px rgba(0,0,0,0.08)', header: '0 4px 24px rgba(37,99,235,0.2)' }
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
                 }
             }
         }
     </script>
     <style>
-        * { font-family: 'Inter', sans-serif; }
-        html, body { overflow-x: hidden; background-color: #f1f5f9; }
+        /* ══════════════════════════════════
+           DESIGN SYSTEM — HMC GLASS PORTAL
+        ══════════════════════════════════ */
+        :root {
+            --navy-900: #080d1e;
+            --navy-800: #0d1635;
+            --navy-700: #131f4a;
+            --glass-bg: rgba(255,255,255,0.045);
+            --glass-border: rgba(255,255,255,0.09);
+            --glass-hover: rgba(255,255,255,0.08);
+            --accent-purple: #8B5CF6;
+            --accent-blue: #3B82F6;
+            --accent-glow-purple: rgba(139,92,246,0.25);
+            --accent-glow-blue: rgba(59,130,246,0.25);
+        }
 
-        /* ── Sections ── */
+        * { font-family: 'Plus Jakarta Sans', sans-serif; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            overflow-x: hidden;
+            min-height: 100vh;
+            background: radial-gradient(ellipse 80% 60% at 50% -10%, #1a1060 0%, var(--navy-900) 55%);
+            background-attachment: fixed;
+            color: #F1F5F9;
+        }
+
+        /* — Ambient decorative blobs — */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.25;
+        }
+        .blob-purple { width: 560px; height: 560px; background: #7C3AED; top: -120px; right: -100px; }
+        .blob-blue { width: 460px; height: 460px; background: #1D4ED8; bottom: -80px; left: -80px; }
+
+        /* — Sections — */
         .section { display: none; }
-        .section.active { display: block; }
+        .section.active { display: block; animation: fadeUp 0.35s ease forwards; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
 
-        /* ── Auth Loading Overlay ── */
+        /* — Auth Loading Overlay — */
         #auth-loading-overlay {
             position: fixed; inset: 0;
-            background: rgba(255,255,255,0.95);
-            backdrop-filter: blur(8px);
+            background: var(--navy-900);
             z-index: 99999;
             display: flex; flex-direction: column;
             align-items: center; justify-content: center;
             transition: opacity 0.4s ease;
         }
-
-        /* ── Spinner ── */
         .spinner {
-            width: 44px; height: 44px;
-            border: 4px solid #dbeafe;
-            border-top-color: #2563eb;
+            width: 46px; height: 46px;
+            border: 3px solid rgba(139,92,246,0.18);
+            border-top-color: #8B5CF6;
             border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            margin-bottom: 16px;
+            animation: spin 0.75s linear infinite;
+            margin-bottom: 18px;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* ── Hero header gradient ── */
-        .hero-header {
-            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 60%, #3b82f6 100%);
+        /* — Glass card utility — */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+        }
+        .glass-hover { transition: all 0.25s ease; }
+        .glass-hover:hover {
+            background: var(--glass-hover);
+            border-color: rgba(255,255,255,0.16);
         }
 
-        /* ── Feature cards ── */
-        .feature-card {
-            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        /* — Quick-access grid card — */
+        .grid-card {
+            transition: transform 0.22s cubic-bezier(0.4,0,0.2,1), box-shadow 0.22s ease, border-color 0.22s ease;
+            position: relative; overflow: hidden;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
         }
-        .feature-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 24px rgba(37,99,235,0.18);
+        .grid-card::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(160deg, rgba(255,255,255,0.06) 0%, transparent 60%);
+            opacity: 0; transition: opacity 0.25s;
         }
-        .feature-card:active { transform: scale(0.97); }
+        .grid-card:hover { transform: translateY(-5px); box-shadow: 0 14px 36px rgba(0,0,0,0.35), 0 0 20px var(--accent-glow-purple); border-color: rgba(139,92,246,0.3); }
+        .grid-card:hover::after { opacity: 1; }
+        .grid-card:active { transform: scale(0.95) !important; }
 
-        /* ── Menu list buttons (in sub-sections) ── */
-        .list-btn {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-            background: #fff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 14px 16px;
-            margin-bottom: 10px;
-            color: #1e40af;
-            font-weight: 600;
-            font-size: 0.875rem;
-            cursor: pointer;
-            text-decoration: none;
-            transition: all 0.18s ease;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        /* — Icon circle — */
+        .icon-circle {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            backdrop-filter: blur(4px);
         }
-        .list-btn:hover { background: #eff6ff; border-color: #93c5fd; transform: translateY(-1px); }
-        .list-btn:active { transform: scale(0.98); }
-        .list-btn i { color: #3b82f6; font-size: 1rem; }
-        /* Alias for existing JS that references .btn class */
-        .btn { display: flex; align-items: center; justify-content: space-between; width: 100%; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; color: #1e40af; font-weight: 600; font-size: 0.875rem; cursor: pointer; text-decoration: none; transition: all 0.18s ease; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
-        .btn span { flex: 1; text-align: left; }
-        .btn i { color: #3b82f6; font-size: 1rem; }
-        .btn:hover { background: #eff6ff; border-color: #93c5fd; transform: translateY(-1px); }
-        .btn:last-child { margin-bottom: 0; }
 
-        /* ── Back home button ── */
-        .home-btn {
-            display: inline-flex; align-items: center; gap: 6px;
-            background: #2563eb; color: #fff;
-            border: none; border-radius: 20px;
-            padding: 8px 20px; font-size: 0.8rem; font-weight: 700;
-            cursor: pointer; transition: background 0.2s;
+        /* — List-item cards (for sub-sections) — */
+        .btn {
+            display: flex !important;
+            align-items: center !important;
+            gap: 14px !important;
+            width: 100% !important;
+            background: var(--glass-bg) !important;
+            border: 1px solid var(--glass-border) !important;
+            border-radius: 18px !important;
+            padding: 14px 16px !important;
+            margin-bottom: 10px !important;
+            color: #F1F5F9 !important;
+            font-weight: 600 !important;
+            font-size: 0.9rem !important;
+            cursor: pointer !important;
+            text-decoration: none !important;
+            transition: all 0.22s ease !important;
+            text-align: left !important;
         }
-        .home-btn:hover { background: #1d4ed8; }
-        .home-btn-container { display: flex; justify-content: center; margin-top: 18px; }
+        .btn span { flex: 1; }
+        .btn i { color: #A78BFA; font-size: 1rem; flex-shrink: 0; }
+        .btn:hover {
+            background: var(--glass-hover) !important;
+            border-color: rgba(139,92,246,0.35) !important;
+            transform: translateX(4px) !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2) !important;
+        }
+        .btn:hover i { color: #C4B5FD; }
 
-        /* ── Accordion ── */
+        /* — Accordion (dynamic buttons) — */
         .accordion-content { overflow: hidden; transition: max-height 0.3s ease; }
 
-        /* ── Pending container ── */
+        /* — Pending container — */
         #pending-container {
             position: fixed; inset: 0; z-index: 9000;
             display: none;
+            background: var(--navy-900);
             align-items: center; justify-content: center;
-            background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
         }
 
-        /* ── Profile dropdown ── */
+        /* — Profile dropdown — */
         #profile-dropdown {
-            position: absolute; top: 58px; right: 0;
-            width: 240px; background: #fff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
-            padding: 16px;
+            position: absolute; top: calc(100% + 10px); right: 0;
+            width: 230px;
             display: none; flex-direction: column; align-items: center;
-            z-index: 2000;
+            z-index: 2001;
             animation: dropIn 0.2s ease;
         }
         #profile-dropdown.active { display: flex; }
         @keyframes dropIn { from { opacity:0; transform: translateY(-8px); } to { opacity:1; transform: translateY(0); } }
 
-        /* ── Bottom nav ── */
-        #bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
+        /* — Floating bottom nav — */
+        #bottom-nav {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            background: rgba(8, 13, 30, 0.88);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 100px;
+            padding: 8px 10px;
+            gap: 4px;
+            z-index: 1000;
+            box-shadow: 0 12px 48px rgba(0,0,0,0.55), 0 0 0 1px rgba(139,92,246,0.1);
+            align-items: center;
+            justify-content: center;
+        }
+        .nav-pill-btn {
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            color: #64748B;
+            transition: all 0.2s ease;
+            cursor: pointer; border: none; background: transparent;
+            font-size: 1.15rem;
+        }
+        .nav-pill-btn:hover { color: #E2E8F0; background: rgba(255,255,255,0.07); }
+        .nav-pill-btn.active { color: #A78BFA; background: rgba(139,92,246,0.15); box-shadow: 0 0 16px var(--accent-glow-purple); }
 
-        /* ── Section pages padding for bottom nav ── */
-        .page-content { padding-bottom: 80px; }
-
-        /* ── Broadcast modal ── */
+        /* — Broadcast modal — */
         #broadcast-modal {
             position: fixed; inset: 0;
-            background: rgba(0,0,0,0.5);
-            backdrop-filter: blur(8px);
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(12px);
             z-index: 9999;
             display: none;
             align-items: center; justify-content: center;
             padding: 20px;
         }
 
-        /* ── Scroll bar styling ── */
+        /* — Scrollbar — */
         ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #bfdbfe; border-radius: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.3); border-radius: 4px; }
 
-        /* ── Progress bar animation ── */
+        /* — Page content spacing — */
+        .page-content { padding-bottom: 110px; }
+
+        /* — Section back button — */
+        .back-btn {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: center;
+            color: #CBD5E1; cursor: pointer; transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+
+        /* — Attendance table overrides — */
+        #attendance-student-table-body tr { transition: background 0.15s; }
+        #attendance-student-table-body tr:hover { background: rgba(255,255,255,0.03); }
+
+        /* — Progress bar — */
         .progress-fill { animation: growBar 1.2s ease forwards; }
         @keyframes growBar { from { width: 0; } }
 
-        /* ════════════════════════════════════
-           DARK MODE OVERRIDES
-        ════════════════════════════════════ */
-        .dark body,
-        html.dark body { background-color: #0f172a !important; color: #e2e8f0; }
-        .dark #main-dashboard { background-color: #0f172a; }
-        .dark #auth-loading-overlay { background: rgba(15,23,42,0.97); }
+        /* — Hero glow ring — */
+        @keyframes pulseRing {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(139,92,246,0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(139,92,246,0); }
+        }
+        .glow-ring { animation: pulseRing 2.5s infinite; }
 
-        /* Cards, panels, buttons */
-        .dark .feature-card { background: #1e293b !important; border-color: #334155 !important; }
-        .dark .feature-card span { color: #cbd5e1 !important; }
-        .dark .section-card { background: #1e293b !important; border-color: #334155 !important; }
-        .dark .more-card { background: #1e293b !important; border-color: #334155 !important; }
-        .dark .more-card span { color: #cbd5e1 !important; }
-        .dark .btn { background: #1e293b !important; border-color: #334155 !important; color: #93c5fd !important; }
-        .dark .btn i { color: #60a5fa !important; }
-        .dark .list-btn { background: #1e293b !important; border-color: #334155 !important; color: #93c5fd !important; }
+        /* — Profile overlay — */
+        #profile-overlay-content {
+            background: #0a0f24;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            border-left: 1px solid rgba(255,255,255,0.06);
+            border-right: 1px solid rgba(255,255,255,0.06);
+        }
 
-        /* Info cards & portal cards */
-        .dark .bg-white { background-color: #1e293b !important; }
-        .dark .bg-slate-100 { background-color: #0f172a !important; }
-        .dark .text-slate-500 { color: #94a3b8 !important; }
-        .dark .text-slate-700 { color: #cbd5e1 !important; }
-        .dark .text-slate-800 { color: #f1f5f9 !important; }
-        .dark .border-slate-100 { border-color: #334155 !important; }
-        .dark .border-slate-200 { border-color: #334155 !important; }
-
-        /* Bottom nav */
-        .dark #bottom-nav { background: #1e293b !important; border-color: #334155 !important; }
-
-        /* Profile overlay */
-        .dark #profile-overlay-content { background: #1e293b !important; }
-        .dark #profile-overlay-content h2 { color: #f1f5f9; }
-        .dark #profile-overlay-content input { background: #0f172a !important; border-color: #334155 !important; color: #e2e8f0 !important; }
-        .dark #profile-overlay-content label { color: #94a3b8 !important; }
-
-        /* Section pages */
-        .dark .section-header h2 { color: #f1f5f9; }
+        /* — Keep dark mode tokens consistent — */
+        .dark body { background: radial-gradient(ellipse 80% 60% at 50% -10%, #1a1060 0%, var(--navy-900) 55%); background-attachment: fixed; }
+        .dark .btn { background: var(--glass-bg) !important; border-color: var(--glass-border) !important; color: #F1F5F9 !important; }
+        .dark .btn i { color: #A78BFA !important; }
     </style>
 </head>
-<body class="bg-slate-100 min-h-screen font-sans">
+<body class="font-sans antialiased">
 
-<!-- ── Theme initializer (runs before paint to prevent flash) ── -->
+<!-- Ambient blobs -->
+<div class="blob blob-purple"></div>
+<div class="blob blob-blue"></div>
+
+<!-- Theme initializer (prevents flash) -->
 <script>
     if (localStorage.getItem('hmc_theme') === 'dark') {
         document.documentElement.classList.add('dark');
@@ -215,23 +284,31 @@
      AUTH LOADING OVERLAY
 ════════════════════════════════════════════ -->
 <div id="auth-loading-overlay">
-    <div class="spinner"></div>
-    <p class="text-blue-700 font-semibold text-sm tracking-widest uppercase">Securing Session…</p>
+    <div class="flex flex-col items-center">
+        <div class="spinner"></div>
+        <div class="w-14 h-14 rounded-2xl glass flex items-center justify-center mb-5" style="border-color:rgba(139,92,246,0.3)">
+            <img src="logo.png" alt="HMC" class="w-10 h-10 object-contain rounded-xl" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+            <i class="fa-solid fa-graduation-cap text-purple-400 text-2xl" style="display:none"></i>
+        </div>
+        <p class="text-purple-400 font-bold text-xs tracking-[0.25em] uppercase">Securing Session</p>
+        <p class="text-slate-600 text-[10px] mt-1">Please wait…</p>
+    </div>
 </div>
 
 <!-- ══════════════════════════════════════════
      BROADCAST MODAL
 ════════════════════════════════════════════ -->
 <div id="broadcast-modal">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center">
-        <div class="w-14 h-14 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <i class="fa-solid fa-bullhorn text-amber-500 text-2xl"></i>
+    <div class="glass rounded-3xl max-w-sm w-full p-7 text-center" style="border-color:rgba(139,92,246,0.25); box-shadow:0 0 60px rgba(139,92,246,0.15)">
+        <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5" style="background:rgba(139,92,246,0.15); border:1px solid rgba(139,92,246,0.3)">
+            <i class="fa-solid fa-bullhorn text-purple-400 text-2xl"></i>
         </div>
-        <h2 class="text-lg font-bold text-slate-800 mb-3 uppercase tracking-wide">Announcement</h2>
-        <div id="broadcast-message" class="text-slate-600 text-sm leading-relaxed bg-slate-50 rounded-xl p-4 mb-5 text-left max-h-48 overflow-y-auto border border-slate-100">
+        <h2 class="text-lg font-black text-white mb-1 tracking-tight uppercase">Announcement</h2>
+        <p class="text-slate-500 text-xs mb-4">From the Administration</p>
+        <div id="broadcast-message" class="text-slate-300 text-sm leading-relaxed rounded-2xl p-4 mb-6 text-left max-h-48 overflow-y-auto" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07)">
             No announcement details.
         </div>
-        <button onclick="acknowledgeBroadcast()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition text-sm flex items-center justify-center gap-2">
+        <button onclick="acknowledgeBroadcast()" class="w-full font-bold py-3.5 rounded-2xl transition text-sm flex items-center justify-center gap-2 text-white" style="background:linear-gradient(135deg,#4F46E5,#7C3AED); box-shadow:0 4px 20px rgba(124,58,237,0.35);">
             <i class="fa-solid fa-check"></i> Got It!
         </button>
     </div>
@@ -241,45 +318,17 @@
      PENDING APPROVAL SCREEN
 ════════════════════════════════════════════ -->
 <div id="pending-container" class="fixed inset-0 z-[9000] flex-col items-center justify-center text-white text-center px-6" style="display:none;">
-    <div class="w-28 h-28 rounded-full bg-white/20 flex items-center justify-center mb-6 mx-auto ring-4 ring-white/30">
-        <img src="main profile.jpg" alt="HMC Logo" class="w-24 h-24 rounded-full object-cover">
+    <div class="w-32 h-32 rounded-full glass flex items-center justify-center mb-8 mx-auto overflow-hidden glow-ring" style="border-color:rgba(245,158,11,0.4); box-shadow:0 0 30px rgba(245,158,11,0.2)">
+        <img src="main profile.jpg" alt="HMC Logo" class="w-full h-full object-cover rounded-full">
     </div>
-    <h2 class="text-2xl font-black uppercase tracking-wide text-amber-300 mb-3">Waiting for Approval</h2>
-    <p class="text-white/80 text-sm leading-relaxed max-w-xs mx-auto mb-8">
-        Your account is pending administrator approval. Please check back later or contact your class administrator.
+    <p class="text-amber-400 text-[10px] font-bold uppercase tracking-[0.25em] mb-3">Account Status</p>
+    <h2 class="text-2xl font-black text-white mb-4 tracking-tight">Pending Approval</h2>
+    <p class="text-slate-400 text-sm leading-relaxed max-w-xs mx-auto mb-10">
+        Your account is under review by the administrator.<br>You'll get access shortly.
     </p>
-    <button onclick="logoutUser()" class="bg-red-500 hover:bg-red-600 text-white font-bold px-8 py-3 rounded-full transition text-sm flex items-center gap-2 mx-auto">
-        <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+    <button onclick="logoutUser()" class="glass glass-hover text-white font-bold px-8 py-3.5 rounded-full text-sm flex items-center gap-2.5 mx-auto" style="border-color:rgba(255,255,255,0.12)">
+        <i class="fa-solid fa-right-from-bracket text-red-400"></i> Sign Out
     </button>
-</div>
-
-<!-- ══════════════════════════════════════════
-     PROFILE TRIGGER (top-right)
-════════════════════════════════════════════ -->
-<div id="profile-menu-container" style="display:none;" class="fixed top-4 right-4 z-[1500]">
-    <div id="profile-trigger" onclick="toggleProfileDropdown(event)"
-         class="w-11 h-11 rounded-full bg-white shadow-card border-2 border-blue-200 flex items-center justify-center cursor-pointer overflow-hidden">
-        <i class="fa-solid fa-user text-blue-600 text-lg" id="trigger-icon"></i>
-        <img id="trigger-img" style="display:none;" class="w-full h-full object-cover rounded-full">
-    </div>
-    <!-- Dropdown -->
-    <div id="profile-dropdown">
-        <div id="dropdown-avatar" onclick="triggerProfilePicUpload()" title="Change photo"
-             class="w-16 h-16 rounded-full bg-blue-100 border-2 border-blue-300 flex items-center justify-center mb-3 cursor-pointer relative overflow-hidden">
-            <i class="fa-solid fa-user text-blue-500 text-2xl" id="avatar-icon"></i>
-            <img id="avatar-img" style="display:none;" class="w-full h-full object-cover rounded-full">
-            <div class="absolute bottom-0 inset-x-0 bg-black/40 text-white text-[9px] py-0.5 flex justify-center">
-                <i class="fa-solid fa-camera"></i>
-            </div>
-        </div>
-        <input type="file" id="profile-pic-input" accept="image/*" style="display:none;" onchange="handleProfilePicChange(event)">
-        <div id="user-display-name" class="font-bold text-slate-800 text-sm uppercase tracking-wide">Student</div>
-        <div id="user-display-email" class="text-slate-400 text-xs mt-1 mb-4 break-all text-center"></div>
-        <div class="w-full h-px bg-slate-100 mb-3"></div>
-        <button onclick="logoutUser()" class="w-full flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 font-bold py-2.5 rounded-xl transition text-xs uppercase tracking-wide">
-            <i class="fa-solid fa-sign-out-alt"></i> Log Out
-        </button>
-    </div>
 </div>
 
 
@@ -288,51 +337,98 @@
 ════════════════════════════════════════════ -->
 <div id="main-dashboard" style="display:none;" class="max-w-lg mx-auto w-full page-content">
 
-    <!-- ── HERO HEADER CARD ── -->
-    <div class="hero-header rounded-b-3xl shadow-header px-5 pt-10 pb-8 text-white relative overflow-hidden">
-        <!-- Decorative circles -->
-        <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10 pointer-events-none"></div>
-        <div class="absolute -bottom-6 -left-6 w-28 h-28 rounded-full bg-white/5 pointer-events-none"></div>
+    <!-- ── GLASSMORPHIC HERO HEADER ── -->
+    <div class="px-4 pt-5 pb-2">
+        <div class="glass rounded-[28px] p-5 relative overflow-hidden" style="box-shadow:0 8px 32px rgba(0,0,0,0.3)">
+            <!-- Light sweep -->
+            <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(120deg,rgba(255,255,255,0.06) 0%,transparent 50%)"></div>
 
-        <div class="flex items-center justify-between mb-6 relative z-10">
-            <div>
-                <p class="text-blue-200 text-xs font-semibold uppercase tracking-widest mb-1">Welcome back 👋</p>
-                <h1 id="hero-student-name" class="text-2xl font-black tracking-tight leading-tight">Student</h1>
-                <p class="text-blue-200 text-xs mt-1 font-medium"><span id="hero-course">Course</span> · <span id="hero-semester">Semester</span></p>
-            </div>
-            <div class="flex flex-col items-end gap-2">
-                <!-- Group Profile Image -->
-                <div class="w-16 h-16 rounded-full bg-white/20 border-2 border-white/50 flex items-center justify-center overflow-hidden shadow-lg relative">
-                    <i class="fa-solid fa-users text-white text-xl" id="group-avatar-icon"></i>
-                    <img id="group-avatar-img" style="display:none;" class="w-full h-full object-cover">
+            <div class="flex items-center justify-between relative z-10">
+                <!-- Left: Profile trigger + greeting -->
+                <div class="flex items-center gap-3.5">
+                    <!-- Profile trigger circle — JS uses trigger-icon / trigger-img -->
+                    <div id="profile-menu-container" style="display:none;" class="relative">
+                        <div id="profile-trigger" onclick="toggleProfileDropdown(event)"
+                             class="w-14 h-14 rounded-2xl cursor-pointer overflow-hidden flex items-center justify-center glow-ring flex-shrink-0"
+                             style="background:rgba(139,92,246,0.15); border:2px solid rgba(139,92,246,0.4);">
+                            <i class="fa-solid fa-user text-purple-400 text-xl" id="trigger-icon"></i>
+                            <img id="trigger-img" style="display:none;" class="w-full h-full object-cover">
+                        </div>
+
+                        <!-- Dropdown -->
+                        <div id="profile-dropdown" class="glass rounded-2xl p-4" style="box-shadow:0 16px 48px rgba(0,0,0,0.6); border-color:rgba(255,255,255,0.12)">
+                            <div id="dropdown-avatar" onclick="triggerProfilePicUpload()" title="Change photo"
+                                 class="w-16 h-16 rounded-xl flex items-center justify-center mb-3 cursor-pointer relative overflow-hidden group"
+                                 style="background:rgba(139,92,246,0.15); border:1px solid rgba(139,92,246,0.3)">
+                                <i class="fa-solid fa-user text-purple-400 text-2xl" id="avatar-icon"></i>
+                                <img id="avatar-img" style="display:none;" class="w-full h-full object-cover">
+                                <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition" style="background:rgba(0,0,0,0.6)">
+                                    <i class="fa-solid fa-camera text-white text-sm"></i>
+                                </div>
+                            </div>
+                            <input type="file" id="profile-pic-input" accept="image/*" style="display:none;" onchange="handleProfilePicChange(event)">
+                            <div id="user-display-name" class="font-black text-white text-sm text-center">Student</div>
+                            <div id="user-display-email" class="text-slate-500 text-[10px] mt-1 mb-4 break-all text-center max-w-full truncate"></div>
+                            <div class="w-full h-px mb-3" style="background:rgba(255,255,255,0.07)"></div>
+                            <button onclick="logoutUser()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl transition text-xs font-bold uppercase tracking-wider text-red-400" style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.15)">
+                                <i class="fa-solid fa-right-from-bracket"></i> Log Out
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400" style="box-shadow:0 0 6px #34d399; animation:pulseRing 2s infinite"></span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Welcome back</span>
+                        </div>
+                        <h1 id="hero-student-name" class="text-xl font-black text-white tracking-tight leading-snug">Student</h1>
+                        <p class="text-slate-500 text-[11px] font-medium mt-0.5">
+                            <span id="hero-course">Course</span> · <span id="hero-semester">Semester</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right: Group avatar + bell -->
+                <div class="flex flex-col items-end gap-2 flex-shrink-0">
+                    <div class="relative">
+                        <div class="w-11 h-11 rounded-2xl glass flex items-center justify-center cursor-pointer transition glass-hover" style="border-color:rgba(255,255,255,0.1)">
+                            <i class="fa-solid fa-bell text-slate-400 text-base"></i>
+                        </div>
+                        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-pink-500 rounded-full" style="border:2px solid var(--navy-900)"></span>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl overflow-hidden flex items-center justify-center" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08)">
+                        <i class="fa-solid fa-users text-slate-500 text-sm" id="group-avatar-icon"></i>
+                        <img id="group-avatar-img" style="display:none;" class="w-full h-full object-cover">
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Student info row -->
-        <div class="bg-white/15 backdrop-blur-sm rounded-2xl px-4 py-3 flex items-center gap-3 relative z-10">
-            <div class="w-12 h-12 rounded-xl bg-white/25 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                <i class="fa-solid fa-graduation-cap text-white text-xl" id="profile-icon-hero"></i>
-                <img id="profile-img-hero" style="display:none;" class="w-full h-full object-cover rounded-xl">
+            <!-- Hero sub-row: profile pic + college + status -->
+            <div class="mt-4 rounded-2xl px-4 py-3 flex items-center gap-3 relative z-10" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07)">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden" style="background:rgba(139,92,246,0.1); border:1px solid rgba(139,92,246,0.2)">
+                    <i class="fa-solid fa-graduation-cap text-purple-400" id="profile-icon-hero"></i>
+                    <img id="profile-img-hero" style="display:none;" class="w-full h-full object-cover rounded-xl">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="font-bold text-white text-sm truncate" id="hero-student-name">Student</div>
+                    <div class="text-slate-500 text-xs mt-0.5">HM College of Science & Technology</div>
+                </div>
+                <div class="flex-shrink-0 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-300" style="background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.2)">
+                    Active
+                </div>
             </div>
-            <div class="flex-1 min-w-0">
-                <div class="font-bold text-white text-sm truncate" id="hero-student-name">Student</div>
-                <div class="text-blue-200 text-xs mt-0.5">HM College, Manjeri</div>
-            </div>
-            <div class="flex-shrink-0 bg-green-400/30 border border-green-300/40 text-green-200 text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wide">
-                Active
-            </div>
-        </div>
 
-        <!-- Quick search -->
-        <div class="relative mt-4 z-10">
-            <input type="text" id="search-input" placeholder="Search sections, students…"
-                   class="w-full bg-white/20 text-white placeholder-blue-200 border border-white/20 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:bg-white/30 transition">
-            <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-blue-200 text-sm pointer-events-none"></i>
+            <!-- Quick search -->
+            <div class="relative mt-4 z-10">
+                <input type="text" id="search-input" placeholder="Search sections, students…"
+                       class="w-full px-4 py-3 text-sm rounded-2xl text-white placeholder-slate-500 focus:outline-none transition"
+                       style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); focus:border-color:rgba(139,92,246,0.5)">
+                <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm pointer-events-none"></i>
+            </div>
         </div>
     </div>
 
-    <!-- ── CONTENT AREA (sections rendered here) ── -->
+    <!-- ── CONTENT AREA ── -->
     <div class="px-4 pt-5">
 
         <!-- ╔════════════════════════════╗
@@ -340,134 +436,153 @@
              ╚════════════════════════════╝ -->
         <div id="home-section" class="section active">
 
-            <!-- Academics Grid -->
-            <p class="text-xs font-black uppercase tracking-widest text-slate-500 mb-3">Quick Access</p>
-            <div class="grid grid-cols-3 gap-3 mb-5">
+            <!-- Notice Banner -->
+            <div class="rounded-2xl p-4 mb-6 cursor-pointer group relative overflow-hidden" style="background:rgba(59,130,246,0.07); border:1px solid rgba(59,130,246,0.2)"
+                 onclick="document.getElementById('broadcast-modal').style.display='flex'">
+                <div class="absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl" style="background:linear-gradient(180deg,#3B82F6,#8B5CF6)"></div>
+                <div class="flex items-center justify-between pl-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition group-hover:scale-110" style="background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.25)">
+                            <i class="fa-solid fa-bullhorn text-blue-400 text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-black text-blue-400 uppercase tracking-widest mb-0.5">Notice Board</p>
+                            <p class="text-sm font-bold text-white">Tap to view college announcements</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-slate-600 group-hover:text-blue-400 transition"></i>
+                </div>
+            </div>
+
+            <!-- Section label -->
+            <p class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-500 mb-4">Quick Access</p>
+
+            <!-- 4-column Quick Access Grid -->
+            <div class="grid grid-cols-4 gap-3 mb-7">
 
                 <button onclick="showSection('exam-names-section','Exam Results')"
-                        class="feature-card bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card border border-slate-100 cursor-pointer">
-                    <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
-                        <i class="fa-solid fa-graduation-cap text-blue-600"></i>
+                        class="feature-card grid-card rounded-[22px] p-3 flex flex-col items-center justify-center gap-2.5 cursor-pointer" style="aspect-ratio:1/1">
+                    <div class="w-11 h-11 rounded-full icon-circle flex items-center justify-center text-blue-400 text-base">
+                        <i class="fa-solid fa-graduation-cap"></i>
                     </div>
-                    <span class="text-[11px] font-bold text-slate-700 text-center leading-tight">Exam Results</span>
+                    <span class="text-[10px] font-bold text-slate-300 text-center leading-tight">Exam<br>Results</span>
                 </button>
 
                 <button onclick="showSection('supp-names-section','Supplementary Exam Result')"
-                        class="feature-card bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card border border-slate-100 cursor-pointer">
-                    <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center">
-                        <i class="fa-solid fa-file-invoice text-orange-500"></i>
+                        class="feature-card grid-card rounded-[22px] p-3 flex flex-col items-center justify-center gap-2.5 cursor-pointer" style="aspect-ratio:1/1">
+                    <div class="w-11 h-11 rounded-full icon-circle flex items-center justify-center text-amber-400 text-base">
+                        <i class="fa-solid fa-file-invoice"></i>
                     </div>
-                    <span class="text-[11px] font-bold text-slate-700 text-center leading-tight">Supplementary</span>
+                    <span class="text-[10px] font-bold text-slate-300 text-center leading-tight">Supp<br>Results</span>
                 </button>
 
                 <button onclick="showSection('attendance-section','Attendance')"
-                        class="feature-card bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card border border-slate-100 cursor-pointer">
-                    <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
-                        <i class="fa-solid fa-calendar-check text-green-600"></i>
+                        class="feature-card grid-card rounded-[22px] p-3 flex flex-col items-center justify-center gap-2.5 cursor-pointer" style="aspect-ratio:1/1">
+                    <div class="w-11 h-11 rounded-full icon-circle flex items-center justify-center text-emerald-400 text-base">
+                        <i class="fa-solid fa-calendar-check"></i>
                     </div>
-                    <span class="text-[11px] font-bold text-slate-700 text-center leading-tight">Attendance</span>
+                    <span class="text-[10px] font-bold text-slate-300 text-center leading-tight">Class<br>Attend.</span>
                 </button>
 
                 <button onclick="showSection('internal-marks-section','Internal Mark')"
-                        class="feature-card bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card border border-slate-100 cursor-pointer">
-                    <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
-                        <i class="fa-solid fa-clipboard-check text-purple-600"></i>
+                        class="feature-card grid-card rounded-[22px] p-3 flex flex-col items-center justify-center gap-2.5 cursor-pointer" style="aspect-ratio:1/1">
+                    <div class="w-11 h-11 rounded-full icon-circle flex items-center justify-center text-purple-400 text-base">
+                        <i class="fa-solid fa-clipboard-check"></i>
                     </div>
-                    <span class="text-[11px] font-bold text-slate-700 text-center leading-tight">Internal Marks</span>
+                    <span class="text-[10px] font-bold text-slate-300 text-center leading-tight">Internal<br>Marks</span>
                 </button>
 
                 <button onclick="showSection('notes-section','Study Material / Notes')"
-                        class="feature-card bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card border border-slate-100 cursor-pointer">
-                    <div class="w-10 h-10 bg-sky-100 rounded-xl flex items-center justify-center">
-                        <i class="fa-solid fa-book-open text-sky-600"></i>
+                        class="feature-card grid-card rounded-[22px] p-3 flex flex-col items-center justify-center gap-2.5 cursor-pointer" style="aspect-ratio:1/1">
+                    <div class="w-11 h-11 rounded-full icon-circle flex items-center justify-center text-cyan-400 text-base">
+                        <i class="fa-solid fa-book-open"></i>
                     </div>
-                    <span class="text-[11px] font-bold text-slate-700 text-center leading-tight">Study Notes</span>
+                    <span class="text-[10px] font-bold text-slate-300 text-center leading-tight">Study<br>Notes</span>
                 </button>
 
                 <button onclick="showSection('timetable-section','Time Table')"
-                        class="feature-card bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card border border-slate-100 cursor-pointer">
-                    <div class="w-10 h-10 bg-rose-100 rounded-xl flex items-center justify-center">
-                        <i class="fa-solid fa-clock text-rose-500"></i>
+                        class="feature-card grid-card rounded-[22px] p-3 flex flex-col items-center justify-center gap-2.5 cursor-pointer" style="aspect-ratio:1/1">
+                    <div class="w-11 h-11 rounded-full icon-circle flex items-center justify-center text-rose-400 text-base">
+                        <i class="fa-solid fa-clock"></i>
                     </div>
-                    <span class="text-[11px] font-bold text-slate-700 text-center leading-tight">Time Table</span>
+                    <span class="text-[10px] font-bold text-slate-300 text-center leading-tight">Time<br>Table</span>
                 </button>
-            </div>
-
-            <!-- More Sections — 3-col card grid matching Quick Access style -->
-            <p class="text-xs font-black uppercase tracking-widest text-slate-500 mb-3">More Sections</p>
-            <div class="grid grid-cols-3 gap-3 mb-5" id="more-sections-grid">
 
                 <button onclick="showSection('hall-ticket-options-section','Hall Ticket Options')"
-                        class="more-card feature-card bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card border border-slate-100 cursor-pointer">
-                    <div class="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center">
-                        <i class="fa-solid fa-id-card text-indigo-600"></i>
+                        class="more-card feature-card grid-card rounded-[22px] p-3 flex flex-col items-center justify-center gap-2.5 cursor-pointer" style="aspect-ratio:1/1">
+                    <div class="w-11 h-11 rounded-full icon-circle flex items-center justify-center text-indigo-400 text-base">
+                        <i class="fa-solid fa-id-card"></i>
                     </div>
-                    <span class="text-[11px] font-bold text-slate-700 text-center leading-tight">Hall Ticket</span>
+                    <span class="text-[10px] font-bold text-slate-300 text-center leading-tight">Hall<br>Ticket</span>
                 </button>
 
                 <button onclick="showSection('internships-section','Internship Details')"
-                        class="more-card feature-card bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card border border-slate-100 cursor-pointer">
-                    <div class="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center">
-                        <i class="fa-solid fa-briefcase text-amber-600"></i>
+                        class="more-card feature-card grid-card rounded-[22px] p-3 flex flex-col items-center justify-center gap-2.5 cursor-pointer" style="aspect-ratio:1/1">
+                    <div class="w-11 h-11 rounded-full icon-circle flex items-center justify-center text-pink-400 text-base">
+                        <i class="fa-solid fa-briefcase"></i>
                     </div>
-                    <span class="text-[11px] font-bold text-slate-700 text-center leading-tight">Internship</span>
+                    <span class="text-[10px] font-bold text-slate-300 text-center leading-tight">Career<br>Internship</span>
                 </button>
 
-                <a href="https://hmcmanjeri.embase.in/" target="_blank"
-                   class="more-card feature-card bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card border border-slate-100 cursor-pointer no-underline">
-                    <div class="w-10 h-10 bg-teal-100 rounded-xl flex items-center justify-center">
-                        <i class="fa-solid fa-database text-teal-600"></i>
-                    </div>
-                    <span class="text-[11px] font-bold text-slate-700 text-center leading-tight">Embase</span>
-                </a>
+            </div>
 
-                <a href="https://student.uoc.ac.in/" target="_blank"
-                   class="more-card feature-card bg-white rounded-2xl p-4 flex flex-col items-center gap-2 shadow-card border border-slate-100 cursor-pointer no-underline">
-                    <div class="w-10 h-10 bg-cyan-100 rounded-xl flex items-center justify-center">
-                        <i class="fa-solid fa-user-graduate text-cyan-600"></i>
+            <!-- External Links row -->
+            <p class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-500 mb-3">External Portals</p>
+            <div class="grid grid-cols-2 gap-3 mb-7" id="more-sections-grid">
+                <a href="https://hmcmanjeri.embase.in/" target="_blank"
+                   class="more-card glass glass-hover rounded-2xl p-4 flex items-center gap-3 no-underline cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(20,184,166,0.1); border:1px solid rgba(20,184,166,0.2)">
+                        <i class="fa-solid fa-database text-teal-400"></i>
                     </div>
-                    <span class="text-[11px] font-bold text-slate-700 text-center leading-tight">Student Portal</span>
+                    <span class="text-sm font-bold text-white">Embase</span>
+                </a>
+                <a href="https://student.uoc.ac.in/" target="_blank"
+                   class="more-card glass glass-hover rounded-2xl p-4 flex items-center gap-3 no-underline cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(6,182,212,0.1); border:1px solid rgba(6,182,212,0.2)">
+                        <i class="fa-solid fa-user-graduate text-cyan-400"></i>
+                    </div>
+                    <span class="text-sm font-bold text-white">Student Portal</span>
                 </a>
             </div>
 
             <!-- Dynamic Custom Buttons Container -->
-            <div id="custom-dynamic-buttons-container" class="space-y-2 mb-5"></div>
+            <div id="custom-dynamic-buttons-container" class="space-y-2 mb-6"></div>
 
-            <!-- Info cards row -->
-            <p class="text-xs font-black uppercase tracking-widest text-slate-500 mb-3">Portal Info</p>
-            <div class="grid grid-cols-2 gap-3 mb-5">
-                <div class="bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl p-4 text-white shadow-card">
-                    <i class="fa-solid fa-school mb-2 text-blue-200"></i>
+            <!-- Info cards -->
+            <p class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-500 mb-3">About</p>
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <div class="rounded-2xl p-4 text-white" style="background:linear-gradient(135deg,#1D4ED8,#3B82F6); box-shadow:0 4px 20px rgba(29,78,216,0.25)">
+                    <i class="fa-solid fa-school mb-2 text-blue-200 text-lg block"></i>
                     <p class="font-bold text-sm">HM College</p>
-                    <p class="text-blue-200 text-xs">Manjeri, Kerala</p>
+                    <p class="text-blue-200 text-xs mt-0.5">Manjeri, Kerala</p>
                 </div>
-                <div class="bg-gradient-to-br from-slate-700 to-slate-800 rounded-2xl p-4 text-white shadow-card">
-                    <i class="fa-solid fa-code mb-2 text-slate-300"></i>
+                <div class="glass rounded-2xl p-4 text-white">
+                    <i class="fa-solid fa-code mb-2 text-slate-400 text-lg block"></i>
                     <p class="font-bold text-sm">Developed by</p>
-                    <p class="text-slate-300 text-xs">Muhammed Nishad</p>
+                    <p class="text-slate-400 text-xs mt-0.5">Muhammed Nishad</p>
                 </div>
             </div>
 
             <!-- Footer links -->
             <div class="flex justify-center gap-5 pb-4">
-                <a href="https://www.instagram.com/nii.sh.ad" target="_blank" class="text-slate-400 hover:text-pink-500 transition text-lg">
+                <a href="https://www.instagram.com/nii.sh.ad" target="_blank" class="transition text-lg text-slate-600 hover:text-pink-400">
                     <i class="fa-brands fa-instagram"></i>
                 </a>
-                <a href="mailto:enishad007@gmail.com" class="text-slate-400 hover:text-blue-600 transition text-lg">
+                <a href="mailto:enishad007@gmail.com" class="transition text-lg text-slate-600 hover:text-blue-400">
                     <i class="fa-solid fa-envelope"></i>
                 </a>
             </div>
-        </div>
+
+        </div><!-- /home-section -->
+
 
         <!-- ╔════════════════════════════╗
              ║   HALL TICKET OPTIONS      ║
              ╚════════════════════════════╝ -->
         <div id="hall-ticket-options-section" class="section">
-            <div class="section-header flex items-center gap-3 mb-5">
-                <button onclick="showSection('home-section','HMC 24-27')" class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200 transition">
-                    <i class="fa-solid fa-arrow-left text-sm"></i>
-                </button>
-                <h2 class="font-bold text-slate-800 text-lg">Hall Ticket Options</h2>
+            <div class="flex items-center gap-4 mb-6">
+                <button onclick="showSection('home-section','HMC 24-27')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+                <h2 class="font-black text-white text-xl tracking-tight">Hall Ticket Options</h2>
             </div>
             <div class="btn" onclick="showSection('sem-hall-ticket-students','Sem Exam Students')">
                 <span>Sem Exam Hall Ticket</span><i class="fa-solid fa-graduation-cap"></i>
@@ -478,126 +593,113 @@
         </div>
 
         <!-- ╔════════════════════════════╗
-             ║   SEM HALL TICKET STUDENTS ║
+             ║ SEM HALL TICKET STUDENTS   ║
              ╚════════════════════════════╝ -->
         <div id="sem-hall-ticket-students" class="section">
-            <div class="section-header flex items-center gap-3 mb-5">
-                <button onclick="showSection('hall-ticket-options-section','Hall Ticket Options')" class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200 transition">
-                    <i class="fa-solid fa-arrow-left text-sm"></i>
-                </button>
-                <h2 class="font-bold text-slate-800 text-lg">Sem Exam Hall Tickets</h2>
+            <div class="flex items-center gap-4 mb-6">
+                <button onclick="showSection('hall-ticket-options-section','Hall Ticket Options')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+                <h2 class="font-black text-white text-xl tracking-tight">Sem Exam Hall Tickets</h2>
             </div>
-            <div id="sem-hall-ticket-list" class="space-y-2"></div>
+            <div id="sem-hall-ticket-list"></div>
         </div>
 
         <!-- ╔════════════════════════════╗
              ║ SUPP HALL TICKET STUDENTS  ║
              ╚════════════════════════════╝ -->
         <div id="supp-hall-ticket-students" class="section">
-            <div class="section-header flex items-center gap-3 mb-5">
-                <button onclick="showSection('hall-ticket-options-section','Hall Ticket Options')" class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200 transition">
-                    <i class="fa-solid fa-arrow-left text-sm"></i>
-                </button>
-                <h2 class="font-bold text-slate-800 text-lg">Supplementary Hall Tickets</h2>
+            <div class="flex items-center gap-4 mb-6">
+                <button onclick="showSection('hall-ticket-options-section','Hall Ticket Options')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+                <h2 class="font-black text-white text-xl tracking-tight">Supplementary Hall Tickets</h2>
             </div>
-            <div id="supp-hall-ticket-list" class="space-y-2"></div>
+            <div id="supp-hall-ticket-list"></div>
         </div>
 
         <!-- ╔════════════════════════════╗
-             ║   EXAM NAMES (STUDENTS)    ║
+             ║  EXAM NAMES (STUDENTS)     ║
              ╚════════════════════════════╝ -->
         <div id="exam-names-section" class="section">
-            <div class="section-header flex items-center gap-3 mb-5">
-                <button onclick="showSection('home-section','HMC 24-27')" class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200 transition">
-                    <i class="fa-solid fa-house text-sm"></i>
-                </button>
-                <h2 class="font-bold text-slate-800 text-lg">Exam Results</h2>
+            <div class="flex items-center gap-4 mb-6">
+                <button onclick="showSection('home-section','HMC 24-27')" class="back-btn"><i class="fa-solid fa-house text-sm"></i></button>
+                <h2 class="font-black text-white text-xl tracking-tight">Exam Results</h2>
             </div>
-            <div id="exam-students-list" class="space-y-2"></div>
+            <div id="exam-students-list"></div>
         </div>
 
         <!-- ╔════════════════════════════╗
              ║  SUPP NAMES (STUDENTS)     ║
              ╚════════════════════════════╝ -->
         <div id="supp-names-section" class="section">
-            <div class="section-header flex items-center gap-3 mb-5">
-                <button onclick="showSection('home-section','HMC 24-27')" class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200 transition">
-                    <i class="fa-solid fa-house text-sm"></i>
-                </button>
-                <h2 class="font-bold text-slate-800 text-lg">Supplementary Results</h2>
+            <div class="flex items-center gap-4 mb-6">
+                <button onclick="showSection('home-section','HMC 24-27')" class="back-btn"><i class="fa-solid fa-house text-sm"></i></button>
+                <h2 class="font-black text-white text-xl tracking-tight">Supplementary Results</h2>
             </div>
-            <div id="supp-students-list" class="space-y-2"></div>
+            <div id="supp-students-list"></div>
         </div>
 
         <!-- ╔════════════════════════════╗
              ║  HALL TICKET VIEW          ║
              ╚════════════════════════════╝ -->
         <div id="hall-ticket-view-section" class="section">
-            <div class="section-header flex items-center gap-3 mb-5">
-                <button onclick="showSection('hall-ticket-options-section','Hall Ticket Options')" class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200 transition">
-                    <i class="fa-solid fa-arrow-left text-sm"></i>
-                </button>
-                <h2 id="hall-ticket-view-title" class="font-bold text-slate-800 text-lg">Hall Tickets</h2>
+            <div class="flex items-center gap-4 mb-6">
+                <button onclick="showSection('hall-ticket-options-section','Hall Ticket Options')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+                <h2 id="hall-ticket-view-title" class="font-black text-white text-xl tracking-tight">Hall Tickets</h2>
             </div>
-            <div id="hall-tickets-list" class="space-y-2"></div>
+            <div id="hall-tickets-list"></div>
         </div>
 
         <!-- ╔════════════════════════════╗
              ║  SUPP RESULT VIEW          ║
              ╚════════════════════════════╝ -->
         <div id="supp-result-section" class="section">
-            <div class="section-header flex items-center gap-3 mb-5">
-                <button onclick="showSection('supp-names-section','Supplementary Exam Result')" class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200 transition">
-                    <i class="fa-solid fa-arrow-left text-sm"></i>
-                </button>
-                <h2 id="supp-result-title" class="font-bold text-slate-800 text-lg">Supplementary Result</h2>
+            <div class="flex items-center gap-4 mb-6">
+                <button onclick="showSection('supp-names-section','Supplementary Exam Result')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+                <h2 id="supp-result-title" class="font-black text-white text-xl tracking-tight">Supplementary Result</h2>
             </div>
-            <div id="supp-results-list" class="space-y-2"></div>
+            <div id="supp-results-list"></div>
         </div>
 
         <!-- ╔════════════════════════════╗
              ║  SEM RESULT VIEW           ║
              ╚════════════════════════════╝ -->
         <div id="sem-result-section" class="section">
-            <div class="section-header flex items-center gap-3 mb-5">
-                <button onclick="showSection('exam-names-section','Exam Results')" class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200 transition">
-                    <i class="fa-solid fa-arrow-left text-sm"></i>
-                </button>
-                <h2 id="sem-result-title" class="font-bold text-slate-800 text-lg">Select Semester</h2>
+            <div class="flex items-center gap-4 mb-6">
+                <button onclick="showSection('exam-names-section','Exam Results')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+                <h2 id="sem-result-title" class="font-black text-white text-xl tracking-tight">Select Semester</h2>
             </div>
-            <div id="sem-results-list" class="space-y-2"></div>
+            <div id="sem-results-list"></div>
         </div>
 
         <!-- ╔════════════════════════════╗
              ║  ATTENDANCE                ║
              ╚════════════════════════════╝ -->
         <div id="attendance-section" class="section">
-            <div class="section-header flex flex-col gap-4 mb-5">
-                <div class="flex items-center gap-3">
-                    <button onclick="showSection('home-section','HMC 24-27')" class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200 transition">
-                        <i class="fa-solid fa-arrow-left text-sm"></i>
-                    </button>
-                    <h2 class="font-bold text-slate-800 text-lg">Class Attendance</h2>
+            <div class="flex flex-col gap-4 mb-6">
+                <div class="flex items-center gap-4">
+                    <button onclick="showSection('home-section','HMC 24-27')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+                    <h2 class="font-black text-white text-xl tracking-tight">Class Attendance</h2>
                 </div>
-                <div class="relative w-full">
-                    <i class="fa-solid fa-search absolute left-3 top-3.5 text-slate-400 text-sm"></i>
-                    <input type="text" id="attendance-student-search" placeholder="Search by student name..." class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" oninput="filterStudentAttendance()">
+                <div class="relative">
+                    <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm pointer-events-none"></i>
+                    <input type="text" id="attendance-student-search" placeholder="Search by student name..."
+                           class="w-full pl-11 pr-4 py-3 text-sm rounded-2xl text-white placeholder-slate-500 focus:outline-none transition"
+                           style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09);"
+                           oninput="filterStudentAttendance()">
                 </div>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="glass rounded-2xl overflow-hidden">
                 <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-slate-200">
-                        <thead class="bg-slate-50">
+                    <table class="min-w-full text-left">
+                        <thead style="background:rgba(255,255,255,0.04); border-bottom:1px solid rgba(255,255,255,0.07)">
                             <tr>
-                                <th class="px-4 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Student Name</th>
-                                <th class="px-4 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider text-center">Total Hrs</th>
-                                <th class="px-4 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider text-center">Attended</th>
-                                <th class="px-4 py-3 text-right text-xs font-bold text-slate-500 uppercase tracking-wider">Percentage</th>
+                                <th class="px-4 py-4 text-[10px] font-black text-slate-400 uppercase tracking-wider">Student Name</th>
+                                <th class="px-4 py-4 text-[10px] font-black text-slate-400 uppercase tracking-wider text-center">Total</th>
+                                <th class="px-4 py-4 text-[10px] font-black text-slate-400 uppercase tracking-wider text-center">Attd.</th>
+                                <th class="px-4 py-4 text-[10px] font-black text-slate-400 uppercase tracking-wider text-right">%</th>
                             </tr>
                         </thead>
-                        <tbody id="attendance-student-table-body" class="bg-white divide-y divide-slate-200">
+                        <tbody id="attendance-student-table-body" style="divide-color:rgba(255,255,255,0.05)">
                             <!-- Rendered dynamically -->
-                            <tr><td colspan="4" class="px-4 py-6 text-center text-sm text-slate-400 italic">Loading attendance records...</td></tr>
+                            <tr><td colspan="4" class="px-4 py-8 text-center text-sm text-slate-500 italic">Loading attendance records...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -608,52 +710,44 @@
              ║  TIME TABLE                ║
              ╚════════════════════════════╝ -->
         <div id="timetable-section" class="section">
-            <div class="section-header flex items-center gap-3 mb-5">
-                <button onclick="showSection('home-section','HMC 24-27')" class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200 transition">
-                    <i class="fa-solid fa-arrow-left text-sm"></i>
-                </button>
-                <h2 class="font-bold text-slate-800 text-lg">Time Tables</h2>
+            <div class="flex items-center gap-4 mb-6">
+                <button onclick="showSection('home-section','HMC 24-27')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+                <h2 class="font-black text-white text-xl tracking-tight">Time Tables</h2>
             </div>
-            <div id="timetable-list" class="space-y-2"></div>
+            <div id="timetable-list"></div>
         </div>
 
         <!-- ╔════════════════════════════╗
              ║  STUDY MATERIALS           ║
              ╚════════════════════════════╝ -->
         <div id="notes-section" class="section">
-            <div class="section-header flex items-center gap-3 mb-5">
-                <button onclick="showSection('home-section','HMC 24-27')" class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200 transition">
-                    <i class="fa-solid fa-house text-sm"></i>
-                </button>
-                <h2 class="font-bold text-slate-800 text-lg">Study Materials</h2>
+            <div class="flex items-center gap-4 mb-6">
+                <button onclick="showSection('home-section','HMC 24-27')" class="back-btn"><i class="fa-solid fa-house text-sm"></i></button>
+                <h2 class="font-black text-white text-xl tracking-tight">Study Materials</h2>
             </div>
-            <div id="study-materials-list" class="space-y-2"></div>
+            <div id="study-materials-list"></div>
         </div>
 
         <!-- ╔════════════════════════════╗
              ║  INTERNAL MARKS            ║
              ╚════════════════════════════╝ -->
         <div id="internal-marks-section" class="section">
-            <div class="section-header flex items-center gap-3 mb-5">
-                <button onclick="showSection('home-section','HMC 24-27')" class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200 transition">
-                    <i class="fa-solid fa-arrow-left text-sm"></i>
-                </button>
-                <h2 class="font-bold text-slate-800 text-lg">Internal Marks</h2>
+            <div class="flex items-center gap-4 mb-6">
+                <button onclick="showSection('home-section','HMC 24-27')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+                <h2 class="font-black text-white text-xl tracking-tight">Internal Marks</h2>
             </div>
-            <div id="internal-marks-list" class="space-y-2"></div>
+            <div id="internal-marks-list"></div>
         </div>
 
         <!-- ╔════════════════════════════╗
              ║  INTERNSHIPS               ║
              ╚════════════════════════════╝ -->
         <div id="internships-section" class="section">
-            <div class="section-header flex items-center gap-3 mb-5">
-                <button onclick="showSection('home-section','HMC 24-27')" class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200 transition">
-                    <i class="fa-solid fa-arrow-left text-sm"></i>
-                </button>
-                <h2 class="font-bold text-slate-800 text-lg">Internship Details</h2>
+            <div class="flex items-center gap-4 mb-6">
+                <button onclick="showSection('home-section','HMC 24-27')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+                <h2 class="font-black text-white text-xl tracking-tight">Internship Details</h2>
             </div>
-            <div id="internship-details-list" class="space-y-2"></div>
+            <div id="internship-details-list"></div>
         </div>
 
     </div><!-- /px-4 -->
@@ -663,68 +757,73 @@
 <!-- ══════════════════════════════════════════
      PROFILE OVERLAY (Sliding Modal)
 ════════════════════════════════════════════ -->
-<div id="profile-overlay" class="fixed inset-0 z-[2000] hidden flex-col justify-end bg-slate-900/40 backdrop-blur-sm transition-opacity opacity-0">
-    <div id="profile-overlay-content" class="bg-white w-full max-w-lg mx-auto rounded-t-3xl p-6 transform translate-y-full transition-transform duration-300 shadow-[0_-10px_40px_rgba(0,0,0,0.1)] relative">
-        <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-6"></div>
+<div id="profile-overlay" class="fixed inset-0 z-[2000] hidden flex-col justify-end transition-opacity opacity-0" style="background:rgba(0,0,0,0.65); backdrop-filter:blur(12px)">
+    <div id="profile-overlay-content" class="w-full max-w-lg mx-auto rounded-t-[32px] p-6 transform translate-y-full transition-transform duration-300 relative" style="box-shadow:0 -16px 64px rgba(0,0,0,0.6)">
+
+        <div class="w-12 h-1.5 rounded-full mx-auto mb-6" style="background:rgba(255,255,255,0.15)"></div>
+
         <div class="flex justify-between items-center mb-6">
-            <h2 class="text-xl font-black text-slate-800">My Profile</h2>
+            <h2 class="text-2xl font-black text-white tracking-tight">My Profile</h2>
             <div class="flex items-center gap-3">
                 <!-- Theme Toggle -->
                 <button id="theme-toggle" onclick="toggleTheme()" title="Toggle theme"
-                        class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center hover:bg-slate-200 transition text-slate-500">
+                        class="w-9 h-9 rounded-full glass flex items-center justify-center transition text-slate-400 hover:text-white">
                     <i id="theme-icon" class="fa-solid fa-moon text-sm"></i>
                 </button>
-                <button onclick="closeProfileOverlay()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 transition">
+                <button onclick="closeProfileOverlay()" class="w-9 h-9 rounded-full glass flex items-center justify-center text-slate-400 hover:text-white transition">
                     <i class="fa-solid fa-xmark text-sm"></i>
                 </button>
             </div>
         </div>
-        
+
         <div class="flex flex-col items-center mb-6">
-            <div onclick="triggerProfilePicUpload()" title="Change photo" class="w-20 h-20 rounded-full bg-blue-100 border-4 border-blue-50 flex items-center justify-center cursor-pointer relative overflow-hidden shadow-sm mb-3">
-                <i class="fa-solid fa-user text-blue-500 text-3xl" id="overlay-avatar-icon"></i>
-                <img id="overlay-avatar-img" style="display:none;" class="w-full h-full object-cover rounded-full">
-                <div class="absolute bottom-0 inset-x-0 bg-black/50 text-white text-[10px] py-1 flex justify-center backdrop-blur-md">
-                    <i class="fa-solid fa-camera"></i>
+            <div onclick="triggerProfilePicUpload()" title="Change photo"
+                 class="w-24 h-24 rounded-2xl flex items-center justify-center cursor-pointer relative overflow-hidden mb-3 group glow-ring"
+                 style="background:rgba(139,92,246,0.12); border:2px solid rgba(139,92,246,0.4)">
+                <i class="fa-solid fa-user text-purple-400 text-4xl" id="overlay-avatar-icon"></i>
+                <img id="overlay-avatar-img" style="display:none;" class="w-full h-full object-cover rounded-2xl">
+                <div class="absolute inset-0 flex justify-center items-center opacity-0 group-hover:opacity-100 transition" style="background:rgba(0,0,0,0.6); backdrop-filter:blur(4px)">
+                    <i class="fa-solid fa-camera text-white text-xl"></i>
                 </div>
             </div>
-            <p class="text-xs text-slate-400">Tap to change picture</p>
+            <p class="text-xs text-slate-500">Tap to change photo</p>
         </div>
 
-        <div class="space-y-4 mb-8 max-h-[50vh] overflow-y-auto pr-2">
-            <div>
-                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Full Name</label>
-                <input type="text" id="profile-name" readonly class="w-full p-3 bg-slate-50 border border-slate-100 rounded-xl text-slate-600 font-semibold focus:outline-none cursor-not-allowed">
+        <div class="space-y-4 mb-8 max-h-[50vh] overflow-y-auto pr-1">
+            <div class="glass rounded-2xl p-4">
+                <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Full Name</label>
+                <input type="text" id="profile-name" readonly class="w-full bg-transparent text-white font-bold text-base focus:outline-none cursor-not-allowed">
             </div>
             <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Course</label>
-                    <input type="text" id="profile-course" readonly class="w-full p-3 bg-slate-50 border border-slate-100 rounded-xl text-slate-600 font-semibold focus:outline-none cursor-not-allowed text-sm">
+                <div class="glass rounded-2xl p-4">
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Course</label>
+                    <input type="text" id="profile-course" readonly class="w-full bg-transparent text-white font-bold text-sm focus:outline-none cursor-not-allowed">
                 </div>
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Semester</label>
-                    <input type="text" id="profile-semester" readonly class="w-full p-3 bg-slate-50 border border-slate-100 rounded-xl text-slate-600 font-semibold focus:outline-none cursor-not-allowed text-sm">
+                <div class="glass rounded-2xl p-4">
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Semester</label>
+                    <input type="text" id="profile-semester" readonly class="w-full bg-transparent text-white font-bold text-sm focus:outline-none cursor-not-allowed">
                 </div>
             </div>
-            <div>
-                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Phone Number</label>
+            <div class="glass rounded-2xl p-4" style="border-color:rgba(255,255,255,0.12)">
+                <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Phone Number</label>
                 <div class="relative">
-                    <span class="absolute left-3 top-3 text-slate-400"><i class="fa-solid fa-phone text-sm"></i></span>
-                    <input type="tel" id="profile-phone" placeholder="Enter your phone number" class="w-full p-3 pl-10 bg-white border border-slate-200 rounded-xl text-slate-800 font-medium focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
+                    <span class="absolute left-0 top-1 text-slate-500"><i class="fa-solid fa-phone text-sm"></i></span>
+                    <input type="tel" id="profile-phone" placeholder="Enter your phone number"
+                           class="w-full pl-6 bg-transparent text-white font-medium text-base focus:outline-none">
                 </div>
             </div>
             <div>
-                <button onclick="sendResetPasswordEmail()" class="w-full py-3 bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold rounded-xl border border-slate-200 transition text-sm flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-key"></i> Reset Password
+                <button onclick="sendResetPasswordEmail()" class="w-full py-3.5 glass glass-hover text-white font-bold rounded-2xl transition text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-key text-purple-400"></i> Reset Password
                 </button>
             </div>
         </div>
 
         <div class="flex gap-3">
-            <button onclick="logoutUser()" class="w-14 bg-red-50 hover:bg-red-100 text-red-500 rounded-xl flex items-center justify-center transition" title="Log Out">
+            <button onclick="logoutUser()" class="w-14 rounded-2xl flex items-center justify-center transition text-red-400" style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.15)" title="Log Out">
                 <i class="fa-solid fa-right-from-bracket"></i>
             </button>
-            <button onclick="saveStudentProfile()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-blue-600/20 text-sm flex items-center justify-center gap-2">
+            <button onclick="saveStudentProfile()" class="flex-1 text-white font-black py-3.5 rounded-2xl transition text-sm flex items-center justify-center gap-2" style="background:linear-gradient(135deg,#4F46E5,#7C3AED); box-shadow:0 4px 24px rgba(124,58,237,0.4)">
                 <i class="fa-solid fa-save"></i> Save Profile
             </button>
         </div>
@@ -732,27 +831,21 @@
 </div>
 
 <!-- ══════════════════════════════════════════
-     BOTTOM NAVIGATION BAR
+     FLOATING BOTTOM NAVIGATION BAR
 ════════════════════════════════════════════ -->
-<nav id="bottom-nav" style="display:none;"
-     class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] z-[1000]">
-    <div class="max-w-lg mx-auto flex items-center justify-around py-2">
-        <button id="nav-home" onclick="goHome()"
-                class="flex flex-col items-center gap-1 px-5 py-2 rounded-xl transition group">
-            <i class="fa-solid fa-house text-blue-600 text-xl group-hover:scale-110 transition-transform"></i>
-            <span class="text-[10px] font-bold text-blue-600">Home</span>
-        </button>
-        <button onclick="showSection('notes-section','Study Material / Notes')"
-                class="flex flex-col items-center gap-1 px-5 py-2 rounded-xl transition group">
-            <i class="fa-solid fa-book text-slate-400 text-xl group-hover:text-blue-500 group-hover:scale-110 transition"></i>
-            <span class="text-[10px] font-semibold text-slate-400 group-hover:text-blue-500">Materials</span>
-        </button>
-        <button onclick="openProfileOverlay()"
-                class="flex flex-col items-center gap-1 px-5 py-2 rounded-xl transition group">
-            <i class="fa-solid fa-user-circle text-slate-400 text-xl group-hover:text-blue-500 group-hover:scale-110 transition"></i>
-            <span class="text-[10px] font-semibold text-slate-400 group-hover:text-blue-500">Profile</span>
-        </button>
-    </div>
+<nav id="bottom-nav">
+    <button id="nav-home" onclick="goHome()" class="nav-pill-btn active" title="Home">
+        <i class="fa-solid fa-house"></i>
+    </button>
+    <button onclick="showSection('notes-section','Study Material / Notes')" class="nav-pill-btn" title="Materials">
+        <i class="fa-solid fa-book-open"></i>
+    </button>
+    <button onclick="showSection('attendance-section','Attendance')" class="nav-pill-btn" title="Attendance">
+        <i class="fa-solid fa-calendar-check"></i>
+    </button>
+    <button onclick="openProfileOverlay()" class="nav-pill-btn" title="Profile">
+        <i class="fa-solid fa-user"></i>
+    </button>
 </nav>
 
 
@@ -995,7 +1088,7 @@
 
         const empty = (list, msg) => {
             if (list && list.children.length === 0) {
-                list.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">${msg}</div>`;
+                list.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">${msg}</div>`;
             }
         };
         empty(examList, 'No student exam results published yet.');
@@ -1013,33 +1106,33 @@
         tbody.innerHTML = '';
 
         if (docsToRender.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-sm text-slate-400 italic">No attendance records found.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-sm text-slate-500 italic">No attendance records found.</td></tr>';
             return;
         }
 
         docsToRender.forEach(student => {
             const row = document.createElement('tr');
-            row.className = "hover:bg-slate-50 transition";
+            row.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
             
             const totalHours = student.totalHours !== undefined ? student.totalHours : 0;
             const attendedHours = student.attendedHours !== undefined ? student.attendedHours : 0;
             let percentage = totalHours > 0 ? ((attendedHours / totalHours) * 100).toFixed(1) : 0;
             
-            let colorClass = "bg-slate-100 text-slate-600 border-slate-200";
+            let badgeStyle = "background:rgba(100,116,139,0.15); color:#94a3b8; border:1px solid rgba(100,116,139,0.25)";
             if (totalHours > 0) {
-                if (percentage >= 75) colorClass = "bg-emerald-100 text-emerald-800 border-emerald-200";
-                else if (percentage >= 60) colorClass = "bg-orange-100 text-orange-800 border-orange-200";
-                else colorClass = "bg-red-100 text-red-800 border-red-200";
+                if (percentage >= 75) badgeStyle = "background:rgba(16,185,129,0.12); color:#34d399; border:1px solid rgba(16,185,129,0.25)";
+                else if (percentage >= 60) badgeStyle = "background:rgba(245,158,11,0.12); color:#fbbf24; border:1px solid rgba(245,158,11,0.25)";
+                else badgeStyle = "background:rgba(239,68,68,0.12); color:#f87171; border:1px solid rgba(239,68,68,0.25)";
             }
 
             row.innerHTML = `
                 <td class="px-4 py-4 whitespace-nowrap">
-                    <div class="text-sm font-bold text-slate-800">${student.name}</div>
+                    <div class="text-sm font-bold text-white">${student.name}</div>
                 </td>
-                <td class="px-4 py-4 whitespace-nowrap text-center text-sm font-medium text-slate-700">${totalHours}</td>
-                <td class="px-4 py-4 whitespace-nowrap text-center text-sm font-medium text-slate-700">${attendedHours}</td>
+                <td class="px-4 py-4 whitespace-nowrap text-center text-sm font-medium text-slate-300">${totalHours}</td>
+                <td class="px-4 py-4 whitespace-nowrap text-center text-sm font-medium text-slate-300">${attendedHours}</td>
                 <td class="px-4 py-4 whitespace-nowrap text-right">
-                    <span class="px-3 py-1 rounded-full text-xs font-bold border ${colorClass}">${percentage}%</span>
+                    <span class="px-3 py-1 rounded-full text-xs font-black" style="${badgeStyle}">${percentage}%</span>
                 </td>
             `;
             tbody.appendChild(row);
@@ -1069,7 +1162,7 @@
             let msg = "No items published yet.";
             if (elementId === 'attendance-list') msg = "No attendance sheets assigned to you.";
             if (elementId === 'internal-marks-list') msg = "No internal marks sheets assigned to you.";
-            listEl.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">${msg}</div>`;
+            listEl.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">${msg}</div>`;
             return;
         }
         items.forEach(item => {
@@ -1328,7 +1421,7 @@
                             <i class="${main.iconClass}"></i>
                         </div>
                     </div>
-                    <div id="accordion-${main.id}" style="display:none;margin-left:12px;padding-left:12px;border-left:2px solid #bfdbfe;margin-bottom:10px;">`;
+                    <div id="accordion-${main.id}" style="display:none;margin-left:12px;padding-left:12px;border-left:2px solid rgba(139,92,246,0.3);margin-bottom:10px;">`;
                     subs.forEach(sub => {
                         const isUrl = sub.actionLink && sub.actionLink.startsWith('http');
                         if (isUrl) {
@@ -1425,7 +1518,7 @@
         if (dashboard) dashboard.style.display = 'block';
 
         const bottomNav = document.getElementById('bottom-nav');
-        if (bottomNav) bottomNav.style.display = 'block';
+        if (bottomNav) bottomNav.style.display = 'flex';
 
         const profileMenu = document.getElementById('profile-menu-container');
         if (profileMenu) profileMenu.style.display = 'block';

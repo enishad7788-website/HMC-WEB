@@ -1,0 +1,150 @@
+// ═══════════════════════════════════════════════════════════════
+// HMC STUDENT PORTAL — PROPOSED FIRESTORE SECURITY RULES
+// STATUS: PROPOSAL ONLY — NOT DEPLOYED AUTOMATICALLY.
+//
+// IMPORTANT:
+// 1. Test these rules in the Firebase Emulator or Rules Playground
+//    before deploying to production.
+// 2. Replace the email-based admin fallback with Firebase Custom Claims
+//    (request.auth.token.admin == true) for stronger security long-term.
+// 3. Review whether class-wide results/hall tickets/attendance should
+//    be visible to all approved students (matches current portal UX)
+//    or restricted strictly to each student's own UID.
+// ═══════════════════════════════════════════════════════════════
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        request.auth.token.email == 'enishad7788@gmail.com' ||
+        (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          (
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true
+          )
+        )
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isApprovedStudent() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        (
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'approved' ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.approved == true
+        );
+    }
+
+    // ── Users collection ──
+    match /users/{userId} {
+      // Owner can read their own profile; approved students can read class directory;
+      // admins can read all.
+      allow read: if isOwner(userId) || isApprovedStudent() || isAdmin();
+
+      // New user signup: can only create their OWN doc as pending student
+      // (prevents self-promotion to admin or pre-approving themselves).
+      allow create: if isAdmin() || (
+        isOwner(userId) &&
+        request.resource.data.role == 'student' &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.approved == false &&
+        !('isAdmin' in request.resource.data)
+      );
+
+      // Owner may update ONLY safe profile fields (phone, profilePic).
+      // Status, role, isAdmin, approved, displayOrder, course, semester are admin-only.
+      allow update: if isAdmin() || (
+        isOwner(userId) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone', 'profilePic'])
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // ── Attendance (dedicated collection, real-time public to approved students) ──
+    match /attendance/{studentId} {
+      allow read: if isApprovedStudent() || isOwner(studentId) || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ── Per-student academic links ──
+    match /exam_results/{docId} {
+      allow read: if isApprovedStudent() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /supplementary_results/{docId} {
+      allow read: if isApprovedStudent() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /hall_tickets/{docId} {
+      allow read: if isApprovedStudent() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Internal marks: strictly private to the student owner and admin
+    match /internal_marks/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.studentUid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    // ── Global academic resources ──
+    match /study_materials/{docId} {
+      allow read: if isApprovedStudent() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /time_table/{docId} {
+      allow read: if isApprovedStudent() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /internship_details/{docId} {
+      allow read: if isApprovedStudent() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // ── Broadcasts & Website configuration ──
+    match /broadcasts/{docId} {
+      allow read: if isApprovedStudent() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /website_buttons/{docId} {
+      allow read: if isApprovedStudent() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /settings/{docId} {
+      allow read: if isApprovedStudent() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // ── Admin-only internal collections ──
+    match /activity_log/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /students_database/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

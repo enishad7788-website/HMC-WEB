@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HMC Portal - Admin Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .nav-tab-btn.active {
+            background-color: rgb(30 41 59);
+            color: #fff;
+            border-left: 4px solid rgb(59 130 246);
+        }
+        .nav-tab-btn:not(.active):hover {
+            background-color: rgb(15 23 42);
+            color: #fff;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-800 min-h-screen text-slate-800 flex justify-center items-center font-sans">
+
+<!-- ======== ADMIN LOGIN SCREEN ======== -->
+<div id="admin-login" class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 text-center mx-6" style="display: block;">
+    <div class="text-4xl mb-3 text-blue-600"><i class="fa-solid fa-shield-halved"></i></div>
+    <h2 class="text-xl font-bold uppercase tracking-wider text-slate-800">Admin Access</h2>
+    <p class="text-xs text-slate-500 mb-6">HMC Portal - Restricted Area</p>
+    <input type="email" id="admin-email" placeholder="Admin Email" autocomplete="off" class="w-full p-3 mb-3 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
+    <div class="relative w-full mb-4">
+        <input type="password" id="admin-password" placeholder="Password" class="w-full p-3 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
+        <i class="fa-solid fa-eye absolute right-3 top-3.5 cursor-pointer text-gray-400 text-sm" id="toggle-pw"></i>
+    </div>
+    <button id="btn-admin-login" class="w-full p-3 rounded-lg bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-bold text-sm uppercase transition duration-150 flex items-center justify-center gap-2">
+        <i class="fa-solid fa-right-to-bracket"></i> Login as Admin
+    </button>
+    <div id="login-error" class="mt-3 text-xs text-red-500 min-h-[18px]"></div>
+</div>
+
+<!-- ======== EDIT STUDENT MODAL ======== -->
+<div id="edit-student-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[9999] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+            <h3 class="font-bold text-slate-800 text-lg">Edit Student Profile</h3>
+            <button onclick="closeEditStudentModal()" class="text-slate-400 hover:text-red-500 transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+        </div>
+        <div class="p-6 space-y-4">
+            <input type="hidden" id="edit-student-uid">
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Full Name</label>
+                <input type="text" id="edit-student-name" class="w-full p-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Course Name</label>
+                <input type="text" id="edit-student-course" placeholder="e.g. Bachelor of Commerce" class="w-full p-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Semester/Year Details</label>
+                <input type="text" id="edit-student-semester" placeholder="e.g. 2024-2027" class="w-full p-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Phone Number</label>
+                <input type="tel" id="edit-student-phone" class="w-full p-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-500">
+            </div>
+        </div>
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
+            <button onclick="closeEditStudentModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 transition">Cancel</button>
+            <button onclick="saveStudentEdit()" class="px-4 py-2 text-sm font-bold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition flex items-center gap-2">
+                <i class="fa-solid fa-save"></i> Save Changes
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ======== ADMIN PANEL ======== -->
+<div id="admin-panel" class="hidden flex h-screen w-full overflow-hidden">
+    <!-- Sidebar -->
+    <div class="w-64 bg-slate-900 text-slate-300 flex flex-col flex-shrink-0">
+        <div class="h-16 flex items-center px-6 bg-slate-950 border-b border-slate-800">
+            <span class="text-white font-black text-lg uppercase tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-blue-500"></i> HMC Admin
+            </span>
+        </div>
+        <div class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+            <button class="nav-tab-btn active w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition duration-150" onclick="switchTab('overview')">
+                <i class="fa-solid fa-chart-line text-lg w-5 text-center"></i> Overview
+            </button>
+            <button class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition duration-150" onclick="switchTab('approvals')">
+                <i class="fa-solid fa-users text-lg w-5 text-center"></i> Student Approvals
+            </button>
+            <div class="pt-4 pb-1 px-4 text-[10px] font-black text-slate-500 uppercase tracking-widest">Student Links</div>
+            <button class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition duration-150" onclick="switchTab('exam-results')">
+                <i class="fa-solid fa-graduation-cap text-lg w-5 text-center"></i> Exam Results
+            </button>
+            <button class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition duration-150" onclick="switchTab('supp-results')">
+                <i class="fa-solid fa-file-invoice text-lg w-5 text-center"></i> Supplementary
+            </button>
+            <button class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition duration-150" onclick="switchTab('attendance')">
+                <i class="fa-solid fa-calendar-check text-lg w-5 text-center"></i> Attendance
+            </button>
+            <button class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition duration-150" onclick="switchTab('hall-tickets')">
+                <i class="fa-solid fa-id-card text-lg w-5 text-center"></i> Hall Tickets
+            </button>
+            <button class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition duration-150" onclick="switchTab('internal-marks')">
+                <i class="fa-solid fa-clipboard-check text-lg w-5 text-center"></i> Internal Marks
+            </button>
+            <div class="pt-4 pb-1 px-4 text-[10px] font-black text-slate-500 uppercase tracking-widest">Admin Tools</div>
+            <button class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition duration-150" onclick="switchTab('student-database')">
+                <i class="fa-solid fa-database text-lg w-5 text-center"></i> Student Database
+            </button>
+            <button class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition duration-150" onclick="switchTab('web-buttons')">
+                <i class="fa-solid fa-list-ul text-lg w-5 text-center"></i> Manage Web Buttons
+            </button>
+            <div class="pt-4 pb-1 px-4 text-[10px] font-black text-slate-500 uppercase tracking-widest">Global Links</div>
+            <button class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition duration-150" onclick="switchTab('time-table')">
+                <i class="fa-solid fa-calendar-days text-lg w-5 text-center"></i> Time Table
+            </button>
+            <button class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition duration-150" onclick="switchTab('notes')">
+                <i class="fa-solid fa-book-open text-lg w-5 text-center"></i> Study Materials
+            </button>
+            <button class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition duration-150" onclick="switchTab('internships')">
+                <i class="fa-solid fa-briefcase text-lg w-5 text-center"></i> Internships
+            </button>
+        </div>
+        <div class="p-4 border-t border-slate-800 bg-slate-950 flex items-center justify-between flex-shrink-0">
+            <div class="flex flex-col truncate pr-2">
+                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Session</span>
+                <span class="text-xs text-slate-300 font-semibold truncate" id="admin-user-email">...</span>
+            </div>
+            <button id="btn-admin-logout" class="bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white rounded-lg p-2 transition duration-150 flex-shrink-0" title="Sign Out">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content Pane -->
+    <div class="flex-1 flex flex-col overflow-hidden bg-slate-50">
+        <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 flex-shrink-0">
+            <h1 id="active-tab-title" class="text-lg font-bold text-slate-800">Dashboard Overview</h1>
+            <div class="flex items-center gap-4">
+                <span class="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold uppercase border border-blue-100 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span> Active Session
+                </span>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6 md:p-8">
+            <div class="max-w-7xl mx-auto space-y-6">
+
+                <!-- TAB: OVERVIEW -->
+                <div id="tab-overview" class="tab-panel space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                            <div class="p-3.5 rounded-xl bg-blue-50 text-blue-600 text-2xl"><i class="fa-solid fa-user-graduate"></i></div>
+                            <div>
+                                <span class="text-xs text-slate-400 font-bold uppercase tracking-wider block">Registered Students</span>
+                                <h3 class="text-2xl font-black text-slate-800 mt-0.5" id="stat-total-students">0</h3>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                            <div class="p-3.5 rounded-xl bg-emerald-50 text-emerald-600 text-2xl"><i class="fa-solid fa-circle-check"></i></div>
+                            <div>
+                                <span class="text-xs text-slate-400 font-bold uppercase tracking-wider block">Approved Students</span>
+                                <h3 class="text-2xl font-black text-slate-800 mt-0.5" id="stat-approved-students">0</h3>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                            <div class="p-3.5 rounded-xl bg-amber-50 text-amber-600 text-2xl"><i class="fa-solid fa-bullhorn"></i></div>
+                            <div>
+                                <span class="text-xs text-slate-400 font-bold uppercase tracking-wider block">Broadcast System</span>
+                                <h3 class="text-sm font-semibold text-slate-600 mt-1">Ready to Broadcast</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-bullhorn text-amber-500"></i> Global Broadcast Notice</h3>
+                                <p class="text-xs text-slate-400">Post an announcement alert popup that students will see immediately upon logging in.</p>
+                                <textarea id="broadcast-input" rows="3" class="w-full p-3 border border-slate-200 rounded-lg text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" placeholder="Type announcement message here..."></textarea>
+                                <div class="flex justify-end">
+                                    <button onclick="sendBroadcast()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition duration-150 flex items-center gap-2">
+                                        <i class="fa-solid fa-paper-plane"></i> Publish Announcement
+                                    </button>
+                                </div>
+                                <div class="mt-4 pt-4 border-t border-slate-100">
+                                    <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Active Announcements</h4>
+                                    <div id="active-broadcasts-list" class="space-y-2 max-h-40 overflow-y-auto pr-1">
+                                        <p class="text-slate-400 text-xs italic">Loading...</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-folder-open text-blue-500"></i> Bulk Data Management</h3>
+                                <p class="text-xs text-slate-400">Import student lists via CSV template or export the current registered student roster.</p>
+                                <div class="flex flex-wrap gap-4">
+                                    <button onclick="exportStudentsToCSV()" class="bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition duration-150 flex items-center gap-2">
+                                        <i class="fa-solid fa-file-export"></i> Export Student CSV
+                                    </button>
+                                    <button onclick="document.getElementById('csv-import-input').click()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition duration-150 flex items-center gap-2">
+                                        <i class="fa-solid fa-file-import"></i> Import Student CSV
+                                    </button>
+                                    <input type="file" id="csv-import-input" accept=".csv" class="hidden" onchange="importStudentsFromCSV(event)">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="space-y-6">
+                            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-2"><i class="fa-solid fa-users-viewfinder text-purple-500"></i> Group Profile Image</h3>
+                                <p class="text-xs text-slate-400 mb-4">Update the default avatar image displayed on the student dashboard.</p>
+                                <input type="url" id="group-image-input" placeholder="https://... (Image URL)" class="w-full p-3 border border-slate-200 rounded-lg text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 mb-4">
+                                <div class="flex justify-end mt-auto">
+                                    <button onclick="updateGroupProfileImage()" class="bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition duration-150 flex items-center gap-2">
+                                        <i class="fa-solid fa-save"></i> Save Image
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col h-[280px]">
+                                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-2"><i class="fa-solid fa-clock-rotate-left text-slate-500"></i> Recent Activities</h3>
+                                <p class="text-xs text-slate-400 mb-4">Audit log of recent dashboard actions.</p>
+                                <div class="flex-1 overflow-y-auto pr-1">
+                                    <ul id="recent-activities-list" class="divide-y divide-slate-100">
+                                        <li class="text-slate-400 text-xs py-3 text-center">Loading audit log...</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: STUDENT APPROVALS -->
+                <div id="tab-approvals" class="tab-panel hidden bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-200">
+                            <thead>
+                                <tr>
+                                    <th class="px-6 py-4 bg-slate-50 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-24">Order</th>
+                                    <th class="px-6 py-4 bg-slate-50 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Name</th>
+                                    <th class="px-6 py-4 bg-slate-50 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Email</th>
+                                    <th class="px-6 py-4 bg-slate-50 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Password</th>
+                                    <th class="px-6 py-4 bg-slate-50 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-4 bg-slate-50 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentTable" class="bg-white divide-y divide-slate-100">
+                                <tr><td colspan="6" class="px-6 py-8 text-center text-sm text-slate-400">Loading student profiles...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB: STUDENT DATABASE -->
+                <div id="tab-student-database" class="tab-panel hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4 h-fit">
+                            <h3 class="text-base font-bold text-slate-800"><i class="fa-solid fa-database text-blue-500 mr-2"></i> Student Database Note</h3>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Student</label>
+                                <select id="db-student-select" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" onchange="loadStudentDatabase()">
+                                    <option value="">Select student...</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Internal Note (Text)</label>
+                                <textarea id="db-text-input" rows="4" placeholder="Enter typing details or notes..." class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Image URL</label>
+                                <input type="url" id="db-image-input" placeholder="https://example.com/image.jpg" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Reference Link (URL)</label>
+                                <input type="url" id="db-link-input" placeholder="https://example.com/doc" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <button onclick="saveStudentDatabase()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition duration-150 uppercase tracking-wider text-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-save"></i> Save Data
+                            </button>
+                        </div>
+                        <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[300px]">
+                            <h3 class="text-base font-bold text-slate-800 mb-4">Saved Data Preview</h3>
+                            <div class="flex-1 space-y-4" id="db-preview">
+                                <p class="text-slate-400 text-sm italic">Select a student to load database.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: MANAGE WEB BUTTONS -->
+                <div id="tab-web-buttons" class="tab-panel hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4 h-fit">
+                            <h3 class="text-base font-bold text-slate-800"><i class="fa-solid fa-plus-circle text-emerald-500 mr-2"></i> Add Main Menu Button</h3>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Button Name</label>
+                                <input type="text" id="btn-name-input" placeholder="e.g. Internship Details" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Icon Class (Optional)</label>
+                                <input type="text" id="btn-icon-input" placeholder="e.g. fa-solid fa-briefcase" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Action / Link</label>
+                                <p class="text-[10px] text-slate-400 mb-1">Enter a URL (https://...) or a Section ID (e.g. internships-section)</p>
+                                <input type="text" id="btn-link-input" placeholder="https://... or section-id" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Display Order</label>
+                                <input type="number" id="btn-order-input" placeholder="e.g. 1" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <button onclick="addWebButton(null)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg transition duration-150 uppercase tracking-wider text-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Create Main Button
+                            </button>
+                        </div>
+                        <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[300px]">
+                            <h3 class="text-base font-bold text-slate-800 mb-4">Website Menu Structure</h3>
+                            <div class="flex-1 overflow-y-auto space-y-4 pr-1" id="web-buttons-list">
+                                <p class="text-slate-400 text-sm italic">Loading buttons...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: EXAM RESULTS -->
+                <div id="tab-exam-results" class="tab-panel hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4 h-fit">
+                            <h3 class="text-base font-bold text-slate-800">Add Exam Result Link</h3>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Student</label>
+                                <select id="exam-student-select" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" onchange="loadStudentSectionLinks('exam_results')">
+                                    <option value="">Select student...</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Semester</label>
+                                <select id="exam-label-input" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                                    <option value="1st Sem Result">1st Sem Result</option>
+                                    <option value="2nd Sem Result">2nd Sem Result</option>
+                                    <option value="3rd Sem Result">3rd Sem Result</option>
+                                    <option value="4th Sem Result">4th Sem Result</option>
+                                    <option value="5th Sem Result">5th Sem Result</option>
+                                    <option value="6th Sem Result">6th Sem Result</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Google Drive URL</label>
+                                <input type="url" id="exam-link-input" placeholder="https://drive.google.com/..." class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <button onclick="addStudentSectionLink('exam_results')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition duration-150 uppercase tracking-wider text-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Save Link
+                            </button>
+                        </div>
+                        <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[300px]">
+                            <h3 class="text-base font-bold text-slate-800 mb-4">Assigned Exam Links</h3>
+                            <div class="flex-1 overflow-y-auto space-y-3 pr-1" id="exam_results-list">
+                                <p class="text-slate-400 text-sm italic">Select a student to review active links.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: SUPPLEMENTARY -->
+                <div id="tab-supp-results" class="tab-panel hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4 h-fit">
+                            <h3 class="text-base font-bold text-slate-800">Add Supplementary Link</h3>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Student</label>
+                                <select id="supp-student-select" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" onchange="loadStudentSectionLinks('supplementary_results')">
+                                    <option value="">Select student...</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Label</label>
+                                <input type="text" id="supp-label-input" placeholder="e.g. 1st Sem Supp Result" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Google Drive URL</label>
+                                <input type="url" id="supp-link-input" placeholder="https://drive.google.com/..." class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <button onclick="addStudentSectionLink('supplementary_results')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition duration-150 uppercase tracking-wider text-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Save Link
+                            </button>
+                        </div>
+                        <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[300px]">
+                            <h3 class="text-base font-bold text-slate-800 mb-4">Assigned Supplementary Links</h3>
+                            <div class="flex-1 overflow-y-auto space-y-3 pr-1" id="supplementary_results-list">
+                                <p class="text-slate-400 text-sm italic">Select a student to load records.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: ATTENDANCE -->
+                <div id="tab-attendance" class="tab-panel hidden space-y-6">
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[500px]">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800">Manage Attendance</h3>
+                                <p class="text-sm text-slate-500">Update total and attended hours for students in the register.</p>
+                            </div>
+                            <div class="relative w-full md:w-72">
+                                <i class="fa-solid fa-search absolute left-3 top-3.5 text-slate-400 text-sm"></i>
+                                <input type="text" id="attendance-admin-search" placeholder="Search attendance..." class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" oninput="filterAdminAttendance()">
+                            </div>
+                        </div>
+                        <div class="bg-blue-50/50 p-4 rounded-lg border border-blue-100 flex flex-col sm:flex-row items-center gap-3 mb-6">
+                            <select id="attendance-add-student-select" class="flex-1 w-full p-2.5 border border-slate-200 rounded-lg text-slate-700 bg-white text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                                <option value="">Select an approved student to add...</option>
+                            </select>
+                            <button onclick="addStudentToAttendance()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg text-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
+                                <i class="fa-solid fa-plus"></i> Add to Register
+                            </button>
+                        </div>
+                        <div class="flex-1 overflow-x-auto rounded-lg border border-slate-200">
+                            <table class="min-w-full divide-y divide-slate-200">
+                                <thead class="bg-slate-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-1/4">Student</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Total Hours</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Attended Hours</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Percentage</th>
+                                        <th class="px-6 py-3 text-right text-xs font-bold text-slate-500 uppercase tracking-wider">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-attendance-table-body" class="bg-white divide-y divide-slate-200">
+                                    <!-- Rendered dynamically -->
+                                    <tr><td colspan="5" class="px-6 py-4 text-center text-sm text-slate-400 italic">Loading students...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: HALL TICKETS -->
+                <div id="tab-hall-tickets" class="tab-panel hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4 h-fit">
+                            <h3 class="text-base font-bold text-slate-800">Add Hall Ticket</h3>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Student</label>
+                                <select id="hall_tickets-student-select" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" onchange="loadStudentSectionLinks('hall_tickets')">
+                                    <option value="">Select student...</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Ticket Type</label>
+                                <select id="hall_tickets-label-input" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                                    <option value="Sem Exam Hall Ticket">Semester Exam Hall Ticket</option>
+                                    <option value="Supplementary Hall Ticket">Supplementary Exam Hall Ticket</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Google Drive URL</label>
+                                <input type="url" id="hall_tickets-link-input" placeholder="https://drive.google.com/..." class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <button onclick="addStudentSectionLink('hall_tickets')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition duration-150 uppercase tracking-wider text-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Save Link
+                            </button>
+                        </div>
+                        <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[300px]">
+                            <h3 class="text-base font-bold text-slate-800 mb-4">Assigned Hall Tickets</h3>
+                            <div class="flex-1 overflow-y-auto space-y-3 pr-1" id="hall_tickets-list">
+                                <p class="text-slate-400 text-sm italic">Select a student to load records.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: INTERNAL MARKS -->
+                <div id="tab-internal-marks" class="tab-panel hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4 h-fit">
+                            <h3 class="text-base font-bold text-slate-800">Add Internal Marks</h3>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Student</label>
+                                <select id="internal_marks-student-select" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" onchange="loadStudentSectionLinks('internal_marks')">
+                                    <option value="">Select student...</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Subject / Test Label</label>
+                                <input type="text" id="internal_marks-label-input" placeholder="e.g. 1st Internal Marks" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Google Drive URL</label>
+                                <input type="url" id="internal_marks-link-input" placeholder="https://drive.google.com/..." class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <button onclick="addStudentSectionLink('internal_marks')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition duration-150 uppercase tracking-wider text-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Save Link
+                            </button>
+                        </div>
+                        <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[300px]">
+                            <h3 class="text-base font-bold text-slate-800 mb-4">Assigned Internal Marks</h3>
+                            <div class="flex-1 overflow-y-auto space-y-3 pr-1" id="internal_marks-list">
+                                <p class="text-slate-400 text-sm italic">Select a student to load records.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: TIME TABLE (GLOBAL) -->
+                <div id="tab-time-table" class="tab-panel hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4 h-fit">
+                            <h3 class="text-base font-bold text-slate-800">Publish Time Table</h3>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Type</label>
+                                <select id="time_table-label-input" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                                    <option value="Class Time Table">Class Time Table</option>
+                                    <option value="Sem Exam Time Table">Sem Exam Time Table</option>
+                                    <option value="Internal Exam Time Table">Internal Exam Time Table</option>
+                                    <option value="Supplementary Exam Time Table">Supplementary Exam Time Table</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Google Drive URL</label>
+                                <input type="url" id="time_table-link-input" placeholder="https://drive.google.com/..." class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <button onclick="addGlobalSectionLink('time_table')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition duration-150 uppercase tracking-wider text-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-bullhorn"></i> Publish
+                            </button>
+                        </div>
+                        <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[300px]">
+                            <h3 class="text-base font-bold text-slate-800 mb-4">Published Time Tables</h3>
+                            <div class="flex-1 overflow-y-auto space-y-3 pr-1" id="time_table-list">
+                                <p class="text-slate-400 text-sm">No timetables published.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: STUDY MATERIALS (GLOBAL) -->
+                <div id="tab-notes" class="tab-panel hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4 h-fit">
+                            <h3 class="text-base font-bold text-slate-800">Publish Study Material</h3>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Material Title</label>
+                                <input type="text" id="study_materials-label-input" placeholder="e.g. English Reader Text Book" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Google Drive URL</label>
+                                <input type="url" id="study_materials-link-input" placeholder="https://drive.google.com/..." class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <button onclick="addGlobalSectionLink('study_materials')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition duration-150 uppercase tracking-wider text-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Publish
+                            </button>
+                        </div>
+                        <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[300px]">
+                            <h3 class="text-base font-bold text-slate-800 mb-4">Published Notes & Material</h3>
+                            <div class="flex-1 overflow-y-auto space-y-3 pr-1" id="study_materials-list">
+                                <p class="text-slate-400 text-sm">No notes published.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: INTERNSHIP DETAILS (GLOBAL) -->
+                <div id="tab-internships" class="tab-panel hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4 h-fit">
+                            <h3 class="text-base font-bold text-slate-800">Publish Internship Info</h3>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Topic Label</label>
+                                <input type="text" id="internship_details-label-input" placeholder="e.g. Internship Guidelines" class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Google Drive URL</label>
+                                <input type="url" id="internship_details-link-input" placeholder="https://drive.google.com/..." class="w-full p-3 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <button onclick="addGlobalSectionLink('internship_details')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition duration-150 uppercase tracking-wider text-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Publish
+                            </button>
+                        </div>
+                        <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[300px]">
+                            <h3 class="text-base font-bold text-slate-800 mb-4">Published Guidelines</h3>
+                            <div class="flex-1 overflow-y-auto space-y-3 pr-1" id="internship_details-list">
+                                <p class="text-slate-400 text-sm">No internship items published.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+    import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc, setDoc, query, where, getDocs, getDoc, orderBy, limit, deleteField } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+    const ADMIN_EMAIL = "enishad7788@gmail.com";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCC0CEWZA2vyzIJK5xpZrEGxeikp7cchvA",
+        authDomain: "hmc-web-7c65f.firebaseapp.com",
+        projectId: "hmc-web-7c65f",
+        storageBucket: "hmc-web-7c65f.firebasestorage.app",
+        messagingSenderId: "360307989861",
+        appId: "1:360307989861:web:970da58dff8e4ea669d58c"
+    };
+
+    const app  = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db   = getFirestore(app);
+
+    // Password Toggle
+    const togglePw = document.getElementById('toggle-pw');
+    const pwInput = document.getElementById('admin-password');
+    if (togglePw && pwInput) {
+        togglePw.addEventListener('click', function () {
+            const type = pwInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            pwInput.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+    }
+
+    // Panel Helpers
+    function showPanel() {
+        document.body.className = "bg-slate-50 min-h-screen text-slate-800 overflow-hidden font-sans";
+        document.getElementById('admin-login').style.display = 'none';
+        document.getElementById('admin-panel').style.display = 'flex';
+        document.getElementById('admin-user-email').innerText = auth.currentUser ? auth.currentUser.email : 'Admin';
+        loadStudents();
+        initializeAnalytics();
+        initializeActivityLogs();
+        loadAllGlobalSectionLinks();
+    }
+
+    function showLogin() {
+        document.body.className = "bg-slate-50 min-h-screen text-slate-800 flex justify-center items-center font-sans";
+        document.getElementById('admin-login').style.display = 'block';
+        document.getElementById('admin-panel').style.display = 'none';
+    }
+
+    function setError(msg) {
+        document.getElementById('login-error').textContent = msg;
+    }
+
+    // Auth State
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            getDoc(doc(db, "users", user.uid)).then((docSnap) => {
+                let isAdmin = (user.email === ADMIN_EMAIL);
+                if (docSnap.exists()) {
+                    const userData = docSnap.data();
+                    if (userData.role === 'admin' || userData.isAdmin === true) {
+                        isAdmin = true;
+                    }
+                }
+                if (isAdmin) {
+                    showPanel();
+                } else {
+                    signOut(auth).then(() => {
+                        setError("Access denied. You are not an admin.");
+                        showLogin();
+                    });
+                }
+            }).catch((err) => {
+                console.error("Error verifying admin role:", err);
+                if (user.email === ADMIN_EMAIL) {
+                    showPanel();
+                } else {
+                    signOut(auth).then(() => {
+                        setError("Access denied. Admin validation failed.");
+                        showLogin();
+                    });
+                }
+            });
+        } else {
+            showLogin();
+        }
+    });
+
+    // Login
+    document.getElementById('btn-admin-login').addEventListener('click', () => {
+        const email    = document.getElementById('admin-email').value.trim();
+        const password = document.getElementById('admin-password').value;
+        setError('');
+        if (!email || !password) { setError("Please fill all fields."); return; }
+        signInWithEmailAndPassword(auth, email, password)
+            .then(() => { /* handled by observer */ })
+            .catch((err) => {
+                if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+                    setError("Incorrect password. Please try again.");
+                } else if (err.code === 'auth/user-not-found') {
+                    setError("Admin account not found.");
+                } else {
+                    setError(err.message);
+                }
+            });
+    });
+
+    // Logout
+    document.getElementById('btn-admin-logout').addEventListener('click', () => {
+        signOut(auth).then(() => showLogin());
+    });
+
+    // Enter Key
+    document.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && document.getElementById('admin-login').style.display !== 'none') {
+            document.getElementById('btn-admin-login').click();
+        }
+    });
+
+    // Tab Switching
+    window.switchTab = function(tabId) {
+        document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+        const activePanel = document.getElementById(`tab-${tabId}`);
+        if (activePanel) activePanel.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => btn.classList.remove('active'));
+        const clickedBtn = Array.from(document.querySelectorAll('.nav-tab-btn')).find(btn => btn.getAttribute('onclick').includes(tabId));
+        if (clickedBtn) clickedBtn.classList.add('active');
+
+        const titles = {
+            'overview': 'Dashboard Overview',
+            'approvals': 'Student Approvals & Display Ordering',
+            'student-database': 'Admin Student Database',
+            'web-buttons': 'Website Menu Manager',
+            'exam-results': 'Exam Results Link Manager',
+            'supp-results': 'Supplementary Results Link Manager',
+            'attendance': 'Attendance Link Manager',
+            'time-table': 'Time Table Link Manager',
+            'notes': 'Study Materials Link Manager',
+            'hall-tickets': 'Hall Tickets Link Manager',
+            'internal-marks': 'Internal Marks Link Manager',
+            'internships': 'Internship Details Link Manager'
+        };
+        document.getElementById('active-tab-title').innerText = titles[tabId] || 'Admin Panel';
+    };
+
+    // Audit Logger
+    window.logActivity = function(description) {
+        const email = auth.currentUser ? auth.currentUser.email : 'Admin';
+        const ref = doc(collection(db, "activity_log"));
+        setDoc(ref, {
+            description: description,
+            adminEmail: email,
+            createdAt: new Date().toISOString()
+        }).catch(err => console.error("Error logging activity:", err));
+    };
+
+    window.updateGroupProfileImage = function() {
+        const inputUrl = document.getElementById('group-image-input').value.trim();
+        const docRef = doc(db, "settings", "group_profile");
+        
+        setDoc(docRef, { groupImageUrl: inputUrl }, { merge: true })
+            .then(() => {
+                alert("Group Profile Image updated successfully!");
+                document.getElementById('group-image-input').value = "";
+                logActivity("Updated Group Profile Image.");
+            })
+            .catch(err => {
+                alert("Error updating Group Profile Image: " + err.message);
+            });
+    };
+
+    // Analytics
+    function initializeAnalytics() {
+        onSnapshot(collection(db, "users"), (snapshot) => {
+            let total = 0, approved = 0;
+            snapshot.forEach(docSnap => {
+                const data = docSnap.data();
+                if (data.role !== 'admin') {
+                    total++;
+                    if (data.status === 'approved' || data.approved === true) approved++;
+                }
+            });
+            const tEl = document.getElementById('stat-total-students');
+            const aEl = document.getElementById('stat-approved-students');
+            if (tEl) tEl.innerText = total;
+            if (aEl) aEl.innerText = approved;
+        });
+    }
+
+    // Activity Log Listener
+    function initializeActivityLogs() {
+        onSnapshot(
+            query(collection(db, "activity_log"), orderBy("createdAt", "desc"), limit(7)),
+            (snapshot) => {
+                const listEl = document.getElementById('recent-activities-list');
+                if (!listEl) return;
+                listEl.innerHTML = "";
+                if (snapshot.empty) {
+                    listEl.innerHTML = `<li class="text-slate-400 text-xs py-3 text-center">No recent activities.</li>`;
+                    return;
+                }
+                snapshot.forEach(docSnap => {
+                    const act = docSnap.data();
+                    const date = act.createdAt ? new Date(act.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
+                    const li = document.createElement('li');
+                    li.className = "flex items-start justify-between py-2.5";
+                    li.innerHTML = `
+                        <div class="flex-1 pr-2 truncate">
+                            <p class="text-xs font-semibold text-slate-700 truncate">${act.description}</p>
+                            <span class="text-[10px] text-slate-400 font-medium">${act.adminEmail}</span>
+                        </div>
+                        <span class="text-[10px] text-slate-400 font-bold whitespace-nowrap">${date}</span>
+                    `;
+                    listEl.appendChild(li);
+                });
+            }
+        );
+    }
+
+    // Broadcast
+    window.sendBroadcast = function() {
+        const input = document.getElementById('broadcast-input');
+        const message = input.value.trim();
+        if (!message) { alert("Please enter a broadcast message."); return; }
+        const ref = doc(collection(db, "broadcasts"));
+        setDoc(ref, {
+            message: message,
+            createdAt: new Date().toISOString(),
+            adminEmail: auth.currentUser ? auth.currentUser.email : 'Admin'
+        }).then(() => {
+            input.value = "";
+            alert("Broadcast published successfully!");
+            logActivity(`Sent broadcast: "${message.substring(0, 30)}..."`);
+        }).catch(err => alert("Error: " + err.message));
+    };
+
+    // CSV Export
+    window.exportStudentsToCSV = function() {
+        getDocs(collection(db, "users")).then((snapshot) => {
+            let csvContent = "Name,Email,Password,Approved,Display Order\n";
+            snapshot.forEach(docSnap => {
+                const u = docSnap.data();
+                if (u.role !== 'admin') {
+                    const displayOrder = u.displayOrder !== undefined ? u.displayOrder : "9999";
+                    const approvedStatus = u.approved === true ? "true" : u.approved === "rejected" ? "rejected" : "false";
+                    csvContent += `"${u.name}","${u.email}","${u.password || ''}","${approvedStatus}","${displayOrder}"\n`;
+                }
+            });
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", "hmc_students_export.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            logActivity("Exported student roster to CSV");
+        });
+    };
+
+    // CSV Import
+    window.importStudentsFromCSV = function(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async function(e) {
+            const text = e.target.result;
+            const lines = text.split('\n');
+            let importCount = 0, updateCount = 0;
+
+            for (let i = 1; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                const matches = line.match(/".*?"|[^",\s]+/g) || line.split(',');
+                if (matches.length < 2) continue;
+
+                const name = matches[0].replace(/^"|"$/g, '').trim();
+                const email = matches[1].replace(/^"|"$/g, '').trim().toLowerCase();
+                const password = matches[2] ? matches[2].replace(/^"|"$/g, '').trim() : '';
+                const approvedVal = matches[3] ? matches[3].replace(/^"|"$/g, '').trim() : 'false';
+                const displayOrder = matches[4] ? parseInt(matches[4].replace(/^"|"$/g, '').trim()) : 9999;
+
+                let approved = false;
+                if (approvedVal === 'true') approved = true;
+                else if (approvedVal === 'rejected') approved = 'rejected';
+
+                if (!name || !email) continue;
+
+                const q = query(collection(db, "users"), where("email", "==", email));
+                const querySnapshot = await getDocs(q);
+
+                if (!querySnapshot.empty) {
+                    const userDoc = querySnapshot.docs[0];
+                    await updateDoc(doc(db, "users", userDoc.id), {
+                        name: name, approved: approved, displayOrder: displayOrder
+                    });
+                    updateCount++;
+                } else {
+                    const tempId = doc(collection(db, "users")).id;
+                    await setDoc(doc(db, "users", tempId), {
+                        uid: tempId, name: name, email: email, password: password || '123456',
+                        approved: approved, displayOrder: displayOrder, importedPlaceholder: true
+                    });
+                    importCount++;
+                }
+            }
+            alert(`CSV Import complete!\nNew: ${importCount} | Updated: ${updateCount}`);
+            logActivity(`CSV import: ${importCount} new, ${updateCount} updated`);
+            event.target.value = "";
+        };
+        reader.readAsText(file);
+    };
+
+    // Load Students
+    let unsubscribe = null;
+    function loadStudents() {
+        if (unsubscribe) unsubscribe();
+        unsubscribe = onSnapshot(collection(db, "users"), (snapshot) => {
+            const tableBody = document.getElementById('studentTable');
+            if (!tableBody) return;
+            tableBody.innerHTML = "";
+
+            const studentSelectIds = [
+                'exam-student-select', 'supp-student-select',
+                'hall_tickets-student-select', 'internal_marks-student-select', 'db-student-select'
+            ];
+
+            const activeSelections = {};
+            studentSelectIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) activeSelections[id] = el.value;
+            });
+            studentSelectIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = '<option value="">Select student...</option>';
+            });
+
+            const sortedDocs = [];
+            snapshot.forEach((d) => {
+                const data = d.data();
+                if (data.role !== 'admin') {
+                    sortedDocs.push({ id: d.id, ...data, displayOrder: data.displayOrder !== undefined ? Number(data.displayOrder) : 9999 });
+                }
+            });
+
+            sortedDocs.sort((a, b) => {
+                if (a.displayOrder !== b.displayOrder) return a.displayOrder - b.displayOrder;
+                return a.name.localeCompare(b.name);
+            });
+
+            // Store all approved users for cross-referencing in attendance
+            window.allUsersCache = sortedDocs;
+
+            sortedDocs.forEach((student) => {
+                // ── Resolve status: support both legacy boolean and new string schema ──
+                let resolvedStatus = 'pending';
+                if (student.status === 'approved' || student.approved === true) resolvedStatus = 'approved';
+                else if (student.status === 'rejected' || student.approved === 'rejected') resolvedStatus = 'rejected';
+
+                if (resolvedStatus === 'approved') {
+                    studentSelectIds.forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) {
+                            const opt = document.createElement('option');
+                            opt.value = student.id;
+                            opt.textContent = `${student.name} (${student.email})`;
+                            el.appendChild(opt);
+                        }
+                    });
+                }
+
+                const row = document.createElement('tr');
+                let statusText = 'Pending', statusClass = 'text-amber-600 bg-amber-50 border-amber-200', actionButtons = '';
+
+                if (resolvedStatus === 'approved') {
+                    statusText = 'Approved';
+                    statusClass = 'text-emerald-700 bg-emerald-50 border-emerald-200';
+                    actionButtons = `
+                        <button class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-lg text-xs font-semibold transition" onclick="rejectStudent('${student.id}')">Reject</button>
+                        <button class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-2.5 py-1 rounded-lg text-xs font-semibold transition" onclick="deleteStudent('${student.id}')">Remove</button>
+                    `;
+                } else if (resolvedStatus === 'rejected') {
+                    statusText = 'Rejected';
+                    statusClass = 'text-red-700 bg-red-50 border-red-200';
+                    actionButtons = `
+                        <button class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg text-xs font-semibold transition" onclick="approveStudent('${student.id}')">Approve</button>
+                        <button class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-2.5 py-1 rounded-lg text-xs font-semibold transition" onclick="deleteStudent('${student.id}')">Remove</button>
+                    `;
+                } else {
+                    actionButtons = `
+                        <button class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg text-xs font-semibold transition" onclick="approveStudent('${student.id}')">Approve</button>
+                        <button class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-lg text-xs font-semibold transition" onclick="rejectStudent('${student.id}')">Reject</button>
+                        <button class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-2.5 py-1 rounded-lg text-xs font-semibold transition" onclick="deleteStudent('${student.id}')">Remove</button>
+                    `;
+                }
+
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700">
+                        <input type="number" value="${student.displayOrder}" class="w-16 p-1 border border-slate-200 rounded text-center text-xs" onchange="updateStudentOrder('${student.id}', this.value)">
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-slate-800">
+                        <span>${student.name}</span>
+                        <button onclick="openEditStudentModal('${student.id}', '${student.name.replace(/'/g, "\\'")}', '${(student.course || '').replace(/'/g, "\\'")}', '${(student.semester || '').replace(/'/g, "\\'")}', '${(student.phone || '').replace(/'/g, "\\'")}')" class="text-blue-500 hover:text-blue-700 ml-1.5" title="Edit Profile"><i class="fa-solid fa-user-edit text-xs"></i></button>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">${student.email}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-xs font-mono text-slate-400">${student.password || 'N/A'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${statusClass}">${statusText}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm space-x-1.5">${actionButtons}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            studentSelectIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el && activeSelections[id]) el.value = activeSelections[id];
+            });
+        });
+    }
+
+    // Approve / Reject / Delete
+    window.approveStudent = function(uid) {
+        // Write both fields for full backwards-compatibility
+        updateDoc(doc(db, "users", uid), { status: "approved", approved: true })
+            .then(() => {
+                alert("Student approved!");
+                getDoc(doc(db, "users", uid)).then(d => { if (d.exists()) logActivity(`Approved "${d.data().name}"`); });
+            }).catch(e => alert("Error: " + e.message));
+    };
+
+    window.rejectStudent = function(uid) {
+        if (confirm("Reject this student?")) {
+            updateDoc(doc(db, "users", uid), { status: "rejected", approved: "rejected" })
+                .then(() => {
+                    alert("Student rejected!");
+                    getDoc(doc(db, "users", uid)).then(d => { if (d.exists()) logActivity(`Rejected "${d.data().name}"`); });
+                }).catch(e => alert("Error: " + e.message));
+        }
+    };
+
+    window.deleteStudent = function(uid) {
+        if (confirm("Permanently remove this student?")) {
+            getDoc(doc(db, "users", uid)).then(d => {
+                const name = d.exists() ? d.data().name : uid;
+                deleteDoc(doc(db, "users", uid)).then(() => {
+                    alert("Student removed!");
+                    logActivity(`Deleted "${name}"`);
+                }).catch(e => alert("Error: " + e.message));
+            });
+        }
+    };
+
+    window.updateStudentOrder = function(uid, orderVal) {
+        const orderNum = parseInt(orderVal) || 0;
+        updateDoc(doc(db, "users", uid), { displayOrder: orderNum }).catch(e => alert("Error: " + e.message));
+    };
+
+    window.openEditStudentModal = function(uid, name, course, semester, phone) {
+        document.getElementById('edit-student-uid').value = uid;
+        document.getElementById('edit-student-name').value = name;
+        document.getElementById('edit-student-course').value = course;
+        document.getElementById('edit-student-semester').value = semester;
+        document.getElementById('edit-student-phone').value = phone;
+        document.getElementById('edit-student-modal').style.display = 'flex';
+    };
+
+    window.closeEditStudentModal = function() {
+        document.getElementById('edit-student-modal').style.display = 'none';
+    };
+
+    window.saveStudentEdit = function() {
+        const uid = document.getElementById('edit-student-uid').value;
+        const name = document.getElementById('edit-student-name').value.trim();
+        const course = document.getElementById('edit-student-course').value.trim();
+        const semester = document.getElementById('edit-student-semester').value.trim();
+        const phone = document.getElementById('edit-student-phone').value.trim();
+
+        if (!name) {
+            alert("Name cannot be empty.");
+            return;
+        }
+
+        updateDoc(doc(db, "users", uid), { 
+            name: name,
+            course: course,
+            semester: semester,
+            phone: phone
+        }).then(() => {
+            closeEditStudentModal();
+            logActivity(`Updated profile for "${name}"`);
+        }).catch(e => alert("Error: " + e.message));
+    };
+
+    // Student Section Links
+    window.addStudentSectionLink = function(collectionName) {
+        const sectionPrefix = collectionName.startsWith('exam') ? 'exam' : collectionName.startsWith('supp') ? 'supp' : collectionName.startsWith('attendance') ? 'attendance' : collectionName.startsWith('hall') ? 'hall_tickets' : 'internal_marks';
+        const selectEl = document.getElementById(`${sectionPrefix}-student-select`);
+        const labelEl = document.getElementById(`${sectionPrefix}-label-input`);
+        const linkEl = document.getElementById(`${sectionPrefix}-link-input`);
+
+        const studentUid = selectEl.value;
+        const label = labelEl.value.trim();
+        const link = linkEl.value.trim();
+
+        if (!studentUid || !label || !link) { alert("Please select a student and enter both label and link."); return; }
+
+        const newDocRef = doc(collection(db, collectionName));
+        setDoc(newDocRef, { studentUid, label, link, createdAt: new Date().toISOString() }).then(() => {
+            linkEl.value = "";
+            alert("Link added!");
+            getDoc(doc(db, "users", studentUid)).then(d => {
+                const sName = d.exists() ? d.data().name : 'Student';
+                logActivity(`Added "${label}" for "${sName}" in ${collectionName}`);
+            });
+            loadStudentSectionLinks(collectionName);
+        }).catch(err => alert("Error: " + err.message));
+    };
+
+    window.loadStudentSectionLinks = function(collectionName) {
+        const sectionPrefix = collectionName.startsWith('exam') ? 'exam' : collectionName.startsWith('supp') ? 'supp' : collectionName.startsWith('attendance') ? 'attendance' : collectionName.startsWith('hall') ? 'hall_tickets' : 'internal_marks';
+        const selectEl = document.getElementById(`${sectionPrefix}-student-select`);
+        const listEl = document.getElementById(`${collectionName}-list`);
+        if (!selectEl || !listEl) return;
+        const studentUid = selectEl.value;
+        if (!studentUid) { listEl.innerHTML = `<p class="text-slate-400 text-sm italic">Select a student to review links.</p>`; return; }
+
+        listEl.innerHTML = `<p class="text-slate-400 text-xs py-2">Loading...</p>`;
+        getDocs(query(collection(db, collectionName), where("studentUid", "==", studentUid))).then((snapshot) => {
+            listEl.innerHTML = "";
+            if (snapshot.empty) { listEl.innerHTML = `<p class="text-slate-400 text-sm italic">No links assigned yet.</p>`; return; }
+
+            const items = [];
+            snapshot.forEach(d => items.push({ id: d.id, ...d.data() }));
+            items.sort((a, b) => a.label.localeCompare(b.label));
+
+            items.forEach((item) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "flex justify-between items-center p-3 bg-slate-50 border border-slate-100 rounded-lg";
+                itemDiv.innerHTML = `
+                    <div class="flex-1 pr-4 truncate">
+                        <span class="text-xs font-bold text-slate-700 block">${item.label}</span>
+                        <a href="${item.link}" target="_blank" class="text-xs text-blue-600 hover:underline truncate block max-w-md">${item.link}</a>
+                    </div>
+                    <div class="flex gap-1.5 flex-shrink-0">
+                        <button onclick="editLink('${collectionName}', '${item.id}', '${item.link}')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-2.5 py-1 rounded text-xs font-semibold transition">Edit</button>
+                        <button onclick="removeSectionLink('${collectionName}', '${item.id}')" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-2.5 py-1 rounded text-xs font-semibold transition">Remove</button>
+                    </div>
+                `;
+                listEl.appendChild(itemDiv);
+            });
+        }).catch(err => { listEl.innerHTML = `<p class="text-red-500 text-xs">Error: ${err.message}</p>`; });
+    };
+
+    window.removeSectionLink = function(collectionName, docId) {
+        if (confirm("Remove this link?")) {
+            getDoc(doc(db, collectionName, docId)).then(orig => {
+                const origData = orig.exists() ? orig.data() : null;
+                deleteDoc(doc(db, collectionName, docId)).then(() => {
+                    alert("Link removed!");
+                    if (origData) {
+                        getDoc(doc(db, "users", origData.studentUid)).then(usr => {
+                            const name = usr.exists() ? usr.data().name : 'Student';
+                            logActivity(`Removed "${origData.label}" for "${name}" from ${collectionName}`);
+                        });
+                    }
+                    loadStudentSectionLinks(collectionName);
+                }).catch(err => alert("Error: " + err.message));
+            });
+        }
+    };
+
+    window.editLink = function(collectionName, docId, currentLink) {
+        const newLink = prompt("Edit Google Drive URL:", currentLink);
+        if (newLink !== null && newLink.trim() !== "") {
+            updateDoc(doc(db, collectionName, docId), { link: newLink.trim() }).then(() => {
+                alert("Link updated!");
+                logActivity(`Updated link in ${collectionName}`);
+                const isGlobal = ['time_table', 'study_materials', 'internship_details'].includes(collectionName);
+                if (isGlobal) { loadGlobalSectionLinks(collectionName); }
+                else { loadStudentSectionLinks(collectionName); }
+            }).catch(err => alert("Error: " + err.message));
+        }
+    };
+
+    // Global Section Links
+    window.addGlobalSectionLink = function(collectionName) {
+        const labelEl = document.getElementById(`${collectionName}-label-input`);
+        const linkEl = document.getElementById(`${collectionName}-link-input`);
+        const label = labelEl.value.trim();
+        const link = linkEl.value.trim();
+        if (!label || !link) { alert("Please enter both label and link."); return; }
+
+        const newDocRef = doc(collection(db, collectionName));
+        setDoc(newDocRef, { label, link, createdAt: new Date().toISOString() }).then(() => {
+            if (labelEl.tagName.toLowerCase() === 'input') labelEl.value = "";
+            linkEl.value = "";
+            alert("Link published!");
+            logActivity(`Published "${label}" in ${collectionName}`);
+            loadGlobalSectionLinks(collectionName);
+        }).catch(err => alert("Error: " + err.message));
+    };
+
+    window.loadGlobalSectionLinks = function(collectionName) {
+        const listEl = document.getElementById(`${collectionName}-list`);
+        if (!listEl) return;
+        listEl.innerHTML = `<p class="text-slate-400 text-xs py-2">Loading...</p>`;
+
+        getDocs(collection(db, collectionName)).then((snapshot) => {
+            listEl.innerHTML = "";
+            if (snapshot.empty) { listEl.innerHTML = `<p class="text-slate-400 text-sm italic">No links published yet.</p>`; return; }
+
+            const items = [];
+            snapshot.forEach(d => items.push({ id: d.id, ...d.data() }));
+            items.sort((a, b) => a.label.localeCompare(b.label));
+
+            items.forEach((item) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "flex justify-between items-center p-3 bg-slate-50 border border-slate-100 rounded-lg";
+                itemDiv.innerHTML = `
+                    <div class="flex-1 pr-4 truncate">
+                        <span class="text-xs font-bold text-slate-700 block">${item.label}</span>
+                        <a href="${item.link}" target="_blank" class="text-xs text-blue-600 hover:underline truncate block max-w-md">${item.link}</a>
+                    </div>
+                    <div class="flex gap-1.5 flex-shrink-0">
+                        <button onclick="editLink('${collectionName}', '${item.id}', '${item.link}')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-2.5 py-1 rounded text-xs font-semibold transition">Edit</button>
+                        <button onclick="removeGlobalSectionLink('${collectionName}', '${item.id}')" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-2.5 py-1 rounded text-xs font-semibold transition">Remove</button>
+                    </div>
+                `;
+                listEl.appendChild(itemDiv);
+            });
+        }).catch(err => { listEl.innerHTML = `<p class="text-red-500 text-xs">Error: ${err.message}</p>`; });
+    };
+
+    window.removeGlobalSectionLink = function(collectionName, docId) {
+        if (confirm("Remove this global link?")) {
+            getDoc(doc(db, collectionName, docId)).then(orig => {
+                const label = orig.exists() ? orig.data().label : docId;
+                deleteDoc(doc(db, collectionName, docId)).then(() => {
+                    alert("Link removed!");
+                    logActivity(`Removed global "${label}" from ${collectionName}`);
+                    loadGlobalSectionLinks(collectionName);
+                }).catch(err => alert("Error: " + err.message));
+            });
+        }
+    };
+
+    function loadAllGlobalSectionLinks() {
+        loadGlobalSectionLinks('time_table');
+        loadGlobalSectionLinks('study_materials');
+        loadGlobalSectionLinks('internship_details');
+    }
+
+    // ══════════════════════════════════════
+    // ATTENDANCE LOGIC (ADMIN)
+    // ══════════════════════════════════════
+    let currentAttendanceDocs = [];
+    let attendanceUnsubscribeAdmin = null;
+
+    // We initialize this when the admin panel loads
+    attendanceUnsubscribeAdmin = onSnapshot(collection(db, "attendance"), (snapshot) => {
+        const docs = [];
+        snapshot.forEach(d => {
+            docs.push({ id: d.id, ...d.data() });
+        });
+        currentAttendanceDocs = docs;
+        
+        // Rebuild UI immediately
+        if (document.getElementById('attendance-admin-search')) {
+            filterAdminAttendance();
+        } else {
+            buildAttendanceUI(currentAttendanceDocs);
+        }
+        updateAttendanceDropdown();
+    });
+
+    function updateAttendanceDropdown() {
+        const select = document.getElementById('attendance-add-student-select');
+        if (!select) return;
+        
+        const activeSelections = select.value;
+        select.innerHTML = '<option value="">Select an approved student to add...</option>';
+        
+        if (!window.allUsersCache) return;
+        
+        // Only show approved students who are NOT in the attendance collection yet
+        const approvedUsers = window.allUsersCache.filter(u => u.status === 'approved' || u.approved === true);
+        const existingAttendanceIds = currentAttendanceDocs.map(d => d.id);
+        
+        approvedUsers.forEach(user => {
+            if (!existingAttendanceIds.includes(user.id)) {
+                const opt = document.createElement('option');
+                opt.value = user.id;
+                // Store extra data safely on the option dataset to use when saving
+                opt.dataset.name = user.name;
+                opt.dataset.email = user.email;
+                opt.dataset.order = user.displayOrder;
+                opt.textContent = `${user.name} (${user.email})`;
+                select.appendChild(opt);
+            }
+        });
+        
+        if (activeSelections) select.value = activeSelections;
+    }
+
+    // Since users load asynchronously, ensure dropdown updates when users update
+    const originalUsersSnapshot = onSnapshot; // We can just trigger an update from the existing users snapshot if needed, or rely on interval/events. 
+    // A simpler way: just hook into loadStudents's loop. But since loadStudents creates window.allUsersCache, we'll just poll once to ensure sync.
+    setInterval(updateAttendanceDropdown, 2000); // lightweight sync to ensure dropdown populates when users load
+
+    window.addStudentToAttendance = function() {
+        const select = document.getElementById('attendance-add-student-select');
+        if (!select || !select.value) {
+            alert("Please select a student from the dropdown first.");
+            return;
+        }
+        
+        const opt = select.options[select.selectedIndex];
+        const uid = select.value;
+        const name = opt.dataset.name;
+        const email = opt.dataset.email;
+        const displayOrder = opt.dataset.order !== "undefined" ? Number(opt.dataset.order) : 9999;
+        
+        // Add them to attendance collection instantly
+        setDoc(doc(db, "attendance", uid), {
+            name: name,
+            email: email,
+            displayOrder: displayOrder,
+            totalHours: 0,
+            attendedHours: 0
+        }).then(() => {
+            alert(name + " added to the attendance register!");
+            select.value = "";
+        }).catch(err => alert("Error: " + err.message));
+    }
+
+    function buildAttendanceUI(docsToRender) {
+        const tbody = document.getElementById('admin-attendance-table-body');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        if (docsToRender.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-sm text-slate-400 italic">No attendance records found. Use the dropdown above to add students.</td></tr>';
+            return;
+        }
+
+        // Sort by order/name
+        docsToRender.sort((a, b) => {
+            const orderA = a.displayOrder !== undefined ? Number(a.displayOrder) : 9999;
+            const orderB = b.displayOrder !== undefined ? Number(b.displayOrder) : 9999;
+            if (orderA !== orderB) return orderA - orderB;
+            return (a.name || '').localeCompare(b.name || '');
+        });
+
+        docsToRender.forEach(student => {
+            const row = document.createElement('tr');
+            row.className = "hover:bg-slate-50 transition";
+            
+            const totalHours = student.totalHours !== undefined ? student.totalHours : 0;
+            const attendedHours = student.attendedHours !== undefined ? student.attendedHours : 0;
+            let percentage = totalHours > 0 ? ((attendedHours / totalHours) * 100).toFixed(1) : 0;
+            
+            let colorClass = "bg-slate-100 text-slate-600 border-slate-200";
+            if (totalHours > 0) {
+                if (percentage >= 75) colorClass = "bg-emerald-100 text-emerald-800 border-emerald-200";
+                else if (percentage >= 60) colorClass = "bg-orange-100 text-orange-800 border-orange-200";
+                else colorClass = "bg-red-100 text-red-800 border-red-200";
+            }
+
+            row.innerHTML = `
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="text-sm font-bold text-slate-800">${student.name}</div>
+                    <div class="text-xs text-slate-500">${student.email}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <input type="number" min="0" id="tot-${student.id}" value="${totalHours}" class="w-20 p-2 border border-slate-200 rounded text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" oninput="calcAdminPercentage('${student.id}')">
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <input type="number" min="0" id="att-${student.id}" value="${attendedHours}" class="w-20 p-2 border border-slate-200 rounded text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" oninput="calcAdminPercentage('${student.id}')">
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <span id="pct-${student.id}" class="px-3 py-1 rounded-full text-xs font-bold border ${colorClass}">${percentage}%</span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right">
+                    <div class="flex items-center justify-end gap-2">
+                        <button onclick="saveAttendance('${student.id}', '${(student.name || '').replace(/'/g, "\\'")}', '${(student.email || '').replace(/'/g, "\\'")}', ${student.displayOrder || 9999})" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-save"></i> Save
+                        </button>
+                        <button onclick="deleteAttendance('${student.id}')" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5" title="Delete Student Record">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    window.calcAdminPercentage = function(uid) {
+        const totEl = document.getElementById('tot-' + uid);
+        const attEl = document.getElementById('att-' + uid);
+        const pctEl = document.getElementById('pct-' + uid);
+        if (!totEl || !attEl || !pctEl) return;
+
+        const tot = parseFloat(totEl.value) || 0;
+        const att = parseFloat(attEl.value) || 0;
+        let percentage = tot > 0 ? ((att / tot) * 100).toFixed(1) : 0;
+
+        let colorClass = "bg-slate-100 text-slate-600 border-slate-200";
+        if (tot > 0) {
+            if (percentage >= 75) colorClass = "bg-emerald-100 text-emerald-800 border-emerald-200";
+            else if (percentage >= 60) colorClass = "bg-orange-100 text-orange-800 border-orange-200";
+            else colorClass = "bg-red-100 text-red-800 border-red-200";
+        }
+
+        pctEl.innerText = percentage + "%";
+        pctEl.className = `px-3 py-1 rounded-full text-xs font-bold border ${colorClass}`;
+    };
+
+    window.filterAdminAttendance = function() {
+        const searchInput = (document.getElementById('attendance-admin-search')?.value || '').toLowerCase();
+        const filtered = currentAttendanceDocs.filter(d => 
+            (d.name || '').toLowerCase().includes(searchInput) || 
+            (d.email || '').toLowerCase().includes(searchInput)
+        );
+        buildAttendanceUI(filtered);
+    };
+
+    window.saveAttendance = function(uid, name, email, order) {
+        const tot = parseFloat(document.getElementById('tot-' + uid).value) || 0;
+        const att = parseFloat(document.getElementById('att-' + uid).value) || 0;
+        
+        setDoc(doc(db, "attendance", uid), {
+            name: name,
+            email: email,
+            displayOrder: order,
+            totalHours: tot,
+            attendedHours: att
+        }, { merge: true }).then(() => {
+            alert("Attendance updated successfully!");
+        }).catch(err => {
+            alert("Error saving attendance: " + err.message);
+        });
+    };
+
+    window.deleteAttendance = function(uid) {
+        if (!confirm("Are you sure you want to delete this student's attendance record? They will be completely removed from the attendance menu.")) return;
+
+        deleteDoc(doc(db, "attendance", uid)).then(() => {
+            alert("Student attendance record deleted successfully.");
+        }).catch(err => {
+            alert("Error deleting attendance record: " + err.message);
+        });
+    };
+
+    // ============================================
+    // NEW LOGIC: ANNOUNCEMENT DELETE & LISTING
+    // ============================================
+    function loadBroadcasts() {
+        onSnapshot(query(collection(db, "broadcasts"), orderBy("createdAt", "desc")), (snapshot) => {
+            const listEl = document.getElementById('active-broadcasts-list');
+            if (!listEl) return;
+            listEl.innerHTML = "";
+            if (snapshot.empty) {
+                listEl.innerHTML = `<p class="text-slate-400 text-xs italic">No active announcements.</p>`;
+                return;
+            }
+            snapshot.forEach(docSnap => {
+                const b = docSnap.data();
+                const d = new Date(b.createdAt).toLocaleString();
+                const div = document.createElement('div');
+                div.className = "flex justify-between items-start bg-slate-50 p-3 rounded border border-slate-200";
+                div.innerHTML = `
+                    <div class="flex-1 pr-3">
+                        <p class="text-xs text-slate-700 break-words">${b.message}</p>
+                        <p class="text-[10px] text-slate-400 mt-1">${d} by ${b.adminEmail}</p>
+                    </div>
+                    <button onclick="deleteBroadcast('${docSnap.id}')" class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-1.5 rounded transition" title="Delete Announcement">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                `;
+                listEl.appendChild(div);
+            });
+        });
+    }
+
+    window.deleteBroadcast = function(docId) {
+        if(confirm("Are you sure you want to delete this announcement?")) {
+            deleteDoc(doc(db, "broadcasts", docId)).then(() => {
+                logActivity("Deleted a broadcast announcement");
+            }).catch(err => alert("Error: " + err.message));
+        }
+    };
+
+    // Initialize broadcast loading when panel shows
+    const origShowPanel = showPanel;
+    showPanel = function() {
+        origShowPanel();
+        loadBroadcasts();
+        loadWebButtons();
+    };
+
+    // ============================================
+    // NEW LOGIC: ADMIN STUDENT DATABASE
+    // ============================================
+    window.loadStudentDatabase = function() {
+        const uid = document.getElementById('db-student-select').value;
+        const previewEl = document.getElementById('db-preview');
+        if(!uid) {
+            document.getElementById('db-text-input').value = "";
+            document.getElementById('db-image-input').value = "";
+            document.getElementById('db-link-input').value = "";
+            previewEl.innerHTML = `<p class="text-slate-400 text-sm italic">Select a student to load database.</p>`;
+            return;
+        }
+
+        previewEl.innerHTML = `<p class="text-slate-400 text-sm italic">Loading data...</p>`;
+        getDoc(doc(db, "students_database", uid)).then(docSnap => {
+            if(docSnap.exists()) {
+                const d = docSnap.data();
+                document.getElementById('db-text-input').value = d.noteText || "";
+                document.getElementById('db-image-input').value = d.imageURL || "";
+                document.getElementById('db-link-input').value = d.referenceLink || "";
+                
+                let imgHtml = d.imageURL ? `<img src="${d.imageURL}" class="max-w-[200px] rounded-lg shadow-sm border border-slate-200 mt-2" onerror="this.style.display='none'">` : '';
+                let linkHtml = d.referenceLink ? `<a href="${d.referenceLink}" target="_blank" class="text-blue-500 hover:underline text-xs break-all mt-2 block"><i class="fa-solid fa-link"></i> ${d.referenceLink}</a>` : '';
+                let textHtml = d.noteText ? `<div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-sm text-slate-700 whitespace-pre-wrap">${d.noteText}</div>` : '<p class="text-xs text-slate-400">No text notes.</p>';
+                
+                previewEl.innerHTML = `
+                    <div class="mb-4">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Note Text</h4>
+                        ${textHtml}
+                    </div>
+                    ${imgHtml ? `<div class="mb-4"><h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Image</h4>${imgHtml}</div>` : ''}
+                    ${linkHtml ? `<div class="mb-4"><h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Reference Link</h4>${linkHtml}</div>` : ''}
+                `;
+            } else {
+                document.getElementById('db-text-input').value = "";
+                document.getElementById('db-image-input').value = "";
+                document.getElementById('db-link-input').value = "";
+                previewEl.innerHTML = `<p class="text-slate-400 text-sm italic">No data saved for this student yet.</p>`;
+            }
+        });
+    };
+
+    window.saveStudentDatabase = function() {
+        const uid = document.getElementById('db-student-select').value;
+        if(!uid) { alert("Please select a student first."); return; }
+        
+        const noteText = document.getElementById('db-text-input').value;
+        const imageURL = document.getElementById('db-image-input').value.trim();
+        const referenceLink = document.getElementById('db-link-input').value.trim();
+
+        setDoc(doc(db, "students_database", uid), {
+            noteText, imageURL, referenceLink,
+            updatedAt: new Date().toISOString()
+        }).then(() => {
+            alert("Database updated!");
+            logActivity("Updated student database record");
+            loadStudentDatabase();
+        }).catch(err => alert("Error: " + err.message));
+    };
+
+    // ============================================
+    // NEW LOGIC: WEB BUTTONS MANAGER
+    // ============================================
+    window.addWebButton = function(parentId = null) {
+        let label, iconClass, actionLink, orderVal;
+        
+        if (parentId === null) {
+            // Main Button
+            label = document.getElementById('btn-name-input').value.trim();
+            iconClass = document.getElementById('btn-icon-input').value.trim() || 'fa-solid fa-circle';
+            actionLink = document.getElementById('btn-link-input').value.trim();
+            orderVal = parseInt(document.getElementById('btn-order-input').value, 10);
+            if (!label) { alert("Button Name is required."); return; }
+        } else {
+            // Sub Button
+            label = prompt("Enter Sub-Button Name:");
+            if (!label) return;
+            iconClass = prompt("Enter Icon Class (optional, e.g. fa-solid fa-file):", "fa-solid fa-circle") || 'fa-solid fa-circle';
+            actionLink = prompt("Enter URL or Section ID:");
+            orderVal = parseInt(prompt("Enter Display Order (number):", "1"), 10);
+        }
+
+        const order = isNaN(orderVal) ? Date.now() : orderVal;
+
+        const newDocRef = doc(collection(db, "website_buttons"));
+        setDoc(newDocRef, {
+            label: label,
+            iconClass: iconClass,
+            actionLink: actionLink || "",
+            parentId: parentId, // null for main buttons, string ID for sub buttons
+            order: order
+        }).then(() => {
+            if (parentId === null) {
+                document.getElementById('btn-name-input').value = "";
+                document.getElementById('btn-icon-input').value = "";
+                document.getElementById('btn-link-input').value = "";
+                document.getElementById('btn-order-input').value = "";
+            }
+            logActivity(parentId ? `Added sub-button "${label}"` : `Added main button "${label}"`);
+        }).catch(err => alert("Error: " + err.message));
+    };
+
+    window.deleteWebButton = function(docId, label, isParent) {
+        if(confirm(`Are you sure you want to delete the button "${label}"?` + (isParent ? `\nThis will NOT automatically delete sub-buttons. Remove them manually first.` : ''))) {
+            deleteDoc(doc(db, "website_buttons", docId)).then(() => {
+                logActivity(`Deleted button "${label}"`);
+            }).catch(err => alert("Error: " + err.message));
+        }
+    };
+
+    function loadWebButtons() {
+        onSnapshot(query(collection(db, "website_buttons"), orderBy("order", "asc")), (snapshot) => {
+            const listEl = document.getElementById('web-buttons-list');
+            if(!listEl) return;
+            
+            const buttons = [];
+            snapshot.forEach(docSnap => buttons.push({id: docSnap.id, ...docSnap.data()}));
+            
+            const mainButtons = buttons.filter(b => b.parentId === null);
+            
+            listEl.innerHTML = "";
+            if (mainButtons.length === 0) {
+                listEl.innerHTML = `<p class="text-slate-400 text-sm italic">No buttons configured.</p>`;
+                return;
+            }
+
+            mainButtons.forEach(mainBtn => {
+                const subButtons = buttons.filter(b => b.parentId === mainBtn.id);
+                
+                const mainDiv = document.createElement('div');
+                mainDiv.className = "bg-slate-50 border border-slate-200 rounded-lg p-4";
+                
+                let subHtml = '';
+                if(subButtons.length > 0) {
+                    subHtml = `<div class="mt-3 pl-4 space-y-2 border-l-2 border-slate-200">`;
+                    subButtons.forEach(sub => {
+                        subHtml += `
+                            <div class="flex justify-between items-center bg-white border border-slate-100 p-2 rounded">
+                                <div class="flex items-center gap-2">
+                                    <i class="${sub.iconClass} text-slate-400 text-xs w-4"></i>
+                                    <span class="text-xs font-bold text-slate-700">${sub.label}</span>
+                                    <span class="text-[10px] text-blue-500 bg-blue-50 px-1.5 py-0.5 rounded truncate max-w-[150px]">${sub.actionLink}</span>
+                                    <span class="text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded ml-2">Order: ${sub.order}</span>
+                                </div>
+                                <button onclick="deleteWebButton('${sub.id}', '${sub.label.replace(/'/g, "\\'")}', false)" class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-1 rounded" title="Delete"><i class="fa-solid fa-trash-can text-[10px]"></i></button>
+                            </div>
+                        `;
+                    });
+                    subHtml += `</div>`;
+                }
+
+                mainDiv.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <i class="${mainBtn.iconClass} text-slate-500"></i>
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-800">${mainBtn.label} <span class="text-[10px] font-normal text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded ml-2">Order: ${mainBtn.order}</span></h4>
+                                <span class="text-[10px] text-blue-500 bg-blue-50 px-2 py-0.5 rounded mt-1 inline-block">${mainBtn.actionLink || "Has Sub-Buttons"}</span>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="addWebButton('${mainBtn.id}')" class="text-emerald-600 hover:text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded text-xs font-bold transition">Add Sub</button>
+                            <button onclick="deleteWebButton('${mainBtn.id}', '${mainBtn.label.replace(/'/g, "\\'")}', true)" class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-1.5 rounded transition" title="Delete"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                        </div>
+                    </div>
+                    ${subHtml}
+                `;
+                listEl.appendChild(mainDiv);
+            });
+        });
+    }
+</script>
+
+</body>
+</html>

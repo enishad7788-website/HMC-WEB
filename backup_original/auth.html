@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HMC Portal - Authentication</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Tab transition */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        /* Remove webkit autofill background */
+        input:-webkit-autofill {
+            -webkit-box-shadow: 0 0 0 30px #f9fafb inset !important;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">
+
+<div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 text-center text-gray-900 border border-gray-100 relative">
+    
+    <!-- Header & Branding -->
+    <div class="flex flex-col items-center mb-6">
+        <img src="https://lh3.googleusercontent.com/d/1CssRxOsG5_85homVKPYmz1GvKniVM6vQ" alt="College Logo" class="w-20 h-20 rounded-full object-cover border border-gray-200 shadow-sm mb-4">
+        <h2 id="main-title" class="text-xl font-bold text-gray-900 mb-1 tracking-tight">Welcome back</h2>
+        <p id="main-subtitle" class="text-xs text-gray-500 font-medium">Sign in to manage your student portal and academic profile</p>
+    </div>
+
+    <!-- Segmented Tab Toggle -->
+    <div class="flex bg-gray-100 rounded-full p-1 mb-8">
+        <button id="tab-login" onclick="switchTab('login')" class="flex-1 py-2 text-sm font-semibold rounded-full bg-white text-gray-900 shadow-sm transition-all duration-200">Sign In</button>
+        <button id="tab-signup" onclick="switchTab('signup')" class="flex-1 py-2 text-sm font-semibold rounded-full text-gray-500 hover:text-gray-700 transition-all duration-200">Create Account</button>
+    </div>
+
+    <!-- ── SIGN IN TAB ── -->
+    <div id="content-login" class="tab-content active text-left">
+        <h3 class="text-sm font-bold text-gray-900 mb-1">Sign in to continue</h3>
+        <p class="text-xs text-gray-500 mb-5">Access your dashboard, attendance, profile, and student tools.</p>
+        
+        <div class="space-y-4 mb-6">
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i class="fa-solid fa-user text-gray-400 text-sm"></i>
+                </div>
+                <input type="email" id="loginEmail" placeholder="Email Address" required class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-emerald-500 focus:bg-white focus:ring-1 focus:ring-emerald-500 text-gray-900 text-sm transition">
+            </div>
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i class="fa-solid fa-lock text-gray-400 text-sm"></i>
+                </div>
+                <input type="password" id="loginPassword" placeholder="Password" required class="w-full pl-11 pr-12 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-emerald-500 focus:bg-white focus:ring-1 focus:ring-emerald-500 text-gray-900 text-sm transition">
+                <div class="absolute inset-y-0 right-0 pr-4 flex items-center cursor-pointer" onclick="togglePw('loginPassword', this)">
+                    <i class="fa-solid fa-eye text-gray-400 text-sm hover:text-gray-600 transition"></i>
+                </div>
+            </div>
+            <div class="text-right">
+                <a href="#" id="btnForgotPassword" class="text-emerald-600 hover:text-emerald-700 text-xs font-semibold transition decoration-transparent hover:underline underline-offset-4">Forgot Password?</a>
+            </div>
+        </div>
+        
+        <button id="btnLogin" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 rounded-xl transition shadow-sm mb-4">
+            Sign In
+        </button>
+        
+        <div class="text-center">
+            <button onclick="switchTab('signup')" class="text-gray-500 hover:text-gray-700 text-xs font-semibold transition decoration-transparent hover:underline underline-offset-4">No account yet? Create one</button>
+        </div>
+    </div>
+
+    <!-- ── SIGN UP TAB ── -->
+    <div id="content-signup" class="tab-content text-left">
+        <h3 class="text-sm font-bold text-gray-900 mb-1">Register to continue</h3>
+        <p class="text-xs text-gray-500 mb-5">Create your student account to access campus services.</p>
+        
+        <div class="space-y-4 mb-6">
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i class="fa-solid fa-id-badge text-gray-400 text-sm"></i>
+                </div>
+                <input type="text" id="signupName" placeholder="Full Name" required class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-emerald-500 focus:bg-white focus:ring-1 focus:ring-emerald-500 text-gray-900 text-sm transition">
+            </div>
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i class="fa-solid fa-envelope text-gray-400 text-sm"></i>
+                </div>
+                <input type="email" id="signupEmail" placeholder="Email Address" required class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-emerald-500 focus:bg-white focus:ring-1 focus:ring-emerald-500 text-gray-900 text-sm transition">
+            </div>
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i class="fa-solid fa-lock text-gray-400 text-sm"></i>
+                </div>
+                <input type="password" id="signupPassword" placeholder="Password" required class="w-full pl-11 pr-12 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-emerald-500 focus:bg-white focus:ring-1 focus:ring-emerald-500 text-gray-900 text-sm transition">
+                <div class="absolute inset-y-0 right-0 pr-4 flex items-center cursor-pointer" onclick="togglePw('signupPassword', this)">
+                    <i class="fa-solid fa-eye text-gray-400 text-sm hover:text-gray-600 transition"></i>
+                </div>
+            </div>
+        </div>
+        
+        <button id="btnSignup" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 rounded-xl transition shadow-sm mb-4">
+            Create Account
+        </button>
+        
+        <div class="text-center">
+            <button onclick="switchTab('login')" class="text-gray-500 hover:text-gray-700 text-xs font-semibold transition decoration-transparent hover:underline underline-offset-4">Already have an account? Sign In</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ── Tab switching UI logic ──
+    function switchTab(tab) {
+        const tabLoginBtn = document.getElementById('tab-login');
+        const tabSignupBtn = document.getElementById('tab-signup');
+        const contentLogin = document.getElementById('content-login');
+        const contentSignup = document.getElementById('content-signup');
+        const mainTitle = document.getElementById('main-title');
+        const mainSubtitle = document.getElementById('main-subtitle');
+
+        if (tab === 'login') {
+            tabLoginBtn.className = "flex-1 py-2 text-sm font-semibold rounded-full bg-white text-gray-900 shadow-sm transition-all duration-200";
+            tabSignupBtn.className = "flex-1 py-2 text-sm font-semibold rounded-full text-gray-500 hover:text-gray-700 transition-all duration-200";
+            contentSignup.classList.remove('active');
+            contentLogin.classList.add('active');
+            mainTitle.innerText = "Welcome back";
+            mainSubtitle.innerText = "Sign in to manage your student portal and academic profile";
+        } else {
+            tabSignupBtn.className = "flex-1 py-2 text-sm font-semibold rounded-full bg-white text-gray-900 shadow-sm transition-all duration-200";
+            tabLoginBtn.className = "flex-1 py-2 text-sm font-semibold rounded-full text-gray-500 hover:text-gray-700 transition-all duration-200";
+            contentLogin.classList.remove('active');
+            contentSignup.classList.add('active');
+            mainTitle.innerText = "Join HMC Portal";
+            mainSubtitle.innerText = "Create your student account to access campus services";
+        }
+    }
+
+    // ── Password toggle UI logic ──
+    function togglePw(inputId, iconContainer) {
+        const input = document.getElementById(inputId);
+        const icon = iconContainer.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+</script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCC0CEWZA2vyzIJK5xpZrEGxeikp7cchvA",
+        authDomain: "hmc-web-7c65f.firebaseapp.com",
+        projectId: "hmc-web-7c65f",
+        storageBucket: "hmc-web-7c65f.firebasestorage.app",
+        messagingSenderId: "360307989861",
+        appId: "1:360307989861:web:970da58dff8e4ea669d58c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const ADMIN_EMAIL = "enishad7788@gmail.com";
+
+    // Suppress redirect while signup auto-signs in the new user
+    let suppressRedirect = false;
+
+    // ── Button helpers ──
+    function setLoginBtn(text, disabled) {
+        const btn = document.getElementById('btnLogin');
+        if (btn) { btn.disabled = disabled; btn.innerText = text; }
+    }
+    function setSignupBtn(text, disabled) {
+        const btn = document.getElementById('btnSignup');
+        if (btn) { btn.disabled = disabled; btn.innerText = text; }
+    }
+
+    // ── Resolve status supporting both legacy boolean and new string schema ──
+    function getUserStatus(userData) {
+        if (!userData) return 'pending';
+        if (userData.role === 'admin' || userData.isAdmin === true) return 'admin';
+        // New schema
+        if (userData.status === 'approved') return 'approved';
+        if (userData.status === 'rejected') return 'rejected';
+        if (userData.status === 'pending') return 'pending';
+        // Legacy schema (backwards compat)
+        if (userData.approved === true) return 'approved';
+        if (userData.approved === 'rejected') return 'rejected';
+        return 'pending';
+    }
+
+    // ── AUTH STATE OBSERVER ──
+    onAuthStateChanged(auth, async (user) => {
+        if (!user || suppressRedirect) return;
+
+        setLoginBtn('Redirecting...', true);
+        setSignupBtn('Redirecting...', true);
+
+        try {
+            const docSnap = await getDoc(doc(db, "users", user.uid));
+            let userData = null;
+            let userStatus = 'pending';
+
+            if (docSnap.exists()) {
+                userData = docSnap.data();
+                userStatus = getUserStatus(userData);
+            } else if (user.email === ADMIN_EMAIL) {
+                userStatus = 'admin';
+            }
+            // If doc doesn't exist and not admin, treat as pending and block access
+
+            if (userStatus === 'admin') {
+                localStorage.setItem('hmc_user_name', userData ? (userData.name || 'Admin') : 'Admin');
+                localStorage.setItem('hmc_user_email', user.email);
+                localStorage.setItem('hmc_user_authenticated', 'true');
+                window.location.href = "admin.html";
+
+            } else if (userStatus === 'approved') {
+                localStorage.setItem('hmc_user_name', userData.name || '');
+                localStorage.setItem('hmc_user_email', userData.email || user.email);
+                localStorage.setItem('hmc_user_authenticated', 'true');
+                window.location.href = "index.html?login=success";
+
+            } else if (userStatus === 'rejected') {
+                await signOut(auth);
+                alert("Your account access has been rejected by Admin.");
+                setLoginBtn('Sign In', false);
+                setSignupBtn('Create Account', false);
+
+            } else {
+                // pending or missing doc
+                await signOut(auth);
+                alert("Your account is waiting for Admin approval. Please try again after approval.");
+                setLoginBtn('Sign In', false);
+                setSignupBtn('Create Account', false);
+            }
+
+        } catch (err) {
+            console.error("Auth state error:", err);
+            if (user.email === ADMIN_EMAIL) {
+                localStorage.setItem('hmc_user_name', 'Admin');
+                localStorage.setItem('hmc_user_email', user.email);
+                localStorage.setItem('hmc_user_authenticated', 'true');
+                window.location.href = "admin.html";
+            } else {
+                await signOut(auth).catch(() => {});
+                alert("An error occurred while verifying your account. Please try again.");
+                setLoginBtn('Sign In', false);
+                setSignupBtn('Create Account', false);
+            }
+        }
+    });
+
+    // ── LOGIN ──
+    document.getElementById('btnLogin').addEventListener('click', async (e) => {
+        e.preventDefault(); // Stop any form submission reload
+        
+        const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+        const password = document.getElementById('loginPassword').value;
+        if (!email || !password) { alert("Please fill all fields!"); return; }
+
+        setLoginBtn('Signing in...', true);
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
+            // onAuthStateChanged takes over from here
+        } catch (error) {
+            alert("Login failed: " + error.message);
+        } finally {
+            setLoginBtn('Sign In', false);
+        }
+    });
+
+    // ── FORGOT PASSWORD ──
+    document.getElementById('btnForgotPassword').addEventListener('click', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim();
+        if (!email) {
+            const userEmail = prompt("Enter your email address to reset your password:");
+            if (userEmail && userEmail.trim()) { resetPassword(userEmail.trim()); }
+        } else {
+            if (confirm(`Send password reset link to ${email}?`)) { resetPassword(email); }
+        }
+    });
+
+    function resetPassword(email) {
+        sendPasswordResetEmail(auth, email)
+            .then(() => alert("Password reset email sent! Check your inbox (and spam folder)."))
+            .catch((error) => alert("Error: " + error.message));
+    }
+
+    // ── SIGNUP ──
+    document.getElementById('btnSignup').addEventListener('click', async (e) => {
+        e.preventDefault(); // Stop any form submission reload
+
+        const nameRaw = document.getElementById('signupName').value.trim();
+        const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+        const password = document.getElementById('signupPassword').value;
+
+        if (!nameRaw || !email || !password) { alert("Please fill all the fields!"); return; }
+        if (password.length < 6) { alert("Password must be at least 6 characters."); return; }
+
+        setSignupBtn('Registering...', true);
+
+        try {
+            // Prevent onAuthStateChanged from redirecting during registration
+            suppressRedirect = true;
+
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+
+            // Check for a pre-imported placeholder document
+            const q = query(collection(db, "users"), where("email", "==", email), where("importedPlaceholder", "==", true));
+            const placeholderSnap = await getDocs(q);
+
+            let userData = {
+                uid: user.uid,
+                name: nameRaw,
+                email: email,
+                role: "student",
+                status: "pending",
+                approved: false,
+                createdAt: new Date()
+            };
+
+            // Honour pre-approved placeholder if one exists
+            if (!placeholderSnap.empty) {
+                const pd = placeholderSnap.docs[0].data();
+                if (pd.approved === true || pd.status === 'approved') {
+                    userData.status = 'approved';
+                    userData.approved = true;
+                }
+                if (pd.displayOrder !== undefined) userData.displayOrder = pd.displayOrder;
+                if (pd.name && pd.name.trim()) userData.name = pd.name;
+                await deleteDoc(doc(db, "users", placeholderSnap.docs[0].id));
+            }
+
+            // Strictly await Firestore write to complete before anything else
+            await setDoc(doc(db, "users", user.uid), userData);
+
+            // Immediately sign out — user must wait for admin approval before logging in
+            suppressRedirect = false;
+            await signOut(auth);
+
+            // Clear the form
+            document.getElementById('signupName').value = '';
+            document.getElementById('signupEmail').value = '';
+            document.getElementById('signupPassword').value = '';
+
+            const msg = userData.status === 'approved'
+                ? "Account created successfully! Your account has been pre-approved. You may now Sign In."
+                : "Account created successfully! Your account is currently pending Admin approval. You can log in once approved.";
+            alert(msg);
+
+            switchTab('login');
+
+        } catch (error) {
+            suppressRedirect = false;
+            // If Firebase Auth created the user but Firestore failed, sign them out to prevent a stuck state
+            if (auth.currentUser) await signOut(auth).catch(() => {});
+            alert("Registration error: " + error.message);
+        } finally {
+            setSignupBtn('Create Account', false);
+        }
+    });
+
+    // ── Enter key support ──
+    document.addEventListener('keypress', (event) => {
+        if (event.key === 'Enter') {
+            if (document.getElementById('content-login').classList.contains('active')) {
+                document.getElementById('btnLogin').click();
+            } else {
+                document.getElementById('btnSignup').click();
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

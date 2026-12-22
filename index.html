@@ -1,1935 +1,1709 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HMC 24-27 | Student Portal</title>
-    <meta name="description" content="HMC Student Portal — Access study materials, results, attendance, and academic updates.">
-    <link rel="icon" href="logo.png" type="image/png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* ══════════════════════════════════
-           DESIGN SYSTEM — HMC GLASS PORTAL
-        ══════════════════════════════════ */
-        :root {
-            --navy-900: #080d1e;
-            --navy-800: #0d1635;
-            --navy-700: #131f4a;
-            --glass-bg: rgba(255,255,255,0.045);
-            --glass-border: rgba(255,255,255,0.09);
-            --glass-hover: rgba(255,255,255,0.08);
-            --accent-purple: #8B5CF6;
-            --accent-blue: #3B82F6;
-            --accent-glow-purple: rgba(139,92,246,0.25);
-            --accent-glow-blue: rgba(59,130,246,0.25);
-        }
-
-        * { font-family: 'Plus Jakarta Sans', sans-serif; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-
-        body {
-            overflow-x: hidden;
-            min-height: 100vh;
-            background: radial-gradient(ellipse 80% 60% at 50% -10%, #1a1060 0%, var(--navy-900) 55%);
-            background-attachment: fixed;
-            color: #F1F5F9;
-        }
-
-        /* — Ambient decorative blobs — */
-        .blob {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(100px);
-            pointer-events: none;
-            z-index: -1;
-            opacity: 0.25;
-        }
-        .blob-purple { width: 560px; height: 560px; background: #7C3AED; top: -120px; right: -100px; }
-        .blob-blue { width: 460px; height: 460px; background: #1D4ED8; bottom: -80px; left: -80px; }
-
-        /* — Sections — */
-        .section { display: none; }
-        .section.active { display: block; animation: fadeUp 0.35s ease forwards; }
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(14px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-
-        /* — Auth Loading Overlay — */
-        #auth-loading-overlay {
-            position: fixed; inset: 0;
-            background: var(--navy-900);
-            z-index: 99999;
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            transition: opacity 0.4s ease;
-        }
-        .spinner {
-            width: 46px; height: 46px;
-            border: 3px solid rgba(139,92,246,0.18);
-            border-top-color: #8B5CF6;
-            border-radius: 50%;
-            animation: spin 0.75s linear infinite;
-            margin-bottom: 18px;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        /* — Glass card utility — */
-        .glass {
-            background: var(--glass-bg);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid var(--glass-border);
-        }
-        .glass-hover { transition: all 0.25s ease; }
-        .glass-hover:hover {
-            background: var(--glass-hover);
-            border-color: rgba(255,255,255,0.16);
-        }
-
-        /* — Quick-access grid card — */
-        .grid-card {
-            transition: transform 0.22s cubic-bezier(0.4,0,0.2,1), box-shadow 0.22s ease, border-color 0.22s ease;
-            position: relative; overflow: hidden;
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-        }
-        .grid-card::after {
-            content: '';
-            position: absolute; inset: 0;
-            background: linear-gradient(160deg, rgba(255,255,255,0.06) 0%, transparent 60%);
-            opacity: 0; transition: opacity 0.25s;
-        }
-        .grid-card:hover { transform: translateY(-5px); box-shadow: 0 14px 36px rgba(0,0,0,0.35), 0 0 20px var(--accent-glow-purple); border-color: rgba(139,92,246,0.3); }
-        .grid-card:hover::after { opacity: 1; }
-        .grid-card:active { transform: scale(0.95) !important; }
-
-        /* — Icon circle — */
-        .icon-circle {
-            background: rgba(255,255,255,0.06);
-            border: 1px solid rgba(255,255,255,0.12);
-            backdrop-filter: blur(4px);
-        }
-
-        /* — List-item cards (for sub-sections) — */
-        .btn {
-            display: flex !important;
-            align-items: center !important;
-            gap: 14px !important;
-            width: 100% !important;
-            background: var(--glass-bg) !important;
-            border: 1px solid var(--glass-border) !important;
-            border-radius: 18px !important;
-            padding: 14px 16px !important;
-            margin-bottom: 10px !important;
-            color: #F1F5F9 !important;
-            font-weight: 600 !important;
-            font-size: 0.9rem !important;
-            cursor: pointer !important;
-            text-decoration: none !important;
-            transition: all 0.22s ease !important;
-            text-align: left !important;
-        }
-        .btn span { flex: 1; }
-        .btn i { color: #A78BFA; font-size: 1rem; flex-shrink: 0; }
-        .btn:hover {
-            background: var(--glass-hover) !important;
-            border-color: rgba(139,92,246,0.35) !important;
-            transform: translateX(4px) !important;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.2) !important;
-        }
-        .btn:hover i { color: #C4B5FD; }
-
-        /* — Accordion (dynamic buttons) — */
-        .accordion-content { overflow: hidden; transition: max-height 0.3s ease; }
-
-        /* — Pending container — */
-        #pending-container {
-            position: fixed; inset: 0; z-index: 9000;
-            display: none;
-            background: var(--navy-900);
-            align-items: center; justify-content: center;
-        }
-
-        /* — Profile dropdown — */
-        #profile-dropdown {
-            position: absolute; top: calc(100% + 10px); right: 0;
-            width: 230px;
-            display: none; flex-direction: column; align-items: center;
-            z-index: 2001;
-            animation: dropIn 0.2s ease;
-        }
-        #profile-dropdown.active { display: flex; }
-        @keyframes dropIn { from { opacity:0; transform: translateY(-8px); } to { opacity:1; transform: translateY(0); } }
-
-        /* — Floating bottom nav — */
-        #bottom-nav {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: none;
-            background: rgba(8, 13, 30, 0.88);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 100px;
-            padding: 8px 10px;
-            gap: 4px;
-            z-index: 1000;
-            box-shadow: 0 12px 48px rgba(0,0,0,0.55), 0 0 0 1px rgba(139,92,246,0.1);
-            align-items: center;
-            justify-content: center;
-        }
-        .nav-pill-btn {
-            width: 50px; height: 50px;
-            border-radius: 50%;
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            color: #64748B;
-            transition: all 0.2s ease;
-            cursor: pointer; border: none; background: transparent;
-            font-size: 1.15rem;
-        }
-        .nav-pill-btn:hover { color: #E2E8F0; background: rgba(255,255,255,0.07); }
-        .nav-pill-btn.active { color: #A78BFA; background: rgba(139,92,246,0.15); box-shadow: 0 0 16px var(--accent-glow-purple); }
-
-        /* — Broadcast modal — */
-        #broadcast-modal {
-            position: fixed; inset: 0;
-            background: rgba(0,0,0,0.7);
-            backdrop-filter: blur(12px);
-            z-index: 9999;
-            display: none;
-            align-items: center; justify-content: center;
-            padding: 20px;
-        }
-
-        /* — Scrollbar — */
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.3); border-radius: 4px; }
-
-        /* — Page content spacing — */
-        .page-content { padding-bottom: 110px; }
-
-        /* — Section back button — */
-        .back-btn {
-            width: 40px; height: 40px; border-radius: 50%;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
-            display: flex; align-items: center; justify-content: center;
-            color: #CBD5E1; cursor: pointer; transition: all 0.2s;
-            flex-shrink: 0;
-        }
-        .back-btn:hover { background: rgba(255,255,255,0.1); color: white; }
-
-        /* — Attendance table overrides — */
-        #attendance-student-table-body tr { transition: background 0.15s; }
-        #attendance-student-table-body tr:hover { background: rgba(255,255,255,0.03); }
-
-        /* — Progress bar — */
-        .progress-fill { animation: growBar 1.2s ease forwards; }
-        @keyframes growBar { from { width: 0; } }
-
-        /* — Hero glow ring — */
-        @keyframes pulseRing {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(139,92,246,0.4); }
-            50% { box-shadow: 0 0 0 8px rgba(139,92,246,0); }
-        }
-        .glow-ring { animation: pulseRing 2.5s infinite; }
-
-        /* — Profile overlay — */
-        #profile-overlay-content {
-            background: #0a0f24;
-            border-top: 1px solid rgba(255,255,255,0.08);
-            border-left: 1px solid rgba(255,255,255,0.06);
-            border-right: 1px solid rgba(255,255,255,0.06);
-        }
-
-        /* — Keep dark mode tokens consistent — */
-        .dark body { background: radial-gradient(ellipse 80% 60% at 50% -10%, #1a1060 0%, var(--navy-900) 55%); background-attachment: fixed; }
-        .dark .btn { background: var(--glass-bg) !important; border-color: var(--glass-border) !important; color: #F1F5F9 !important; }
-        .dark .btn i { color: #A78BFA !important; }
-    </style>
-</head>
-<body class="font-sans antialiased">
-
-<!-- Ambient blobs -->
-<div class="blob blob-purple"></div>
-<div class="blob blob-blue"></div>
-
-<!-- Theme initializer (prevents flash) -->
-<script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>HMC 24-27 | Student Portal</title>
+  <meta name="description" content="HM College of Science & Technology Student Portal — Access attendance, exam results, hall tickets, study materials, and announcements.">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="icon" href="assets/hmc-favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
     if (localStorage.getItem('hmc_theme') === 'dark') {
-        document.documentElement.classList.add('dark');
+      document.documentElement.classList.add('dark');
     }
-</script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link rel="stylesheet" href="assets/hmc-theme.css">
+  <style>
+    .section { display: none; }
+    .section.active { display: block; animation: hmcFadeUp 0.22s ease forwards; }
 
-<!-- ══════════════════════════════════════════
-     AUTH LOADING OVERLAY
-════════════════════════════════════════════ -->
-<div id="auth-loading-overlay">
-    <div class="flex flex-col items-center">
-        <div class="spinner"></div>
-        <div class="w-14 h-14 rounded-2xl glass flex items-center justify-center mb-5" style="border-color:rgba(139,92,246,0.3)">
-            <img src="logo.png" alt="HMC" class="w-10 h-10 object-contain rounded-xl" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
-            <i class="fa-solid fa-graduation-cap text-purple-400 text-2xl" style="display:none"></i>
-        </div>
-        <p class="text-purple-400 font-bold text-xs tracking-[0.25em] uppercase">Securing Session</p>
-        <p class="text-slate-600 text-[10px] mt-1">Please wait…</p>
-    </div>
+    .portal-header {
+      background: var(--hmc-header-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--hmc-border);
+    }
+
+    .portal-hero {
+      background: linear-gradient(142deg, #0f172a 0%, #1e3a8a 65%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .portal-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+      pointer-events: none;
+    }
+
+    .quick-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 16px 8px;
+      min-height: 98px;
+      background: var(--hmc-surface);
+      border: 1px solid var(--hmc-border);
+      border-radius: 16px;
+      box-shadow: var(--hmc-shadow-xs);
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .quick-card:hover {
+      border-color: var(--hmc-primary);
+      box-shadow: var(--hmc-shadow-sm);
+      transform: translateY(-2px);
+    }
+    .quick-card:active {
+      transform: scale(0.96);
+    }
+    .quick-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+    }
+
+    /* Profile dropdown */
+    #profile-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 248px;
+      background: var(--hmc-surface);
+      border: 1px solid var(--hmc-border);
+      border-radius: 18px;
+      box-shadow: var(--hmc-shadow-lg);
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      z-index: 1500;
+      animation: hmcFadeUp 0.16s ease;
+    }
+    #profile-dropdown.active { display: flex; }
+
+    /* Bottom sheet profile overlay */
+    #profile-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--hmc-backdrop);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 2500;
+      display: none;
+      flex-direction: column;
+      justify-content: flex-end;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    #profile-overlay.open { display: flex; }
+    #profile-overlay-content {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--hmc-surface);
+      border-top: 1px solid var(--hmc-border);
+      border-radius: 24px 24px 0 0;
+      padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: var(--hmc-shadow-lg);
+    }
+    #profile-overlay.visible { opacity: 1; }
+    #profile-overlay.visible #profile-overlay-content { transform: translateY(0); }
+
+    /* Responsive attendance cards vs table */
+    .att-mobile-list { display: flex; flex-direction: column; gap: 10px; }
+    .att-desktop-table { display: none; }
+    @media (min-width: 640px) {
+      .att-mobile-list { display: none; }
+      .att-desktop-table { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Auth Loading Overlay -->
+<div id="auth-loading-overlay" class="fixed inset-0 z-[99999] flex flex-col items-center justify-center gap-4 px-6" style="background:var(--hmc-bg); transition:opacity 0.3s ease;">
+  <img src="assets/hmc-logo.png" alt="HMC 24-27" class="w-16 h-16 rounded-full object-cover shadow-md" style="border:2px solid var(--hmc-border);" onerror="this.src='logo.jpg'">
+  <div class="hmc-spinner"></div>
+  <p class="text-xs font-bold uppercase tracking-[0.2em]" style="color:var(--hmc-ink-muted);">Securing Session…</p>
 </div>
 
-<!-- ══════════════════════════════════════════
-     BROADCAST MODAL
-════════════════════════════════════════════ -->
-<div id="broadcast-modal">
-    <div class="glass rounded-3xl max-w-sm w-full p-7 text-center" style="border-color:rgba(139,92,246,0.25); box-shadow:0 0 60px rgba(139,92,246,0.15)">
-        <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5" style="background:rgba(139,92,246,0.15); border:1px solid rgba(139,92,246,0.3)">
-            <i class="fa-solid fa-bullhorn text-purple-400 text-2xl"></i>
+<!-- Broadcast / Announcement Modal -->
+<div id="broadcast-modal" class="hmc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="broadcast-modal-title">
+  <div class="hmc-modal">
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--hmc-primary-soft); color:var(--hmc-primary);">
+          <i class="fa-solid fa-bullhorn text-base"></i>
         </div>
-        <h2 class="text-lg font-black text-white mb-1 tracking-tight uppercase">Announcement</h2>
-        <p class="text-slate-500 text-xs mb-4">From the Administration</p>
-        <div id="broadcast-message" class="text-slate-300 text-sm leading-relaxed rounded-2xl p-4 mb-6 text-left max-h-48 overflow-y-auto" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07)">
-            No announcement details.
+        <div>
+          <h2 id="broadcast-modal-title" class="text-base font-extrabold" style="color:var(--hmc-ink);">Announcement</h2>
+          <p class="text-[11px]" style="color:var(--hmc-ink-muted);">Notice from administration</p>
         </div>
-        <button onclick="acknowledgeBroadcast()" class="w-full font-bold py-3.5 rounded-2xl transition text-sm flex items-center justify-center gap-2 text-white" style="background:linear-gradient(135deg,#4F46E5,#7C3AED); box-shadow:0 4px 20px rgba(124,58,237,0.35);">
-            <i class="fa-solid fa-check"></i> Got It!
-        </button>
+      </div>
+      <button type="button" id="closeBroadcastBtn" class="hmc-btn-icon" aria-label="Close announcement">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
     </div>
+    <div id="broadcast-message" class="rounded-xl p-4 text-sm leading-relaxed whitespace-pre-wrap break-words mb-4 max-h-56 overflow-y-auto" style="background:var(--hmc-surface-alt); border:1px solid var(--hmc-border); color:var(--hmc-ink);">
+      No announcements published yet.
+    </div>
+    <div id="broadcast-history-wrap" class="hidden mb-4">
+      <div class="text-[11px] font-bold uppercase tracking-wider mb-2" style="color:var(--hmc-ink-muted);">Earlier Notices</div>
+      <div id="broadcast-history-list" class="space-y-2 max-h-40 overflow-y-auto"></div>
+    </div>
+    <button type="button" id="ackBroadcastBtn" class="hmc-btn hmc-btn-primary w-full">
+      <i class="fa-solid fa-check"></i> Got It
+    </button>
+  </div>
 </div>
 
-<!-- ══════════════════════════════════════════
-     PENDING APPROVAL SCREEN
-════════════════════════════════════════════ -->
-<div id="pending-container" class="fixed inset-0 z-[9000] flex-col items-center justify-center text-white text-center px-6" style="display:none;">
-    <div class="w-32 h-32 rounded-full glass flex items-center justify-center mb-8 mx-auto overflow-hidden glow-ring" style="border-color:rgba(245,158,11,0.4); box-shadow:0 0 30px rgba(245,158,11,0.2)">
-        <img src="main profile.jpg" alt="HMC Logo" class="w-full h-full object-cover rounded-full">
-    </div>
-    <p class="text-amber-400 text-[10px] font-bold uppercase tracking-[0.25em] mb-3">Account Status</p>
-    <h2 class="text-2xl font-black text-white mb-4 tracking-tight">Pending Approval</h2>
-    <p class="text-slate-400 text-sm leading-relaxed max-w-xs mx-auto mb-10">
-        Your account is under review by the administrator.<br>You'll get access shortly.
+<!-- Pending Approval Screen -->
+<div id="pending-container" class="hidden fixed inset-0 z-[9000] flex-col items-center justify-center px-6 text-center" style="background:var(--hmc-bg);">
+  <div class="hmc-card max-w-sm w-full p-8">
+    <img src="assets/hmc-group.jpg" alt="HMC 24-27" class="w-24 h-24 rounded-full object-cover mx-auto mb-5 shadow-md" style="border:3px solid var(--hmc-warning-border);" onerror="this.src='main profile.jpg'">
+    <span class="hmc-badge hmc-badge-warning mb-3"><i class="fa-solid fa-hourglass-half"></i> Pending Review</span>
+    <h2 class="text-xl font-extrabold mb-2" style="color:var(--hmc-ink);">Waiting for Approval</h2>
+    <p class="text-sm leading-relaxed mb-6" style="color:var(--hmc-ink-muted);">
+      Your account is pending administrator approval. Please check back later or contact your class administrator.
     </p>
-    <button onclick="logoutUser()" class="glass glass-hover text-white font-bold px-8 py-3.5 rounded-full text-sm flex items-center gap-2.5 mx-auto" style="border-color:rgba(255,255,255,0.12)">
-        <i class="fa-solid fa-right-from-bracket text-red-400"></i> Sign Out
+    <button type="button" id="pendingLogoutBtn" class="hmc-btn hmc-btn-danger w-full">
+      <i class="fa-solid fa-right-from-bracket"></i> Sign Out
     </button>
+  </div>
 </div>
 
+<!-- MAIN PORTAL -->
+<div id="main-dashboard" class="hidden min-h-screen min-h-[100dvh] flex flex-col">
 
-<!-- ══════════════════════════════════════════
-     MAIN DASHBOARD (hidden until auth)
-════════════════════════════════════════════ -->
-<div id="main-dashboard" style="display:none;" class="max-w-lg mx-auto w-full page-content">
-
-    <!-- ── GLASSMORPHIC HERO HEADER ── -->
-    <div class="px-4 pt-5 pb-2">
-        <div class="glass rounded-[28px] p-5 relative overflow-hidden" style="box-shadow:0 8px 32px rgba(0,0,0,0.3)">
-            <!-- Light sweep -->
-            <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(120deg,rgba(255,255,255,0.06) 0%,transparent 50%)"></div>
-
-            <div class="flex items-center justify-between relative z-10">
-                <!-- Left: Profile trigger + greeting -->
-                <div class="flex items-center gap-3.5">
-                    <!-- Profile trigger circle — JS uses trigger-icon / trigger-img -->
-                    <div id="profile-menu-container" style="display:none;" class="relative">
-                        <div id="profile-trigger" onclick="toggleProfileDropdown(event)"
-                             class="w-14 h-14 rounded-2xl cursor-pointer overflow-hidden flex items-center justify-center glow-ring flex-shrink-0"
-                             style="background:rgba(139,92,246,0.15); border:2px solid rgba(139,92,246,0.4);">
-                            <i class="fa-solid fa-user text-purple-400 text-xl" id="trigger-icon"></i>
-                            <img id="trigger-img" style="display:none;" class="w-full h-full object-cover">
-                        </div>
-
-                        <!-- Dropdown -->
-                        <div id="profile-dropdown" class="glass rounded-2xl p-4" style="box-shadow:0 16px 48px rgba(0,0,0,0.6); border-color:rgba(255,255,255,0.12)">
-                            <div id="dropdown-avatar" onclick="triggerProfilePicUpload()" title="Change photo"
-                                 class="w-16 h-16 rounded-xl flex items-center justify-center mb-3 cursor-pointer relative overflow-hidden group"
-                                 style="background:rgba(139,92,246,0.15); border:1px solid rgba(139,92,246,0.3)">
-                                <i class="fa-solid fa-user text-purple-400 text-2xl" id="avatar-icon"></i>
-                                <img id="avatar-img" style="display:none;" class="w-full h-full object-cover">
-                                <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition" style="background:rgba(0,0,0,0.6)">
-                                    <i class="fa-solid fa-camera text-white text-sm"></i>
-                                </div>
-                            </div>
-                            <input type="file" id="profile-pic-input" accept="image/*" style="display:none;" onchange="handleProfilePicChange(event)">
-                            <div id="user-display-name" class="font-black text-white text-sm text-center">Student</div>
-                            <div id="user-display-email" class="text-slate-500 text-[10px] mt-1 mb-4 break-all text-center max-w-full truncate"></div>
-                            <div class="w-full h-px mb-3" style="background:rgba(255,255,255,0.07)"></div>
-                            <button onclick="logoutUser()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl transition text-xs font-bold uppercase tracking-wider text-red-400" style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.15)">
-                                <i class="fa-solid fa-right-from-bracket"></i> Log Out
-                            </button>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="flex items-center gap-1.5 mb-0.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400" style="box-shadow:0 0 6px #34d399; animation:pulseRing 2s infinite"></span>
-                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Welcome back</span>
-                        </div>
-                        <h1 id="hero-student-name" class="text-xl font-black text-white tracking-tight leading-snug">Student</h1>
-                        <p class="text-slate-500 text-[11px] font-medium mt-0.5">
-                            <span id="hero-course">Course</span> · <span id="hero-semester">Semester</span>
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Right: Group avatar + bell -->
-                <div class="flex flex-col items-end gap-2 flex-shrink-0">
-                    <div class="relative">
-                        <div class="w-11 h-11 rounded-2xl glass flex items-center justify-center cursor-pointer transition glass-hover" style="border-color:rgba(255,255,255,0.1)">
-                            <i class="fa-solid fa-bell text-slate-400 text-base"></i>
-                        </div>
-                        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-pink-500 rounded-full" style="border:2px solid var(--navy-900)"></span>
-                    </div>
-                    <div class="w-11 h-11 rounded-2xl overflow-hidden flex items-center justify-center" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08)">
-                        <i class="fa-solid fa-users text-slate-500 text-sm" id="group-avatar-icon"></i>
-                        <img id="group-avatar-img" style="display:none;" class="w-full h-full object-cover">
-                    </div>
-                </div>
-            </div>
-
-            <!-- Hero sub-row: profile pic + college + status -->
-            <div class="mt-4 rounded-2xl px-4 py-3 flex items-center gap-3 relative z-10" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07)">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden" style="background:rgba(139,92,246,0.1); border:1px solid rgba(139,92,246,0.2)">
-                    <i class="fa-solid fa-graduation-cap text-purple-400" id="profile-icon-hero"></i>
-                    <img id="profile-img-hero" style="display:none;" class="w-full h-full object-cover rounded-xl">
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div class="font-bold text-white text-sm truncate" id="hero-student-name">Student</div>
-                    <div class="text-slate-500 text-xs mt-0.5">HM College of Science & Technology</div>
-                </div>
-                <div class="flex-shrink-0 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-300" style="background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.2)">
-                    Active
-                </div>
-            </div>
-
-            <!-- Quick search -->
-            <div class="relative mt-4 z-10">
-                <input type="text" id="search-input" placeholder="Search sections, students…"
-                       class="w-full px-4 py-3 text-sm rounded-2xl text-white placeholder-slate-500 focus:outline-none transition"
-                       style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); focus:border-color:rgba(139,92,246,0.5)">
-                <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm pointer-events-none"></i>
-            </div>
+  <!-- Sticky Global Top Bar -->
+  <header class="portal-header sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand / Student Trigger -->
+      <button type="button" onclick="goHome()" class="flex items-center gap-2.5 min-w-0 bg-transparent border-0 p-0 cursor-pointer text-left">
+        <img src="assets/hmc-logo.png" alt="HMC" class="w-9 h-9 rounded-full object-cover flex-shrink-0" style="border:1px solid var(--hmc-border);" onerror="this.src='logo.jpg'">
+        <div class="min-w-0">
+          <div class="text-sm font-extrabold truncate leading-tight" style="color:var(--hmc-ink);">HMC 24–27</div>
+          <div class="text-[11px] font-medium truncate" style="color:var(--hmc-ink-muted);">Student Portal</div>
         </div>
-    </div>
+      </button>
 
-    <!-- ── CONTENT AREA ── -->
-    <div class="px-4 pt-5">
+      <!-- Desktop inline nav -->
+      <nav class="hidden md:flex items-center gap-1" aria-label="Main navigation">
+        <button type="button" data-nav="home-section" class="hmc-btn" style="min-height:36px; padding:6px 12px; font-size:0.82rem; color:var(--hmc-ink-secondary); background:transparent;">Home</button>
+        <button type="button" data-nav="attendance-section" class="hmc-btn" style="min-height:36px; padding:6px 12px; font-size:0.82rem; color:var(--hmc-ink-secondary); background:transparent;">Attendance</button>
+        <button type="button" data-nav="notes-section" class="hmc-btn" style="min-height:36px; padding:6px 12px; font-size:0.82rem; color:var(--hmc-ink-secondary); background:transparent;">Materials</button>
+        <button type="button" data-nav="exam-names-section" class="hmc-btn" style="min-height:36px; padding:6px 12px; font-size:0.82rem; color:var(--hmc-ink-secondary); background:transparent;">Results</button>
+        <a href="dashboard.html" class="hmc-btn hmc-btn-secondary ml-1" style="min-height:36px; padding:6px 12px; font-size:0.82rem;">
+          <i class="fa-solid fa-table-columns text-xs"></i> My Dashboard
+        </a>
+      </nav>
 
-        <!-- ╔════════════════════════════╗
-             ║   HOME / DASHBOARD         ║
-             ╚════════════════════════════╝ -->
-        <div id="home-section" class="section active">
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button type="button" id="bellBtn" class="hmc-btn-icon relative" aria-label="View college announcements" title="Announcements">
+          <i class="fa-regular fa-bell text-sm"></i>
+          <span id="bell-dot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full" style="background:var(--hmc-danger); border:1.5px solid var(--hmc-surface);"></span>
+        </button>
 
-            <!-- Notice Banner -->
-            <div class="rounded-2xl p-4 mb-6 cursor-pointer group relative overflow-hidden" style="background:rgba(59,130,246,0.07); border:1px solid rgba(59,130,246,0.2)"
-                 onclick="document.getElementById('broadcast-modal').style.display='flex'">
-                <div class="absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl" style="background:linear-gradient(180deg,#3B82F6,#8B5CF6)"></div>
-                <div class="flex items-center justify-between pl-2">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition group-hover:scale-110" style="background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.25)">
-                            <i class="fa-solid fa-bullhorn text-blue-400 text-sm"></i>
-                        </div>
-                        <div>
-                            <p class="text-[10px] font-black text-blue-400 uppercase tracking-widest mb-0.5">Notice Board</p>
-                            <p class="text-sm font-bold text-white">Tap to view college announcements</p>
-                        </div>
-                    </div>
-                    <i class="fa-solid fa-chevron-right text-slate-600 group-hover:text-blue-400 transition"></i>
-                </div>
-            </div>
+        <button type="button" id="themeToggleBtn" class="hmc-btn-icon" aria-label="Toggle light or dark mode" title="Toggle theme">
+          <i class="fa-solid fa-moon text-sm" data-theme-icon></i>
+        </button>
 
-            <!-- Section label -->
-            <p class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-500 mb-4">Quick Access</p>
+        <!-- Profile menu trigger -->
+        <div id="profile-menu-container" class="relative hidden">
+          <button type="button" id="profile-trigger" class="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center cursor-pointer flex-shrink-0 border-0 p-0" style="background:var(--hmc-primary-soft); color:var(--hmc-primary); border:2px solid var(--hmc-primary-ring);" aria-label="Account menu">
+            <i class="fa-solid fa-user text-sm" id="trigger-icon"></i>
+            <img id="trigger-img" alt="Your photo" class="w-full h-full object-cover hidden">
+          </button>
 
-            <!-- 4-column Quick Access Grid -->
-            <div class="grid grid-cols-4 gap-3 mb-7">
-
-                <button onclick="showSection('exam-names-section','Exam Results')"
-                        class="feature-card grid-card rounded-[22px] p-3 flex flex-col items-center justify-center gap-2.5 cursor-pointer" style="aspect-ratio:1/1">
-                    <div class="w-11 h-11 rounded-full icon-circle flex items-center justify-center text-blue-400 text-base">
-                        <i class="fa-solid fa-graduation-cap"></i>
-                    </div>
-                    <span class="text-[10px] font-bold text-slate-300 text-center leading-tight">Exam<br>Results</span>
-                </button>
-
-                <button onclick="showSection('supp-names-section','Supplementary Exam Result')"
-                        class="feature-card grid-card rounded-[22px] p-3 flex flex-col items-center justify-center gap-2.5 cursor-pointer" style="aspect-ratio:1/1">
-                    <div class="w-11 h-11 rounded-full icon-circle flex items-center justify-center text-amber-400 text-base">
-                        <i class="fa-solid fa-file-invoice"></i>
-                    </div>
-                    <span class="text-[10px] font-bold text-slate-300 text-center leading-tight">Supp<br>Results</span>
-                </button>
-
-                <button onclick="showSection('attendance-section','Attendance')"
-                        class="feature-card grid-card rounded-[22px] p-3 flex flex-col items-center justify-center gap-2.5 cursor-pointer" style="aspect-ratio:1/1">
-                    <div class="w-11 h-11 rounded-full icon-circle flex items-center justify-center text-emerald-400 text-base">
-                        <i class="fa-solid fa-calendar-check"></i>
-                    </div>
-                    <span class="text-[10px] font-bold text-slate-300 text-center leading-tight">Class<br>Attend.</span>
-                </button>
-
-                <button onclick="showSection('internal-marks-section','Internal Mark')"
-                        class="feature-card grid-card rounded-[22px] p-3 flex flex-col items-center justify-center gap-2.5 cursor-pointer" style="aspect-ratio:1/1">
-                    <div class="w-11 h-11 rounded-full icon-circle flex items-center justify-center text-purple-400 text-base">
-                        <i class="fa-solid fa-clipboard-check"></i>
-                    </div>
-                    <span class="text-[10px] font-bold text-slate-300 text-center leading-tight">Internal<br>Marks</span>
-                </button>
-
-                <button onclick="showSection('notes-section','Study Material / Notes')"
-                        class="feature-card grid-card rounded-[22px] p-3 flex flex-col items-center justify-center gap-2.5 cursor-pointer" style="aspect-ratio:1/1">
-                    <div class="w-11 h-11 rounded-full icon-circle flex items-center justify-center text-cyan-400 text-base">
-                        <i class="fa-solid fa-book-open"></i>
-                    </div>
-                    <span class="text-[10px] font-bold text-slate-300 text-center leading-tight">Study<br>Notes</span>
-                </button>
-
-                <button onclick="showSection('timetable-section','Time Table')"
-                        class="feature-card grid-card rounded-[22px] p-3 flex flex-col items-center justify-center gap-2.5 cursor-pointer" style="aspect-ratio:1/1">
-                    <div class="w-11 h-11 rounded-full icon-circle flex items-center justify-center text-rose-400 text-base">
-                        <i class="fa-solid fa-clock"></i>
-                    </div>
-                    <span class="text-[10px] font-bold text-slate-300 text-center leading-tight">Time<br>Table</span>
-                </button>
-
-                <button onclick="showSection('hall-ticket-options-section','Hall Ticket Options')"
-                        class="more-card feature-card grid-card rounded-[22px] p-3 flex flex-col items-center justify-center gap-2.5 cursor-pointer" style="aspect-ratio:1/1">
-                    <div class="w-11 h-11 rounded-full icon-circle flex items-center justify-center text-indigo-400 text-base">
-                        <i class="fa-solid fa-id-card"></i>
-                    </div>
-                    <span class="text-[10px] font-bold text-slate-300 text-center leading-tight">Hall<br>Ticket</span>
-                </button>
-
-                <button onclick="showSection('internships-section','Internship Details')"
-                        class="more-card feature-card grid-card rounded-[22px] p-3 flex flex-col items-center justify-center gap-2.5 cursor-pointer" style="aspect-ratio:1/1">
-                    <div class="w-11 h-11 rounded-full icon-circle flex items-center justify-center text-pink-400 text-base">
-                        <i class="fa-solid fa-briefcase"></i>
-                    </div>
-                    <span class="text-[10px] font-bold text-slate-300 text-center leading-tight">Career<br>Internship</span>
-                </button>
-
-            </div>
-
-            <!-- External Links row -->
-            <p class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-500 mb-3">External Portals</p>
-            <div class="grid grid-cols-2 gap-3 mb-7" id="more-sections-grid">
-                <a href="https://hmcmanjeri.embase.in/" target="_blank"
-                   class="more-card glass glass-hover rounded-2xl p-4 flex items-center gap-3 no-underline cursor-pointer">
-                    <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(20,184,166,0.1); border:1px solid rgba(20,184,166,0.2)">
-                        <i class="fa-solid fa-database text-teal-400"></i>
-                    </div>
-                    <span class="text-sm font-bold text-white">Embase</span>
-                </a>
-                <a href="https://student.uoc.ac.in/" target="_blank"
-                   class="more-card glass glass-hover rounded-2xl p-4 flex items-center gap-3 no-underline cursor-pointer">
-                    <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(6,182,212,0.1); border:1px solid rgba(6,182,212,0.2)">
-                        <i class="fa-solid fa-user-graduate text-cyan-400"></i>
-                    </div>
-                    <span class="text-sm font-bold text-white">Student Portal</span>
-                </a>
-            </div>
-
-            <!-- Dynamic Custom Buttons Container -->
-            <div id="custom-dynamic-buttons-container" class="space-y-2 mb-6"></div>
-
-            <!-- Info cards -->
-            <p class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-500 mb-3">About</p>
-            <div class="grid grid-cols-2 gap-3 mb-6">
-                <div class="rounded-2xl p-4 text-white" style="background:linear-gradient(135deg,#1D4ED8,#3B82F6); box-shadow:0 4px 20px rgba(29,78,216,0.25)">
-                    <i class="fa-solid fa-school mb-2 text-blue-200 text-lg block"></i>
-                    <p class="font-bold text-sm">HM College</p>
-                    <p class="text-blue-200 text-xs mt-0.5">Manjeri, Kerala</p>
-                </div>
-                <div class="glass rounded-2xl p-4 text-white">
-                    <i class="fa-solid fa-code mb-2 text-slate-400 text-lg block"></i>
-                    <p class="font-bold text-sm">Developed by</p>
-                    <p class="text-slate-400 text-xs mt-0.5">Muhammed Nishad</p>
-                </div>
-            </div>
-
-            <!-- Footer links -->
-            <div class="flex justify-center gap-5 pb-4">
-                <a href="https://www.instagram.com/nii.sh.ad" target="_blank" class="transition text-lg text-slate-600 hover:text-pink-400">
-                    <i class="fa-brands fa-instagram"></i>
-                </a>
-                <a href="mailto:enishad007@gmail.com" class="transition text-lg text-slate-600 hover:text-blue-400">
-                    <i class="fa-solid fa-envelope"></i>
-                </a>
-            </div>
-
-        </div><!-- /home-section -->
-
-
-        <!-- ╔════════════════════════════╗
-             ║   HALL TICKET OPTIONS      ║
-             ╚════════════════════════════╝ -->
-        <div id="hall-ticket-options-section" class="section">
-            <div class="flex items-center gap-4 mb-6">
-                <button onclick="showSection('home-section','HMC 24-27')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
-                <h2 class="font-black text-white text-xl tracking-tight">Hall Ticket Options</h2>
-            </div>
-            <div class="btn" onclick="showSection('sem-hall-ticket-students','Sem Exam Students')">
-                <span>Sem Exam Hall Ticket</span><i class="fa-solid fa-graduation-cap"></i>
-            </div>
-            <div class="btn" onclick="showSection('supp-hall-ticket-students','Supplementary Students')">
-                <span>Supplementary Hall Ticket</span><i class="fa-solid fa-file-invoice"></i>
-            </div>
-        </div>
-
-        <!-- ╔════════════════════════════╗
-             ║ SEM HALL TICKET STUDENTS   ║
-             ╚════════════════════════════╝ -->
-        <div id="sem-hall-ticket-students" class="section">
-            <div class="flex items-center gap-4 mb-6">
-                <button onclick="showSection('hall-ticket-options-section','Hall Ticket Options')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
-                <h2 class="font-black text-white text-xl tracking-tight">Sem Exam Hall Tickets</h2>
-            </div>
-            <div id="sem-hall-ticket-list"></div>
-        </div>
-
-        <!-- ╔════════════════════════════╗
-             ║ SUPP HALL TICKET STUDENTS  ║
-             ╚════════════════════════════╝ -->
-        <div id="supp-hall-ticket-students" class="section">
-            <div class="flex items-center gap-4 mb-6">
-                <button onclick="showSection('hall-ticket-options-section','Hall Ticket Options')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
-                <h2 class="font-black text-white text-xl tracking-tight">Supplementary Hall Tickets</h2>
-            </div>
-            <div id="supp-hall-ticket-list"></div>
-        </div>
-
-        <!-- ╔════════════════════════════╗
-             ║  EXAM NAMES (STUDENTS)     ║
-             ╚════════════════════════════╝ -->
-        <div id="exam-names-section" class="section">
-            <div class="flex items-center gap-4 mb-6">
-                <button onclick="showSection('home-section','HMC 24-27')" class="back-btn"><i class="fa-solid fa-house text-sm"></i></button>
-                <h2 class="font-black text-white text-xl tracking-tight">Exam Results</h2>
-            </div>
-            <div id="exam-students-list"></div>
-        </div>
-
-        <!-- ╔════════════════════════════╗
-             ║  SUPP NAMES (STUDENTS)     ║
-             ╚════════════════════════════╝ -->
-        <div id="supp-names-section" class="section">
-            <div class="flex items-center gap-4 mb-6">
-                <button onclick="showSection('home-section','HMC 24-27')" class="back-btn"><i class="fa-solid fa-house text-sm"></i></button>
-                <h2 class="font-black text-white text-xl tracking-tight">Supplementary Results</h2>
-            </div>
-            <div id="supp-students-list"></div>
-        </div>
-
-        <!-- ╔════════════════════════════╗
-             ║  HALL TICKET VIEW          ║
-             ╚════════════════════════════╝ -->
-        <div id="hall-ticket-view-section" class="section">
-            <div class="flex items-center gap-4 mb-6">
-                <button onclick="showSection('hall-ticket-options-section','Hall Ticket Options')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
-                <h2 id="hall-ticket-view-title" class="font-black text-white text-xl tracking-tight">Hall Tickets</h2>
-            </div>
-            <div id="hall-tickets-list"></div>
-        </div>
-
-        <!-- ╔════════════════════════════╗
-             ║  SUPP RESULT VIEW          ║
-             ╚════════════════════════════╝ -->
-        <div id="supp-result-section" class="section">
-            <div class="flex items-center gap-4 mb-6">
-                <button onclick="showSection('supp-names-section','Supplementary Exam Result')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
-                <h2 id="supp-result-title" class="font-black text-white text-xl tracking-tight">Supplementary Result</h2>
-            </div>
-            <div id="supp-results-list"></div>
-        </div>
-
-        <!-- ╔════════════════════════════╗
-             ║  SEM RESULT VIEW           ║
-             ╚════════════════════════════╝ -->
-        <div id="sem-result-section" class="section">
-            <div class="flex items-center gap-4 mb-6">
-                <button onclick="showSection('exam-names-section','Exam Results')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
-                <h2 id="sem-result-title" class="font-black text-white text-xl tracking-tight">Select Semester</h2>
-            </div>
-            <div id="sem-results-list"></div>
-        </div>
-
-        <!-- ╔════════════════════════════╗
-             ║  ATTENDANCE                ║
-             ╚════════════════════════════╝ -->
-        <div id="attendance-section" class="section">
-            <div class="flex flex-col gap-4 mb-6">
-                <div class="flex items-center gap-4">
-                    <button onclick="showSection('home-section','HMC 24-27')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
-                    <h2 class="font-black text-white text-xl tracking-tight">Class Attendance</h2>
-                </div>
-                <div class="relative">
-                    <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm pointer-events-none"></i>
-                    <input type="text" id="attendance-student-search" placeholder="Search by student name..."
-                           class="w-full pl-11 pr-4 py-3 text-sm rounded-2xl text-white placeholder-slate-500 focus:outline-none transition"
-                           style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09);"
-                           oninput="filterStudentAttendance()">
-                </div>
-            </div>
-            <div class="glass rounded-2xl overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="min-w-full text-left">
-                        <thead style="background:rgba(255,255,255,0.04); border-bottom:1px solid rgba(255,255,255,0.07)">
-                            <tr>
-                                <th class="px-4 py-4 text-[10px] font-black text-slate-400 uppercase tracking-wider">Student Name</th>
-                                <th class="px-4 py-4 text-[10px] font-black text-slate-400 uppercase tracking-wider text-center">Total</th>
-                                <th class="px-4 py-4 text-[10px] font-black text-slate-400 uppercase tracking-wider text-center">Attd.</th>
-                                <th class="px-4 py-4 text-[10px] font-black text-slate-400 uppercase tracking-wider text-right">%</th>
-                            </tr>
-                        </thead>
-                        <tbody id="attendance-student-table-body" style="divide-color:rgba(255,255,255,0.05)">
-                            <!-- Rendered dynamically -->
-                            <tr><td colspan="4" class="px-4 py-8 text-center text-sm text-slate-500 italic">Loading attendance records...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- ╔════════════════════════════╗
-             ║  TIME TABLE                ║
-             ╚════════════════════════════╝ -->
-        <div id="timetable-section" class="section">
-            <div class="flex items-center gap-4 mb-6">
-                <button onclick="showSection('home-section','HMC 24-27')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
-                <h2 class="font-black text-white text-xl tracking-tight">Time Tables</h2>
-            </div>
-            <div id="timetable-list"></div>
-        </div>
-
-        <!-- ╔════════════════════════════╗
-             ║  STUDY MATERIALS           ║
-             ╚════════════════════════════╝ -->
-        <div id="notes-section" class="section">
-            <div class="flex items-center gap-4 mb-6">
-                <button onclick="showSection('home-section','HMC 24-27')" class="back-btn"><i class="fa-solid fa-house text-sm"></i></button>
-                <h2 class="font-black text-white text-xl tracking-tight">Study Materials</h2>
-            </div>
-            <div id="study-materials-list"></div>
-        </div>
-
-        <!-- ╔════════════════════════════╗
-             ║  INTERNAL MARKS            ║
-             ╚════════════════════════════╝ -->
-        <div id="internal-marks-section" class="section">
-            <div class="flex items-center gap-4 mb-6">
-                <button onclick="showSection('home-section','HMC 24-27')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
-                <h2 class="font-black text-white text-xl tracking-tight">Internal Marks</h2>
-            </div>
-            <div id="internal-marks-list"></div>
-        </div>
-
-        <!-- ╔════════════════════════════╗
-             ║  INTERNSHIPS               ║
-             ╚════════════════════════════╝ -->
-        <div id="internships-section" class="section">
-            <div class="flex items-center gap-4 mb-6">
-                <button onclick="showSection('home-section','HMC 24-27')" class="back-btn"><i class="fa-solid fa-arrow-left text-sm"></i></button>
-                <h2 class="font-black text-white text-xl tracking-tight">Internship Details</h2>
-            </div>
-            <div id="internship-details-list"></div>
-        </div>
-
-    </div><!-- /px-4 -->
-</div><!-- /main-dashboard -->
-
-
-<!-- ══════════════════════════════════════════
-     PROFILE OVERLAY (Sliding Modal)
-════════════════════════════════════════════ -->
-<div id="profile-overlay" class="fixed inset-0 z-[2000] hidden flex-col justify-end transition-opacity opacity-0" style="background:rgba(0,0,0,0.65); backdrop-filter:blur(12px)">
-    <div id="profile-overlay-content" class="w-full max-w-lg mx-auto rounded-t-[32px] p-6 transform translate-y-full transition-transform duration-300 relative" style="box-shadow:0 -16px 64px rgba(0,0,0,0.6)">
-
-        <div class="w-12 h-1.5 rounded-full mx-auto mb-6" style="background:rgba(255,255,255,0.15)"></div>
-
-        <div class="flex justify-between items-center mb-6">
-            <h2 class="text-2xl font-black text-white tracking-tight">My Profile</h2>
-            <div class="flex items-center gap-3">
-                <!-- Theme Toggle -->
-                <button id="theme-toggle" onclick="toggleTheme()" title="Toggle theme"
-                        class="w-9 h-9 rounded-full glass flex items-center justify-center transition text-slate-400 hover:text-white">
-                    <i id="theme-icon" class="fa-solid fa-moon text-sm"></i>
-                </button>
-                <button onclick="closeProfileOverlay()" class="w-9 h-9 rounded-full glass flex items-center justify-center text-slate-400 hover:text-white transition">
-                    <i class="fa-solid fa-xmark text-sm"></i>
-                </button>
-            </div>
-        </div>
-
-        <div class="flex flex-col items-center mb-6">
-            <div onclick="triggerProfilePicUpload()" title="Change photo"
-                 class="w-24 h-24 rounded-2xl flex items-center justify-center cursor-pointer relative overflow-hidden mb-3 group glow-ring"
-                 style="background:rgba(139,92,246,0.12); border:2px solid rgba(139,92,246,0.4)">
-                <i class="fa-solid fa-user text-purple-400 text-4xl" id="overlay-avatar-icon"></i>
-                <img id="overlay-avatar-img" style="display:none;" class="w-full h-full object-cover rounded-2xl">
-                <div class="absolute inset-0 flex justify-center items-center opacity-0 group-hover:opacity-100 transition" style="background:rgba(0,0,0,0.6); backdrop-filter:blur(4px)">
-                    <i class="fa-solid fa-camera text-white text-xl"></i>
-                </div>
-            </div>
-            <p class="text-xs text-slate-500">Tap to change photo</p>
-        </div>
-
-        <div class="space-y-4 mb-8 max-h-[50vh] overflow-y-auto pr-1">
-            <div class="glass rounded-2xl p-4">
-                <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Full Name</label>
-                <input type="text" id="profile-name" readonly class="w-full bg-transparent text-white font-bold text-base focus:outline-none cursor-not-allowed">
-            </div>
-            <div class="grid grid-cols-2 gap-4">
-                <div class="glass rounded-2xl p-4">
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Course</label>
-                    <input type="text" id="profile-course" readonly class="w-full bg-transparent text-white font-bold text-sm focus:outline-none cursor-not-allowed">
-                </div>
-                <div class="glass rounded-2xl p-4">
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Semester</label>
-                    <input type="text" id="profile-semester" readonly class="w-full bg-transparent text-white font-bold text-sm focus:outline-none cursor-not-allowed">
-                </div>
-            </div>
-            <div class="glass rounded-2xl p-4" style="border-color:rgba(255,255,255,0.12)">
-                <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Phone Number</label>
-                <div class="relative">
-                    <span class="absolute left-0 top-1 text-slate-500"><i class="fa-solid fa-phone text-sm"></i></span>
-                    <input type="tel" id="profile-phone" placeholder="Enter your phone number"
-                           class="w-full pl-6 bg-transparent text-white font-medium text-base focus:outline-none">
-                </div>
-            </div>
-            <div>
-                <button onclick="sendResetPasswordEmail()" class="w-full py-3.5 glass glass-hover text-white font-bold rounded-2xl transition text-sm flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-key text-purple-400"></i> Reset Password
-                </button>
-            </div>
-        </div>
-
-        <div class="flex gap-3">
-            <button onclick="logoutUser()" class="w-14 rounded-2xl flex items-center justify-center transition text-red-400" style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.15)" title="Log Out">
-                <i class="fa-solid fa-right-from-bracket"></i>
+          <div id="profile-dropdown">
+            <button type="button" id="dropdown-avatar" title="Change profile photo" class="w-16 h-16 rounded-full flex items-center justify-center mb-3 cursor-pointer relative overflow-hidden border-0 p-0" style="background:var(--hmc-primary-soft); color:var(--hmc-primary); border:2px solid var(--hmc-border);">
+              <i class="fa-solid fa-user text-xl" id="avatar-icon"></i>
+              <img id="avatar-img" alt="Your avatar" class="w-full h-full object-cover hidden">
+              <span class="absolute inset-x-0 bottom-0 bg-slate-900/65 text-white text-[9px] py-0.5 flex justify-center">
+                <i class="fa-solid fa-camera"></i>
+              </span>
             </button>
-            <button onclick="saveStudentProfile()" class="flex-1 text-white font-black py-3.5 rounded-2xl transition text-sm flex items-center justify-center gap-2" style="background:linear-gradient(135deg,#4F46E5,#7C3AED); box-shadow:0 4px 24px rgba(124,58,237,0.4)">
-                <i class="fa-solid fa-save"></i> Save Profile
-            </button>
+            <input type="file" id="profile-pic-input" accept="image/*" class="hidden">
+            <div id="user-display-name" class="font-bold text-sm text-center truncate w-full" style="color:var(--hmc-ink);">Student</div>
+            <div id="user-display-email" class="text-[11px] text-center truncate w-full mt-0.5 mb-3" style="color:var(--hmc-ink-muted);"></div>
+            <div class="w-full space-y-2 pt-3" style="border-top:1px solid var(--hmc-border);">
+              <a href="dashboard.html" class="hmc-btn hmc-btn-secondary w-full" style="min-height:38px; padding:6px 12px; font-size:0.8rem;">
+                <i class="fa-solid fa-table-columns"></i> My Dashboard
+              </a>
+              <button type="button" id="openProfileFromMenuBtn" class="hmc-btn hmc-btn-secondary w-full" style="min-height:38px; padding:6px 12px; font-size:0.8rem;">
+                <i class="fa-regular fa-user"></i> Edit Profile
+              </button>
+              <button type="button" id="dropdownLogoutBtn" class="hmc-btn hmc-btn-danger w-full" style="min-height:38px; padding:6px 12px; font-size:0.8rem;">
+                <i class="fa-solid fa-right-from-bracket"></i> Log Out
+              </button>
+            </div>
+          </div>
         </div>
+      </div>
     </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 hmc-safe-bottom-pad md:pb-12">
+
+    <!-- ╔════════════════════════════╗
+         ║      HOME SECTION          ║
+         ╚════════════════════════════╝ -->
+    <section id="home-section" class="section active space-y-6">
+
+      <!-- Hero Card -->
+      <div class="portal-hero p-5 sm:p-7">
+        <div class="relative z-10 flex items-center justify-between gap-4">
+          <div class="min-w-0 flex-1">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold text-emerald-200 mb-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              Welcome back
+            </div>
+            <h1 id="hero-student-name" class="text-xl sm:text-3xl font-extrabold tracking-tight truncate leading-tight">Student</h1>
+            <p class="text-xs sm:text-sm text-blue-100/85 mt-1 truncate">
+              <span id="hero-course">HM College</span> · <span id="hero-semester">2024–2027</span>
+            </p>
+          </div>
+          <!-- Group Profile Avatar -->
+          <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex items-center justify-center flex-shrink-0 bg-white/15 ring-2 ring-white/25 shadow-md">
+            <i class="fa-solid fa-users text-white/80 text-xl" id="group-avatar-icon"></i>
+            <img id="group-avatar-img" alt="HMC Class Group" class="w-full h-full object-cover hidden">
+          </div>
+        </div>
+
+        <!-- Search inside Hero -->
+        <div class="relative z-10 mt-5 flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
+            <input type="text" id="search-input" placeholder="Search results, notes, attendance…"
+                   class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/95 dark:bg-slate-900/90 text-slate-900 dark:text-white placeholder-slate-400 text-sm border-0 focus:outline-none focus:ring-2 focus:ring-blue-300" style="min-height:44px; font-size:16px;">
+          </div>
+          <a href="dashboard.html" class="hmc-btn bg-white/15 hover:bg-white/25 text-white border border-white/25 sm:w-auto w-full" style="backdrop-filter:blur(6px);">
+            <i class="fa-solid fa-table-columns"></i> My Dashboard
+          </a>
+        </div>
+      </div>
+
+      <!-- Notice Board Banner (live latest announcement snippet) -->
+      <button type="button" id="noticeBannerBtn" class="hmc-card hmc-card-interactive w-full p-4 flex items-center justify-between gap-3 text-left cursor-pointer" style="border-left:4px solid var(--hmc-primary);">
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--hmc-primary-soft); color:var(--hmc-primary);">
+            <i class="fa-solid fa-bullhorn text-sm"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider" style="color:var(--hmc-primary);">Notice Board</span>
+              <span id="notice-banner-time" class="text-[10px]" style="color:var(--hmc-ink-subtle);"></span>
+            </div>
+            <p id="notice-banner-text" class="text-sm font-semibold truncate mt-0.5" style="color:var(--hmc-ink);">Tap to view college announcements</p>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right text-xs flex-shrink-0" style="color:var(--hmc-ink-subtle);"></i>
+      </button>
+
+      <!-- Quick Access Grid (3-col phone, 4-col tablet/desktop) -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-[0.14em]" style="color:var(--hmc-ink-muted);">Quick Access</h2>
+          <span class="text-[11px] font-medium" style="color:var(--hmc-ink-subtle);">8 services</span>
+        </div>
+
+        <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3.5" id="quick-access-grid">
+          <button type="button" onclick="showSection('exam-names-section','Exam Results')" class="feature-card quick-card">
+            <div class="quick-icon" style="background:var(--hmc-primary-soft); color:var(--hmc-primary);"><i class="fa-solid fa-graduation-cap"></i></div>
+            <span class="text-[11.5px] sm:text-xs font-semibold text-center leading-tight" style="color:var(--hmc-ink);">Exam Results</span>
+          </button>
+
+          <button type="button" onclick="showSection('supp-names-section','Supplementary Results')" class="feature-card quick-card">
+            <div class="quick-icon" style="background:var(--hmc-warning-bg); color:var(--hmc-warning);"><i class="fa-solid fa-file-invoice"></i></div>
+            <span class="text-[11.5px] sm:text-xs font-semibold text-center leading-tight" style="color:var(--hmc-ink);">Supplementary</span>
+          </button>
+
+          <button type="button" onclick="showSection('attendance-section','Attendance')" class="feature-card quick-card">
+            <div class="quick-icon" style="background:var(--hmc-success-bg); color:var(--hmc-success);"><i class="fa-solid fa-calendar-check"></i></div>
+            <span class="text-[11.5px] sm:text-xs font-semibold text-center leading-tight" style="color:var(--hmc-ink);">Attendance</span>
+          </button>
+
+          <button type="button" onclick="showSection('internal-marks-section','Internal Marks')" class="feature-card quick-card">
+            <div class="quick-icon" style="background:#f3e8ff; color:#7e22ce;" data-dark-bg="rgba(168,85,247,0.14)"><i class="fa-solid fa-clipboard-check"></i></div>
+            <span class="text-[11.5px] sm:text-xs font-semibold text-center leading-tight" style="color:var(--hmc-ink);">Internal Marks</span>
+          </button>
+
+          <button type="button" onclick="showSection('notes-section','Study Materials')" class="feature-card quick-card">
+            <div class="quick-icon" style="background:var(--hmc-info-bg); color:var(--hmc-info);"><i class="fa-solid fa-book-open"></i></div>
+            <span class="text-[11.5px] sm:text-xs font-semibold text-center leading-tight" style="color:var(--hmc-ink);">Study Notes</span>
+          </button>
+
+          <button type="button" onclick="showSection('timetable-section','Time Table')" class="feature-card quick-card">
+            <div class="quick-icon" style="background:var(--hmc-danger-bg); color:var(--hmc-danger);"><i class="fa-regular fa-clock"></i></div>
+            <span class="text-[11.5px] sm:text-xs font-semibold text-center leading-tight" style="color:var(--hmc-ink);">Time Table</span>
+          </button>
+
+          <button type="button" onclick="showSection('hall-ticket-options-section','Hall Ticket')" class="more-card feature-card quick-card">
+            <div class="quick-icon" style="background:#e0e7ff; color:#4338ca;"><i class="fa-solid fa-id-card"></i></div>
+            <span class="text-[11.5px] sm:text-xs font-semibold text-center leading-tight" style="color:var(--hmc-ink);">Hall Ticket</span>
+          </button>
+
+          <button type="button" onclick="showSection('internships-section','Internship Details')" class="more-card feature-card quick-card">
+            <div class="quick-icon" style="background:#fce7f3; color:#be185d;"><i class="fa-solid fa-briefcase"></i></div>
+            <span class="text-[11.5px] sm:text-xs font-semibold text-center leading-tight" style="color:var(--hmc-ink);">Internship</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- External Portals -->
+      <div>
+        <h2 class="text-xs font-extrabold uppercase tracking-[0.14em] mb-3" style="color:var(--hmc-ink-muted);">University &amp; College Portals</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="more-sections-grid">
+          <a href="https://hmcmanjeri.embase.in/" target="_blank" rel="noopener noreferrer" class="more-card hmc-list-item">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--hmc-success-bg); color:var(--hmc-success);">
+                <i class="fa-solid fa-database"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold truncate" style="color:var(--hmc-ink);">Embase</div>
+                <div class="text-[11px] font-normal truncate" style="color:var(--hmc-ink-muted);">hmcmanjeri.embase.in</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-arrow-up-right-from-square text-xs flex-shrink-0" style="color:var(--hmc-ink-subtle);"></i>
+          </a>
+
+          <a href="https://student.uoc.ac.in/" target="_blank" rel="noopener noreferrer" class="more-card hmc-list-item">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--hmc-info-bg); color:var(--hmc-info);">
+                <i class="fa-solid fa-user-graduate"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold truncate" style="color:var(--hmc-ink);">Student Portal</div>
+                <div class="text-[11px] font-normal truncate" style="color:var(--hmc-ink-muted);">University of Calicut</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-arrow-up-right-from-square text-xs flex-shrink-0" style="color:var(--hmc-ink-subtle);"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Dynamic Admin-Configured Website Buttons -->
+      <div id="custom-dynamic-buttons-wrap" class="hidden">
+        <h2 class="text-xs font-extrabold uppercase tracking-[0.14em] mb-3" style="color:var(--hmc-ink-muted);">More Resources</h2>
+        <div id="custom-dynamic-buttons-container" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Portal Info Footer Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <div class="hmc-card p-4 flex items-center gap-3.5">
+          <img src="assets/hmc-logo.png" alt="HM College" class="w-11 h-11 rounded-full object-cover flex-shrink-0" onerror="this.src='logo.jpg'">
+          <div class="min-w-0">
+            <div class="text-sm font-bold truncate" style="color:var(--hmc-ink);">HM College</div>
+            <div class="text-xs" style="color:var(--hmc-ink-muted);">Science &amp; Technology, Manjeri</div>
+          </div>
+        </div>
+        <div class="hmc-card p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[11px] font-semibold uppercase tracking-wide" style="color:var(--hmc-ink-subtle);">Developed by</div>
+            <div class="text-sm font-bold truncate" style="color:var(--hmc-ink);">Muhammed Nishad</div>
+          </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <a href="https://www.instagram.com/nii.sh.ad" target="_blank" rel="noopener noreferrer" class="hmc-btn-icon" aria-label="Instagram">
+              <i class="fa-brands fa-instagram text-sm"></i>
+            </a>
+            <a href="mailto:enishad007@gmail.com" class="hmc-btn-icon" aria-label="Email Developer">
+              <i class="fa-regular fa-envelope text-sm"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ╔════════════════════════════╗
+         ║   HALL TICKET OPTIONS      ║
+         ╚════════════════════════════╝ -->
+    <section id="hall-ticket-options-section" class="section space-y-4">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="showSection('home-section','HMC 24-27')" class="hmc-btn-icon" aria-label="Back"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+        <div>
+          <h2 class="text-xl font-extrabold" style="color:var(--hmc-ink);">Hall Tickets</h2>
+          <p class="text-xs" style="color:var(--hmc-ink-muted);">Choose regular semester or supplementary hall tickets</p>
+        </div>
+      </div>
+      <div class="space-y-3">
+        <button type="button" class="hmc-list-item" onclick="showSection('sem-hall-ticket-students','Sem Exam Hall Tickets')">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--hmc-primary-soft); color:var(--hmc-primary);"><i class="fa-solid fa-graduation-cap"></i></span>
+            <span>Sem Exam Hall Ticket</span>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs" style="color:var(--hmc-ink-subtle);"></i>
+        </button>
+        <button type="button" class="hmc-list-item" onclick="showSection('supp-hall-ticket-students','Supplementary Hall Tickets')">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--hmc-warning-bg); color:var(--hmc-warning);"><i class="fa-solid fa-file-invoice"></i></span>
+            <span>Supplementary Hall Ticket</span>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs" style="color:var(--hmc-ink-subtle);"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- SEM HALL TICKET STUDENTS -->
+    <section id="sem-hall-ticket-students" class="section space-y-4">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="showSection('hall-ticket-options-section','Hall Ticket')" class="hmc-btn-icon" aria-label="Back"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+        <h2 class="text-xl font-extrabold" style="color:var(--hmc-ink);">Sem Exam Hall Tickets</h2>
+      </div>
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-xs pointer-events-none" style="color:var(--hmc-ink-subtle);"></i>
+        <input type="text" class="hmc-input pl-10" placeholder="Search student name…" oninput="filterListItems('sem-hall-ticket-list', this.value)">
+      </div>
+      <div id="sem-hall-ticket-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- SUPP HALL TICKET STUDENTS -->
+    <section id="supp-hall-ticket-students" class="section space-y-4">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="showSection('hall-ticket-options-section','Hall Ticket')" class="hmc-btn-icon" aria-label="Back"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+        <h2 class="text-xl font-extrabold" style="color:var(--hmc-ink);">Supplementary Hall Tickets</h2>
+      </div>
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-xs pointer-events-none" style="color:var(--hmc-ink-subtle);"></i>
+        <input type="text" class="hmc-input pl-10" placeholder="Search student name…" oninput="filterListItems('supp-hall-ticket-list', this.value)">
+      </div>
+      <div id="supp-hall-ticket-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- EXAM NAMES -->
+    <section id="exam-names-section" class="section space-y-4">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="showSection('home-section','HMC 24-27')" class="hmc-btn-icon" aria-label="Home"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+        <div>
+          <h2 class="text-xl font-extrabold" style="color:var(--hmc-ink);">Exam Results</h2>
+          <p class="text-xs" style="color:var(--hmc-ink-muted);">Select a student to view published semester results</p>
+        </div>
+      </div>
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-xs pointer-events-none" style="color:var(--hmc-ink-subtle);"></i>
+        <input type="text" class="hmc-input pl-10" placeholder="Search student name…" oninput="filterListItems('exam-students-list', this.value)">
+      </div>
+      <div id="exam-students-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- SUPP NAMES -->
+    <section id="supp-names-section" class="section space-y-4">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="showSection('home-section','HMC 24-27')" class="hmc-btn-icon" aria-label="Home"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+        <div>
+          <h2 class="text-xl font-extrabold" style="color:var(--hmc-ink);">Supplementary Results</h2>
+          <p class="text-xs" style="color:var(--hmc-ink-muted);">Select a student to view supplementary exam results</p>
+        </div>
+      </div>
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-xs pointer-events-none" style="color:var(--hmc-ink-subtle);"></i>
+        <input type="text" class="hmc-input pl-10" placeholder="Search student name…" oninput="filterListItems('supp-students-list', this.value)">
+      </div>
+      <div id="supp-students-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- HALL TICKET VIEW -->
+    <section id="hall-ticket-view-section" class="section space-y-4">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="showSection('hall-ticket-options-section','Hall Ticket')" class="hmc-btn-icon" aria-label="Back"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+        <h2 id="hall-ticket-view-title" class="text-xl font-extrabold" style="color:var(--hmc-ink);">Hall Tickets</h2>
+      </div>
+      <div id="hall-tickets-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- SUPP RESULT VIEW -->
+    <section id="supp-result-section" class="section space-y-4">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="showSection('supp-names-section','Supplementary Results')" class="hmc-btn-icon" aria-label="Back"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+        <h2 id="supp-result-title" class="text-xl font-extrabold truncate" style="color:var(--hmc-ink);">Supplementary Result</h2>
+      </div>
+      <div id="supp-results-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- SEM RESULT VIEW -->
+    <section id="sem-result-section" class="section space-y-4">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="showSection('exam-names-section','Exam Results')" class="hmc-btn-icon" aria-label="Back"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+        <h2 id="sem-result-title" class="text-xl font-extrabold truncate" style="color:var(--hmc-ink);">Semester Results</h2>
+      </div>
+      <div id="sem-results-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ╔════════════════════════════╗
+         ║       ATTENDANCE           ║
+         ╚════════════════════════════╝ -->
+    <section id="attendance-section" class="section space-y-4">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="showSection('home-section','HMC 24-27')" class="hmc-btn-icon" aria-label="Back"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+        <div class="min-w-0 flex-1">
+          <h2 class="text-xl font-extrabold" style="color:var(--hmc-ink);">Class Attendance</h2>
+          <p class="text-xs" style="color:var(--hmc-ink-muted);">Live updates from the attendance register</p>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="hmc-badge hmc-badge-success"><span class="w-1.5 h-1.5 rounded-full" style="background:var(--hmc-success);"></span> Safe ≥ 75%</span>
+        <span class="hmc-badge hmc-badge-warning"><span class="w-1.5 h-1.5 rounded-full" style="background:var(--hmc-warning);"></span> Warning 60–74%</span>
+        <span class="hmc-badge hmc-badge-danger"><span class="w-1.5 h-1.5 rounded-full" style="background:var(--hmc-danger);"></span> Shortage &lt; 60%</span>
+      </div>
+
+      <!-- Search + Count -->
+      <div class="flex items-center gap-2.5">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-xs pointer-events-none" style="color:var(--hmc-ink-subtle);"></i>
+          <input type="text" id="attendance-student-search" placeholder="Search by student name…" class="hmc-input pl-10" oninput="filterStudentAttendance()">
+        </div>
+        <span id="attendance-count-badge" class="hmc-badge hmc-badge-neutral h-[44px] px-3.5 rounded-xl text-xs">0</span>
+      </div>
+
+      <!-- Mobile Card List (zero horizontal scroll!) -->
+      <div id="attendance-mobile-list" class="att-mobile-list">
+        <div class="hmc-skeleton h-20 w-full rounded-2xl"></div>
+        <div class="hmc-skeleton h-20 w-full rounded-2xl"></div>
+      </div>
+
+      <!-- Desktop Table -->
+      <div class="att-desktop-table hmc-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-left border-collapse">
+            <thead style="background:var(--hmc-surface-alt); border-bottom:1px solid var(--hmc-border);">
+              <tr>
+                <th class="px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider" style="color:var(--hmc-ink-muted);">Student Name</th>
+                <th class="px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-center" style="color:var(--hmc-ink-muted);">Total Hours</th>
+                <th class="px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-center" style="color:var(--hmc-ink-muted);">Attended</th>
+                <th class="px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-right" style="color:var(--hmc-ink-muted);">Percentage</th>
+              </tr>
+            </thead>
+            <tbody id="attendance-student-table-body">
+              <tr><td colspan="4" class="px-5 py-8 text-center text-sm" style="color:var(--hmc-ink-muted);">Loading attendance records…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIME TABLE -->
+    <section id="timetable-section" class="section space-y-4">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="showSection('home-section','HMC 24-27')" class="hmc-btn-icon" aria-label="Back"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+        <div>
+          <h2 class="text-xl font-extrabold" style="color:var(--hmc-ink);">Time Tables</h2>
+          <p class="text-xs" style="color:var(--hmc-ink-muted);">Class and examination schedules</p>
+        </div>
+      </div>
+      <div id="timetable-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- STUDY MATERIALS -->
+    <section id="notes-section" class="section space-y-4">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="showSection('home-section','HMC 24-27')" class="hmc-btn-icon" aria-label="Home"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+        <div>
+          <h2 class="text-xl font-extrabold" style="color:var(--hmc-ink);">Study Materials</h2>
+          <p class="text-xs" style="color:var(--hmc-ink-muted);">Notes, question banks, and reference documents</p>
+        </div>
+      </div>
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-xs pointer-events-none" style="color:var(--hmc-ink-subtle);"></i>
+        <input type="text" class="hmc-input pl-10" placeholder="Search study materials…" oninput="filterListItems('study-materials-list', this.value)">
+      </div>
+      <div id="study-materials-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- INTERNAL MARKS -->
+    <section id="internal-marks-section" class="section space-y-4">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="showSection('home-section','HMC 24-27')" class="hmc-btn-icon" aria-label="Back"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+        <div>
+          <h2 class="text-xl font-extrabold" style="color:var(--hmc-ink);">Internal Marks</h2>
+          <p class="text-xs" style="color:var(--hmc-ink-muted);">Your assigned internal assessment sheets</p>
+        </div>
+      </div>
+      <div id="internal-marks-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- INTERNSHIPS -->
+    <section id="internships-section" class="section space-y-4">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="showSection('home-section','HMC 24-27')" class="hmc-btn-icon" aria-label="Back"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+        <div>
+          <h2 class="text-xl font-extrabold" style="color:var(--hmc-ink);">Internship Details</h2>
+          <p class="text-xs" style="color:var(--hmc-ink-muted);">Guidelines, updates, and project resources</p>
+        </div>
+      </div>
+      <div id="internship-details-list" class="space-y-2.5"></div>
+    </section>
+  </main>
 </div>
 
-<!-- ══════════════════════════════════════════
-     FLOATING BOTTOM NAVIGATION BAR
-════════════════════════════════════════════ -->
-<nav id="bottom-nav">
-    <button id="nav-home" onclick="goHome()" class="nav-pill-btn active" title="Home">
-        <i class="fa-solid fa-house"></i>
-    </button>
-    <button onclick="showSection('notes-section','Study Material / Notes')" class="nav-pill-btn" title="Materials">
-        <i class="fa-solid fa-book-open"></i>
-    </button>
-    <button onclick="showSection('attendance-section','Attendance')" class="nav-pill-btn" title="Attendance">
-        <i class="fa-solid fa-calendar-check"></i>
-    </button>
-    <button onclick="openProfileOverlay()" class="nav-pill-btn" title="Profile">
-        <i class="fa-solid fa-user"></i>
-    </button>
+<!-- Profile Bottom Sheet Overlay -->
+<div id="profile-overlay" role="dialog" aria-modal="true" aria-label="My Profile">
+  <div id="profile-overlay-content">
+    <div class="w-10 h-1 rounded-full mx-auto mb-4" style="background:var(--hmc-border-strong);"></div>
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="text-xl font-extrabold" style="color:var(--hmc-ink);">My Profile</h2>
+      <div class="flex items-center gap-2">
+        <button type="button" id="overlayThemeToggleBtn" class="hmc-btn-icon" aria-label="Toggle theme">
+          <i class="fa-solid fa-moon text-sm" data-theme-icon></i>
+        </button>
+        <button type="button" id="closeProfileOverlayBtn" class="hmc-btn-icon" aria-label="Close profile">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex flex-col items-center mb-5">
+      <button type="button" id="overlayAvatarTrigger" title="Change profile photo" class="w-20 h-20 rounded-full flex items-center justify-center cursor-pointer relative overflow-hidden mb-2 border-0 p-0" style="background:var(--hmc-primary-soft); color:var(--hmc-primary); border:2px solid var(--hmc-primary-ring);">
+        <i class="fa-solid fa-user text-2xl" id="overlay-avatar-icon"></i>
+        <img id="overlay-avatar-img" alt="Your photo" class="w-full h-full object-cover hidden">
+        <span class="absolute inset-x-0 bottom-0 bg-slate-900/65 text-white text-[10px] py-0.5 flex justify-center">
+          <i class="fa-solid fa-camera"></i>
+        </span>
+      </button>
+      <p class="text-xs" style="color:var(--hmc-ink-muted);">Tap photo to update</p>
+    </div>
+
+    <div class="space-y-3 mb-5">
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wider mb-1" style="color:var(--hmc-ink-muted);">Full Name</label>
+        <input type="text" id="profile-name" readonly class="hmc-input">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider mb-1" style="color:var(--hmc-ink-muted);">Course</label>
+          <input type="text" id="profile-course" readonly class="hmc-input">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider mb-1" style="color:var(--hmc-ink-muted);">Semester</label>
+          <input type="text" id="profile-semester" readonly class="hmc-input">
+        </div>
+      </div>
+      <div>
+        <label for="profile-phone" class="block text-[11px] font-bold uppercase tracking-wider mb-1" style="color:var(--hmc-ink-muted);">Phone Number</label>
+        <input type="tel" id="profile-phone" placeholder="Enter your phone number" inputmode="tel" class="hmc-input">
+      </div>
+      <button type="button" id="resetPasswordOverlayBtn" class="hmc-btn hmc-btn-secondary w-full">
+        <i class="fa-solid fa-key" style="color:var(--hmc-primary);"></i> Send Password Reset Email
+      </button>
+    </div>
+
+    <div class="flex gap-2.5">
+      <button type="button" id="overlayLogoutBtn" class="hmc-btn hmc-btn-danger" style="width:52px; padding:0;" title="Log Out" aria-label="Log Out">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+      <button type="button" id="saveProfileOverlayBtn" class="hmc-btn hmc-btn-primary flex-1">
+        <i class="fa-solid fa-floppy-disk"></i> Save Profile
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile Bottom Navigation Bar -->
+<nav id="bottom-nav" class="hmc-bottom-nav hidden md:hidden" aria-label="Mobile navigation">
+  <button type="button" id="nav-home" data-nav="home-section" class="hmc-bottom-nav-item active">
+    <i class="fa-solid fa-house"></i>
+    <span>Home</span>
+  </button>
+  <button type="button" id="nav-attendance" data-nav="attendance-section" class="hmc-bottom-nav-item">
+    <i class="fa-solid fa-calendar-check"></i>
+    <span>Attendance</span>
+  </button>
+  <button type="button" id="nav-notes" data-nav="notes-section" class="hmc-bottom-nav-item">
+    <i class="fa-solid fa-book-open"></i>
+    <span>Notes</span>
+  </button>
+  <a href="dashboard.html" class="hmc-bottom-nav-item">
+    <i class="fa-solid fa-table-columns"></i>
+    <span>Dashboard</span>
+  </a>
+  <button type="button" id="nav-profile" class="hmc-bottom-nav-item">
+    <i class="fa-regular fa-user"></i>
+    <span>Profile</span>
+  </button>
 </nav>
 
-
-<!-- ══════════════════════════════════════════
-     FIREBASE + APP LOGIC  (unchanged)
-════════════════════════════════════════════ -->
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, updateDoc, collection, getDocs, onSnapshot, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc, updateDoc, collection, onSnapshot, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+  import {
+    FIREBASE_CONFIG,
+    ADMIN_EMAIL,
+    initTheme,
+    toggleTheme,
+    resolveUserStatus,
+    isApprovedUser,
+    escapeHtml,
+    sanitizeUrl,
+    sanitizeIconClass,
+    formatDateTime,
+    formatRelativeTime,
+    calcAttendanceStats,
+    showToast,
+    showConfirm
+  } from "./assets/hmc-ui.js";
 
-    const firebaseConfig = {
-        apiKey: "AIzaSyCC0CEWZA2vyzIJK5xpZrEGxeikp7cchvA",
-        authDomain: "hmc-web-7c65f.firebaseapp.com",
-        projectId: "hmc-web-7c65f",
-        storageBucket: "hmc-web-7c65f.firebasestorage.app",
-        messagingSenderId: "360307989861",
-        appId: "1:360307989861:web:970da58dff8e4ea669d58c"
-    };
+  initTheme();
+  document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
+  document.getElementById("overlayThemeToggleBtn").addEventListener("click", toggleTheme);
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+  const app = initializeApp(FIREBASE_CONFIG);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
 
-    const sectionTitles = {
-        'home-section': 'HMC 24-27',
-        'hall-ticket-options-section': 'Hall Ticket Options',
-        'sem-hall-ticket-students': 'Sem Exam Students',
-        'supp-hall-ticket-students': 'Supplementary Students',
-        'exam-names-section': 'Exam Results',
-        'supp-names-section': 'Supplementary Exam Result',
-        'timetable-section': 'Time Table',
-        'notes-section': 'Study Material / Notes',
-        'attendance-section': 'Attendance',
-        'internal-marks-section': 'Internal Mark',
-        'internships-section': 'Internship Details'
-    };
+  const sectionTitles = {
+    "home-section": "HMC 24-27",
+    "hall-ticket-options-section": "Hall Ticket",
+    "sem-hall-ticket-students": "Sem Exam Hall Tickets",
+    "supp-hall-ticket-students": "Supplementary Hall Tickets",
+    "exam-names-section": "Exam Results",
+    "supp-names-section": "Supplementary Results",
+    "hall-ticket-view-section": "Hall Tickets",
+    "supp-result-section": "Supplementary Result",
+    "sem-result-section": "Semester Results",
+    "timetable-section": "Time Tables",
+    "notes-section": "Study Materials",
+    "attendance-section": "Attendance",
+    "internal-marks-section": "Internal Marks",
+    "internships-section": "Internship Details"
+  };
 
-    let allUsers = [];
-    let examResultsUids = new Set();
-    let suppResultsUids = new Set();
-    let semHallTicketLinks = {};
-    let suppHallTicketLinks = {};
+  let allUsers = [];
+  let allAttendanceDocs = [];
+  let allBroadcasts = [];
+  let examResultsUids = new Set();
+  let suppResultsUids = new Set();
+  let semHallTicketLinks = {};
+  let suppHallTicketLinks = {};
 
-    let userDocUnsubscribe = null;
-    let usersUnsubscribe, examResultsUnsubscribe, suppResultsUnsubscribe;
-    let hallTicketsUnsubscribe, studyMaterialsUnsubscribe, timetableUnsubscribe;
-    let internshipUnsubscribe, attendanceUnsubscribe, internalMarksUnsubscribe;
-    let currentSectionResultsUnsubscribe, broadcastsUnsubscribe, webButtonsUnsubscribe = null;
-    let groupProfileUnsubscribe = null;
-    let listenersInitialized = false;
+  let userDocUnsub = null;
+  let currentSectionResultsUnsub = null;
+  let dataUnsubs = [];
+  let listenersInitialized = false;
 
-    // ── Navigate home helper ──
-    window.goHome = function() {
-        showSection('home-section', 'HMC 24-27');
-    };
+  function stopDataListeners() {
+    dataUnsubs.forEach((u) => { try { u(); } catch {} });
+    dataUnsubs = [];
+    if (currentSectionResultsUnsub) {
+      try { currentSectionResultsUnsub(); } catch {}
+      currentSectionResultsUnsub = null;
+    }
+    listenersInitialized = false;
+  }
 
-    // ── Update page heading (hero-student-name is now dynamic from Firestore) ──
-    function setPageTitle(title) {
-        // No-op: the hero title is now managed by the onSnapshot listener.
-        // Sub-section headers use their own inline h2 elements.
+  /* ── Sync Active Nav Items ── */
+  function syncNavHighlight(sectionId) {
+    document.querySelectorAll("[data-nav]").forEach((btn) => {
+      const match = btn.dataset.nav === sectionId;
+      if (btn.classList.contains("hmc-bottom-nav-item")) {
+        btn.classList.toggle("active", match);
+      } else {
+        btn.style.color = match ? "var(--hmc-primary)" : "var(--hmc-ink-secondary)";
+        btn.style.background = match ? "var(--hmc-primary-soft)" : "transparent";
+      }
+    });
+  }
+
+  /* ── Show Section ── */
+  function showSection(sectionId, titleText, studentUid, pushHistory = true) {
+    if (!document.getElementById(sectionId)) sectionId = "home-section";
+
+    document.querySelectorAll(".section").forEach((sec) => {
+      sec.classList.remove("active");
+    });
+    const activeSection = document.getElementById(sectionId);
+    if (activeSection) activeSection.classList.add("active");
+
+    syncNavHighlight(sectionId);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    const finalTitle = titleText || sectionTitles[sectionId] || "HMC 24-27";
+    if (sectionId === "sem-result-section") {
+      document.getElementById("sem-result-title").textContent = finalTitle;
+    } else if (sectionId === "supp-result-section") {
+      document.getElementById("supp-result-title").textContent = finalTitle;
     }
 
-    // ══════════════════════════════════════
-    // SHOW SECTION
-    // ══════════════════════════════════════
-    function showSection(sectionId, titleText, studentUid) {
-        const sections = document.querySelectorAll('.section');
-        sections.forEach(sec => {
-            sec.style.display = 'none';
-            sec.classList.remove('active');
-        });
-
-        const activeSection = document.getElementById(sectionId);
-        if (activeSection) {
-            activeSection.style.display = 'block';
-            activeSection.classList.add('active');
-        }
-
-        let finalTitle = titleText || sectionTitles[sectionId] || 'HMC 24-27';
-
-        if (sectionId === 'home-section') {
-            history.pushState({ section: 'home-section', title: finalTitle }, '', window.location.pathname);
+    if (pushHistory) {
+      try {
+        if (sectionId === "home-section") {
+          history.pushState({ section: "home-section", title: finalTitle }, "", window.location.pathname);
         } else {
-            history.pushState({ section: sectionId, title: finalTitle, studentUid: studentUid }, '', '#' + sectionId);
+          history.pushState({ section: sectionId, title: finalTitle, studentUid }, "", "#" + sectionId);
         }
-
-        setPageTitle(sectionId === 'home-section' ? 'HMC 24-27' : finalTitle);
-
-        // Clear search input on section switch
-        const searchInput = document.getElementById('search-input');
-        if (searchInput) {
-            searchInput.value = '';
-            const elements = document.querySelectorAll('.section .btn, .section div[style*="margin-bottom"]');
-            elements.forEach(el => el.style.display = '');
-        }
-
-        // Clean up any student results listener when switching away
-        if (sectionId !== 'sem-result-section' && sectionId !== 'supp-result-section') {
-            if (currentSectionResultsUnsubscribe) {
-                currentSectionResultsUnsubscribe();
-                currentSectionResultsUnsubscribe = null;
-            }
-        }
-
-        if (sectionId === 'sem-result-section') {
-            if (currentSectionResultsUnsubscribe) {
-                currentSectionResultsUnsubscribe();
-                currentSectionResultsUnsubscribe = null;
-            }
-            const targetUid = studentUid || (auth.currentUser ? auth.currentUser.uid : null);
-            const listEl = document.getElementById('sem-results-list');
-            if (listEl) {
-                listEl.innerHTML = "<div style='text-align:center; padding:15px; color:#64748b; font-size:0.85rem;'>Loading semester results…</div>";
-                if (targetUid) {
-                    currentSectionResultsUnsubscribe = onSnapshot(
-                        query(collection(db, "exam_results"), where("studentUid", "==", targetUid)),
-                        (snapshot) => {
-                            listEl.innerHTML = "";
-                            if (snapshot.empty) {
-                                listEl.innerHTML = "<div style='text-align:center; padding:15px; color:#64748b; font-size:0.85rem;'>No semester results published for this student.</div>";
-                                return;
-                            }
-                            const items = [];
-                            snapshot.forEach(docSnap => items.push(docSnap.data()));
-                            items.sort((a, b) => a.label.localeCompare(b.label));
-                            items.forEach(item => {
-                                const btn = document.createElement('a');
-                                btn.className = "btn";
-                                btn.href = item.link;
-                                btn.target = "_blank";
-                                btn.innerHTML = `<span>${item.label}</span><i class="fa-solid fa-graduation-cap"></i>`;
-                                listEl.appendChild(btn);
-                            });
-                        },
-                        (err) => {
-                            console.error("Error listening to exam results:", err);
-                            listEl.innerHTML = "<div style='text-align:center; padding:15px; color:#ef4444; font-size:0.85rem;'>Error loading results from database.</div>";
-                        }
-                    );
-                } else {
-                    listEl.innerHTML = "<div style='text-align:center; padding:15px; color:#64748b; font-size:0.85rem;'>No student selected.</div>";
-                }
-            }
-        }
-
-        if (sectionId === 'supp-result-section') {
-            if (currentSectionResultsUnsubscribe) {
-                currentSectionResultsUnsubscribe();
-                currentSectionResultsUnsubscribe = null;
-            }
-            const targetUid = studentUid || (auth.currentUser ? auth.currentUser.uid : null);
-            const listEl = document.getElementById('supp-results-list');
-            if (listEl) {
-                listEl.innerHTML = "<div style='text-align:center; padding:15px; color:#64748b; font-size:0.85rem;'>Loading supplementary results…</div>";
-                if (targetUid) {
-                    currentSectionResultsUnsubscribe = onSnapshot(
-                        query(collection(db, "supplementary_results"), where("studentUid", "==", targetUid)),
-                        (snapshot) => {
-                            listEl.innerHTML = "";
-                            if (snapshot.empty) {
-                                listEl.innerHTML = "<div style='text-align:center; padding:15px; color:#64748b; font-size:0.85rem;'>No supplementary results published for this student.</div>";
-                                return;
-                            }
-                            const items = [];
-                            snapshot.forEach(docSnap => items.push(docSnap.data()));
-                            items.sort((a, b) => a.label.localeCompare(b.label));
-                            items.forEach(item => {
-                                const btn = document.createElement('a');
-                                btn.className = "btn";
-                                btn.href = item.link;
-                                btn.target = "_blank";
-                                btn.innerHTML = `<span>${item.label}</span><i class="fa-solid fa-file-invoice"></i>`;
-                                listEl.appendChild(btn);
-                            });
-                        },
-                        (err) => {
-                            console.error("Error listening to supplementary results:", err);
-                            listEl.innerHTML = "<div style='text-align:center; padding:15px; color:#ef4444; font-size:0.85rem;'>Error loading results from database.</div>";
-                        }
-                    );
-                } else {
-                    listEl.innerHTML = "<div style='text-align:center; padding:15px; color:#64748b; font-size:0.85rem;'>No student selected.</div>";
-                }
-            }
-        }
+      } catch {}
     }
 
-    // ══════════════════════════════════════
-    // STUDENT LISTS UI
-    // ══════════════════════════════════════
-    function updateStudentListsUI() {
-        const examList = document.getElementById('exam-students-list');
-        const suppList = document.getElementById('supp-students-list');
-        const semHTList = document.getElementById('sem-hall-ticket-list');
-        const suppHTList = document.getElementById('supp-hall-ticket-list');
+    if (currentSectionResultsUnsub) {
+      try { currentSectionResultsUnsub(); } catch {}
+      currentSectionResultsUnsub = null;
+    }
 
-        if (examList) examList.innerHTML = "";
-        if (suppList) suppList.innerHTML = "";
-        if (semHTList) semHTList.innerHTML = "";
-        if (suppHTList) suppHTList.innerHTML = "";
+    if (sectionId === "sem-result-section") {
+      loadPerStudentResults("exam_results", "sem-results-list", studentUid, "fa-graduation-cap", "No semester results published for this student.");
+    } else if (sectionId === "supp-result-section") {
+      loadPerStudentResults("supplementary_results", "supp-results-list", studentUid, "fa-file-invoice", "No supplementary results published for this student.");
+    }
+  }
 
-        allUsers.forEach((student) => {
-            const uid = student.uid;
+  function loadPerStudentResults(collectionName, listId, studentUid, iconClass, emptyMsg) {
+    const targetUid = studentUid || auth.currentUser?.uid || null;
+    const listEl = document.getElementById(listId);
+    if (!listEl) return;
 
-            if (examList && examResultsUids.has(uid)) {
-                const btn = document.createElement('div');
-                btn.className = "btn";
-                btn.innerHTML = `<span>${student.name}</span><i class="fa-solid fa-user"></i>`;
-                btn.onclick = () => showSection('sem-result-section', student.name, uid);
-                examList.appendChild(btn);
-            }
+    if (!targetUid) {
+      listEl.innerHTML = renderEmptyHtml("fa-user-slash", "No student selected");
+      return;
+    }
 
-            if (suppList && suppResultsUids.has(uid)) {
-                const btn = document.createElement('div');
-                btn.className = "btn";
-                btn.innerHTML = `<span>${student.name}</span><i class="fa-solid fa-user"></i>`;
-                btn.onclick = () => showSection('supp-result-section', `${student.name} - Supplementary`, uid);
-                suppList.appendChild(btn);
-            }
+    listEl.innerHTML = `<div class="hmc-skeleton h-14 w-full rounded-xl"></div><div class="hmc-skeleton h-14 w-full rounded-xl"></div>`;
 
-            if (semHTList && semHallTicketLinks[uid]) {
-                const btn = document.createElement('a');
-                btn.className = "btn";
-                btn.href = semHallTicketLinks[uid];
-                btn.target = "_blank";
-                btn.innerHTML = `<span>${student.name}</span><i class="fa-solid fa-user"></i>`;
-                semHTList.appendChild(btn);
-            }
+    currentSectionResultsUnsub = onSnapshot(
+      query(collection(db, collectionName), where("studentUid", "==", targetUid)),
+      (snapshot) => {
+        if (snapshot.empty) {
+          listEl.innerHTML = renderEmptyHtml(iconClass, emptyMsg);
+          return;
+        }
+        const items = [];
+        snapshot.forEach((d) => items.push(d.data()));
+        items.sort((a, b) => (a.label || "").localeCompare(b.label || ""));
+        listEl.innerHTML = items.map((item) => renderLinkCard(item, iconClass)).join("");
+      },
+      (err) => {
+        console.error(`Error loading ${collectionName}:`, err);
+        listEl.innerHTML = renderEmptyHtml("fa-triangle-exclamation", "Unable to load results right now. Please try again.");
+      }
+    );
+  }
 
-            if (suppHTList && suppHallTicketLinks[uid]) {
-                const btn = document.createElement('a');
-                btn.className = "btn";
-                btn.href = suppHallTicketLinks[uid];
-                btn.target = "_blank";
-                btn.innerHTML = `<span>${student.name}</span><i class="fa-solid fa-file-pdf"></i>`;
-                suppHTList.appendChild(btn);
-            }
-        });
+  function renderEmptyHtml(iconClass, message) {
+    return `
+      <div class="hmc-empty">
+        <div class="hmc-empty-icon"><i class="fa-solid ${escapeHtml(iconClass)}"></i></div>
+        <p class="text-sm font-semibold" style="color:var(--hmc-ink);">${escapeHtml(message)}</p>
+      </div>
+    `;
+  }
 
-        const empty = (list, msg) => {
-            if (list && list.children.length === 0) {
-                list.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">${msg}</div>`;
-            }
+  function renderLinkCard(item, iconClass) {
+    const href = sanitizeUrl(item.link, "#");
+    const label = escapeHtml(item.label || "Untitled");
+    return `
+      <a href="${href}" target="_blank" rel="noopener noreferrer" class="hmc-list-item" data-search="${escapeHtml((item.label || "").toLowerCase())}">
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <span class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--hmc-primary-soft); color:var(--hmc-primary);">
+            <i class="fa-solid ${escapeHtml(iconClass)} text-sm"></i>
+          </span>
+          <span class="text-sm font-semibold truncate">${label}</span>
+        </div>
+        <i class="fa-solid fa-arrow-up-right-from-square text-xs flex-shrink-0" style="color:var(--hmc-ink-subtle);"></i>
+      </a>
+    `;
+  }
+
+  /* ── Filter any list container ── */
+  window.filterListItems = function (containerId, rawQuery) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const q = (rawQuery || "").trim().toLowerCase();
+    container.querySelectorAll("[data-search]").forEach((el) => {
+      const match = !q || el.dataset.search.includes(q);
+      el.style.display = match ? "" : "none";
+    });
+  };
+
+  /* ── Student Lists UI ── */
+  function updateStudentListsUI() {
+    const examList = document.getElementById("exam-students-list");
+    const suppList = document.getElementById("supp-students-list");
+    const semHTList = document.getElementById("sem-hall-ticket-list");
+    const suppHTList = document.getElementById("supp-hall-ticket-list");
+
+    const buildButton = (student, icon, onClick) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hmc-list-item";
+      btn.dataset.search = (student.name || "").toLowerCase();
+      btn.innerHTML = `
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <span class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--hmc-primary-soft); color:var(--hmc-primary);">
+            <i class="fa-solid ${icon} text-sm"></i>
+          </span>
+          <span class="text-sm font-semibold truncate">${escapeHtml(student.name || "Student")}</span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-xs flex-shrink-0" style="color:var(--hmc-ink-subtle);"></i>
+      `;
+      btn.addEventListener("click", onClick);
+      return btn;
+    };
+
+    const buildAnchor = (student, href, icon) => {
+      const a = document.createElement("a");
+      a.className = "hmc-list-item";
+      a.href = sanitizeUrl(href, "#");
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.dataset.search = (student.name || "").toLowerCase();
+      a.innerHTML = `
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <span class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--hmc-success-bg); color:var(--hmc-success);">
+            <i class="fa-solid ${icon} text-sm"></i>
+          </span>
+          <span class="text-sm font-semibold truncate">${escapeHtml(student.name || "Student")}</span>
+        </div>
+        <i class="fa-solid fa-arrow-up-right-from-square text-xs flex-shrink-0" style="color:var(--hmc-ink-subtle);"></i>
+      `;
+      return a;
+    };
+
+    if (examList) examList.innerHTML = "";
+    if (suppList) suppList.innerHTML = "";
+    if (semHTList) semHTList.innerHTML = "";
+    if (suppHTList) suppHTList.innerHTML = "";
+
+    allUsers.forEach((student) => {
+      const uid = student.uid;
+      if (examList && examResultsUids.has(uid)) {
+        examList.appendChild(buildButton(student, "fa-graduation-cap", () => showSection("sem-result-section", student.name, uid)));
+      }
+      if (suppList && suppResultsUids.has(uid)) {
+        suppList.appendChild(buildButton(student, "fa-file-invoice", () => showSection("supp-result-section", `${student.name} — Supplementary`, uid)));
+      }
+      if (semHTList && semHallTicketLinks[uid]) {
+        semHTList.appendChild(buildAnchor(student, semHallTicketLinks[uid], "fa-id-card"));
+      }
+      if (suppHTList && suppHallTicketLinks[uid]) {
+        suppHTList.appendChild(buildAnchor(student, suppHallTicketLinks[uid], "fa-file-pdf"));
+      }
+    });
+
+    const checkEmpty = (el, icon, msg) => {
+      if (el && el.children.length === 0) el.innerHTML = renderEmptyHtml(icon, msg);
+    };
+    checkEmpty(examList, "fa-graduation-cap", "No student exam results published yet.");
+    checkEmpty(suppList, "fa-file-invoice", "No supplementary results published yet.");
+    checkEmpty(semHTList, "fa-id-card", "No hall tickets published yet.");
+    checkEmpty(suppHTList, "fa-file-pdf", "No supplementary hall tickets published yet.");
+  }
+
+  /* ── Class Attendance (Mobile Cards + Desktop Table) ── */
+  function renderAttendance(docs) {
+    const mobileList = document.getElementById("attendance-mobile-list");
+    const tbody = document.getElementById("attendance-student-table-body");
+    const countBadge = document.getElementById("attendance-count-badge");
+    if (countBadge) countBadge.textContent = `${docs.length} student${docs.length === 1 ? "" : "s"}`;
+
+    if (!docs.length) {
+      if (mobileList) mobileList.innerHTML = renderEmptyHtml("fa-calendar-xmark", "No attendance records found.");
+      if (tbody) tbody.innerHTML = `<tr><td colspan="4" class="px-5 py-10 text-center text-sm" style="color:var(--hmc-ink-muted);">No attendance records found.</td></tr>`;
+      return;
+    }
+
+    if (mobileList) {
+      mobileList.innerHTML = docs.map((s) => {
+        const st = calcAttendanceStats(s.totalHours, s.attendedHours);
+        return `
+          <div class="hmc-card p-4">
+            <div class="flex items-start justify-between gap-2 mb-2.5">
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold truncate" style="color:var(--hmc-ink);">${escapeHtml(s.name || "Student")}</div>
+                <div class="text-xs mt-0.5 tabular-nums" style="color:var(--hmc-ink-muted);">
+                  ${st.attended} / ${st.total} hours attended
+                </div>
+              </div>
+              <span class="hmc-badge ${st.badgeClass} tabular-nums">${st.pctDisplay}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full overflow-hidden" style="background:var(--hmc-surface-alt); border:1px solid var(--hmc-border);">
+              <div class="h-full rounded-full" style="width:${st.pct}%; background:${st.barColor}; transition:width 0.4s ease;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    if (tbody) {
+      tbody.innerHTML = docs.map((s) => {
+        const st = calcAttendanceStats(s.totalHours, s.attendedHours);
+        return `
+          <tr style="border-bottom:1px solid var(--hmc-border);">
+            <td class="px-5 py-3.5 text-sm font-semibold" style="color:var(--hmc-ink);">${escapeHtml(s.name || "Student")}</td>
+            <td class="px-5 py-3.5 text-sm text-center tabular-nums" style="color:var(--hmc-ink-secondary);">${st.total}</td>
+            <td class="px-5 py-3.5 text-sm text-center tabular-nums" style="color:var(--hmc-ink-secondary);">${st.attended}</td>
+            <td class="px-5 py-3.5 text-right">
+              <span class="hmc-badge ${st.badgeClass} tabular-nums">${st.pctDisplay}%</span>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+  }
+
+  window.filterStudentAttendance = function () {
+    const q = (document.getElementById("attendance-student-search")?.value || "").trim().toLowerCase();
+    const filtered = q
+      ? allAttendanceDocs.filter((d) => (d.name || "").toLowerCase().includes(q))
+      : allAttendanceDocs;
+    renderAttendance(filtered);
+  };
+
+  /* ── Global List Renderer ── */
+  function renderGlobalList(elementId, items, iconClass, emptyMsg) {
+    const listEl = document.getElementById(elementId);
+    if (!listEl) return;
+    if (!items.length) {
+      listEl.innerHTML = renderEmptyHtml(iconClass, emptyMsg || "No items published yet.");
+      return;
+    }
+    listEl.innerHTML = items.map((item) => renderLinkCard(item, iconClass)).join("");
+  }
+
+  /* ── Broadcast Modal Logic ── */
+  function openBroadcastModal(markSeen = false) {
+    const modal = document.getElementById("broadcast-modal");
+    const msgEl = document.getElementById("broadcast-message");
+    const histWrap = document.getElementById("broadcast-history-wrap");
+    const histList = document.getElementById("broadcast-history-list");
+    if (!modal || !msgEl) return;
+
+    if (!allBroadcasts.length) {
+      msgEl.textContent = "No college announcements have been posted yet.";
+      histWrap.classList.add("hidden");
+    } else {
+      const latest = allBroadcasts[0];
+      msgEl.textContent = latest.message || "";
+      if (markSeen) window.currentBroadcastId = latest.id;
+
+      const rest = allBroadcasts.slice(1);
+      if (rest.length) {
+        histWrap.classList.remove("hidden");
+        histList.innerHTML = rest.map((b) => `
+          <div class="p-3 rounded-xl text-xs" style="background:var(--hmc-surface-alt); border:1px solid var(--hmc-border);">
+            <p class="whitespace-pre-wrap break-words" style="color:var(--hmc-ink);">${escapeHtml(b.message || "")}</p>
+            <div class="mt-1.5 text-[10px]" style="color:var(--hmc-ink-muted);">${escapeHtml(formatDateTime(b.createdAt))}</div>
+          </div>
+        `).join("");
+      } else {
+        histWrap.classList.add("hidden");
+      }
+    }
+    modal.classList.remove("hidden");
+  }
+
+  function closeBroadcastModal() {
+    document.getElementById("broadcast-modal")?.classList.add("hidden");
+    if (window.currentBroadcastId) {
+      localStorage.setItem("hmc_last_seen_broadcast", window.currentBroadcastId);
+      document.getElementById("bell-dot")?.classList.add("hidden");
+    }
+  }
+
+  document.getElementById("bellBtn").addEventListener("click", () => openBroadcastModal(true));
+  document.getElementById("noticeBannerBtn").addEventListener("click", () => openBroadcastModal(true));
+  document.getElementById("closeBroadcastBtn").addEventListener("click", closeBroadcastModal);
+  document.getElementById("ackBroadcastBtn").addEventListener("click", closeBroadcastModal);
+  document.getElementById("broadcast-modal").addEventListener("click", (e) => {
+    if (e.target.id === "broadcast-modal") closeBroadcastModal();
+  });
+
+  /* ── Load Caches Instantly ── */
+  function loadCachesAndRender() {
+    try {
+      const cu = localStorage.getItem("hmc_cache_users");
+      const ce = localStorage.getItem("hmc_cache_exam_results_uids");
+      const cs = localStorage.getItem("hmc_cache_supp_results_uids");
+      const csh = localStorage.getItem("hmc_cache_sem_hall_ticket_links");
+      const csp = localStorage.getItem("hmc_cache_supp_hall_ticket_links");
+      if (cu) allUsers = JSON.parse(cu);
+      if (ce) examResultsUids = new Set(JSON.parse(ce));
+      if (cs) suppResultsUids = new Set(JSON.parse(cs));
+      if (csh) semHallTicketLinks = JSON.parse(csh);
+      if (csp) suppHallTicketLinks = JSON.parse(csp);
+      updateStudentListsUI();
+
+      const cm = localStorage.getItem("hmc_cache_study_materials");
+      if (cm) renderGlobalList("study-materials-list", JSON.parse(cm), "fa-book-open", "No study materials published yet.");
+      const ct = localStorage.getItem("hmc_cache_time_table");
+      if (ct) renderGlobalList("timetable-list", JSON.parse(ct), "fa-clock", "No timetables published yet.");
+      const ci = localStorage.getItem("hmc_cache_internship_details");
+      if (ci) renderGlobalList("internship-details-list", JSON.parse(ci), "fa-briefcase", "No internship details published yet.");
+      const cim = localStorage.getItem("hmc_cache_internal_marks");
+      if (cim) renderGlobalList("internal-marks-list", JSON.parse(cim), "fa-clipboard-check", "No internal marks sheets assigned to you.");
+      const ca = localStorage.getItem("hmc_cache_attendance_class");
+      if (ca) {
+        allAttendanceDocs = JSON.parse(ca);
+        renderAttendance(allAttendanceDocs);
+      }
+    } catch (e) {
+      console.warn("Cache restore skipped:", e);
+    }
+  }
+
+  /* ── Real-time Firestore Listeners ── */
+  function initializeRealtimeListeners(currentUid) {
+    if (listenersInitialized) return;
+    listenersInitialized = true;
+
+    // 1. Users (supports both status & approved)
+    dataUnsubs.push(onSnapshot(collection(db, "users"), (snapshot) => {
+      allUsers = [];
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        if (isApprovedUser(data)) {
+          allUsers.push({ uid: docSnap.id, ...data });
+        }
+      });
+      allUsers.sort((a, b) => {
+        const oa = a.displayOrder !== undefined ? Number(a.displayOrder) : 999999;
+        const ob = b.displayOrder !== undefined ? Number(b.displayOrder) : 999999;
+        if (oa !== ob) return oa - ob;
+        return (a.name || "").localeCompare(b.name || "");
+      });
+      localStorage.setItem("hmc_cache_users", JSON.stringify(allUsers));
+      updateStudentListsUI();
+    }, (err) => console.error("Users listener error:", err)));
+
+    // 2. Group Profile Image
+    dataUnsubs.push(onSnapshot(doc(db, "settings", "group_profile"), (docSnap) => {
+      const icon = document.getElementById("group-avatar-icon");
+      const img = document.getElementById("group-avatar-img");
+      const url = docSnap.exists() ? sanitizeUrl(docSnap.data().groupImageUrl, "") : "";
+      if (url && img) {
+        img.src = url;
+        img.classList.remove("hidden");
+        icon?.classList.add("hidden");
+      } else {
+        img?.classList.add("hidden");
+        icon?.classList.remove("hidden");
+      }
+    }));
+
+    // 3. Exam results index
+    dataUnsubs.push(onSnapshot(collection(db, "exam_results"), (snapshot) => {
+      examResultsUids = new Set();
+      snapshot.forEach((d) => { if (d.data().studentUid) examResultsUids.add(d.data().studentUid); });
+      localStorage.setItem("hmc_cache_exam_results_uids", JSON.stringify([...examResultsUids]));
+      updateStudentListsUI();
+    }));
+
+    // 4. Supplementary results index
+    dataUnsubs.push(onSnapshot(collection(db, "supplementary_results"), (snapshot) => {
+      suppResultsUids = new Set();
+      snapshot.forEach((d) => { if (d.data().studentUid) suppResultsUids.add(d.data().studentUid); });
+      localStorage.setItem("hmc_cache_supp_results_uids", JSON.stringify([...suppResultsUids]));
+      updateStudentListsUI();
+    }));
+
+    // 5. Hall tickets
+    dataUnsubs.push(onSnapshot(collection(db, "hall_tickets"), (snapshot) => {
+      semHallTicketLinks = {};
+      suppHallTicketLinks = {};
+      snapshot.forEach((d) => {
+        const data = d.data();
+        if (data.studentUid && data.link) {
+          if (data.label === "Sem Exam Hall Ticket") semHallTicketLinks[data.studentUid] = data.link;
+          else if (data.label === "Supplementary Hall Ticket") suppHallTicketLinks[data.studentUid] = data.link;
+        }
+      });
+      localStorage.setItem("hmc_cache_sem_hall_ticket_links", JSON.stringify(semHallTicketLinks));
+      localStorage.setItem("hmc_cache_supp_hall_ticket_links", JSON.stringify(suppHallTicketLinks));
+      updateStudentListsUI();
+    }));
+
+    // 6. Study Materials
+    dataUnsubs.push(onSnapshot(collection(db, "study_materials"), (snapshot) => {
+      const items = [];
+      snapshot.forEach((d) => items.push({ id: d.id, ...d.data() }));
+      items.sort((a, b) => (a.label || "").localeCompare(b.label || ""));
+      localStorage.setItem("hmc_cache_study_materials", JSON.stringify(items));
+      renderGlobalList("study-materials-list", items, "fa-book-open", "No study materials published yet.");
+    }));
+
+    // 7. Time Table
+    dataUnsubs.push(onSnapshot(collection(db, "time_table"), (snapshot) => {
+      const items = [];
+      snapshot.forEach((d) => items.push({ id: d.id, ...d.data() }));
+      items.sort((a, b) => (a.label || "").localeCompare(b.label || ""));
+      localStorage.setItem("hmc_cache_time_table", JSON.stringify(items));
+      renderGlobalList("timetable-list", items, "fa-clock", "No timetables published yet.");
+    }));
+
+    // 8. Internships
+    dataUnsubs.push(onSnapshot(collection(db, "internship_details"), (snapshot) => {
+      const items = [];
+      snapshot.forEach((d) => items.push({ id: d.id, ...d.data() }));
+      items.sort((a, b) => (a.label || "").localeCompare(b.label || ""));
+      localStorage.setItem("hmc_cache_internship_details", JSON.stringify(items));
+      renderGlobalList("internship-details-list", items, "fa-briefcase", "No internship details published yet.");
+    }));
+
+    // 9. Attendance (dedicated collection, real-time delete sync)
+    dataUnsubs.push(onSnapshot(collection(db, "attendance"), (snapshot) => {
+      allAttendanceDocs = [];
+      snapshot.forEach((d) => allAttendanceDocs.push({ id: d.id, ...d.data() }));
+      allAttendanceDocs.sort((a, b) => {
+        const oa = a.displayOrder !== undefined ? Number(a.displayOrder) : 9999;
+        const ob = b.displayOrder !== undefined ? Number(b.displayOrder) : 9999;
+        if (oa !== ob) return oa - ob;
+        return (a.name || "").localeCompare(b.name || "");
+      });
+      localStorage.setItem("hmc_cache_attendance_class", JSON.stringify(allAttendanceDocs));
+      window.filterStudentAttendance();
+    }));
+
+    // 10. Internal Marks (student-specific)
+    dataUnsubs.push(onSnapshot(
+      query(collection(db, "internal_marks"), where("studentUid", "==", currentUid)),
+      (snapshot) => {
+        const items = [];
+        snapshot.forEach((d) => items.push({ id: d.id, ...d.data() }));
+        items.sort((a, b) => (a.label || "").localeCompare(b.label || ""));
+        localStorage.setItem("hmc_cache_internal_marks", JSON.stringify(items));
+        renderGlobalList("internal-marks-list", items, "fa-clipboard-check", "No internal marks sheets assigned to you.");
+      }
+    ));
+
+    // 11. Broadcasts (live snippet + latest 5)
+    dataUnsubs.push(onSnapshot(
+      query(collection(db, "broadcasts"), orderBy("createdAt", "desc"), limit(5)),
+      (snapshot) => {
+        allBroadcasts = [];
+        snapshot.forEach((d) => allBroadcasts.push({ id: d.id, ...d.data() }));
+
+        const bannerText = document.getElementById("notice-banner-text");
+        const bannerTime = document.getElementById("notice-banner-time");
+        const bellDot = document.getElementById("bell-dot");
+
+        if (!allBroadcasts.length) {
+          if (bannerText) bannerText.textContent = "No active announcements right now";
+          if (bannerTime) bannerTime.textContent = "";
+          bellDot?.classList.add("hidden");
+          return;
+        }
+
+        const latest = allBroadcasts[0];
+        if (bannerText) bannerText.textContent = latest.message || "View latest announcement";
+        if (bannerTime) bannerTime.textContent = formatRelativeTime(latest.createdAt);
+
+        const lastSeenId = localStorage.getItem("hmc_last_seen_broadcast");
+        if (latest.id !== lastSeenId) {
+          bellDot?.classList.remove("hidden");
+          openBroadcastModal(true);
+        } else {
+          bellDot?.classList.add("hidden");
+        }
+      }
+    ));
+
+    // 12. Dynamic Website Buttons (XSS-safe DOM creation)
+    dataUnsubs.push(onSnapshot(
+      query(collection(db, "website_buttons"), orderBy("order", "asc")),
+      (snapshot) => {
+        const wrap = document.getElementById("custom-dynamic-buttons-wrap");
+        const container = document.getElementById("custom-dynamic-buttons-container");
+        if (!wrap || !container) return;
+
+        container.innerHTML = "";
+        if (snapshot.empty) {
+          wrap.classList.add("hidden");
+          return;
+        }
+
+        const buttons = [];
+        snapshot.forEach((d) => buttons.push({ id: d.id, ...d.data() }));
+        const mainButtons = buttons.filter((b) => !b.parentId);
+        if (!mainButtons.length) {
+          wrap.classList.add("hidden");
+          return;
+        }
+        wrap.classList.remove("hidden");
+
+        const makeActionNode = (item) => {
+          const isUrl = item.actionLink && /^https?:\/\//i.test(item.actionLink.trim());
+          const iconCls = sanitizeIconClass(item.iconClass, "fa-solid fa-link");
+          const el = document.createElement(isUrl ? "a" : "button");
+          el.className = "hmc-list-item";
+          if (isUrl) {
+            el.href = sanitizeUrl(item.actionLink, "#");
+            el.target = "_blank";
+            el.rel = "noopener noreferrer";
+          } else {
+            el.type = "button";
+            el.addEventListener("click", () => showSection(item.actionLink || "home-section", item.label));
+          }
+          el.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <span class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--hmc-primary-soft); color:var(--hmc-primary);">
+                <i class="${iconCls} text-xs"></i>
+              </span>
+              <span class="text-sm font-semibold truncate">${escapeHtml(item.label || "Link")}</span>
+            </div>
+            <i class="fa-solid ${isUrl ? "fa-arrow-up-right-from-square" : "fa-chevron-right"} text-xs flex-shrink-0" style="color:var(--hmc-ink-subtle);"></i>
+          `;
+          return el;
         };
-        empty(examList, 'No student exam results published yet.');
-        empty(suppList, 'No supplementary results published yet.');
-        empty(semHTList, 'No hall tickets published yet.');
-        empty(suppHTList, 'No supplementary hall tickets published yet.');
-    }
 
-    // ══════════════════════════════════════
-    // DYNAMIC CLASS ATTENDANCE TABLE LOGIC
-    // ══════════════════════════════════════
-    function renderAttendanceTable(docsToRender) {
-        const tbody = document.getElementById('attendance-student-table-body');
-        if (!tbody) return;
-        tbody.innerHTML = '';
-
-        if (docsToRender.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-sm text-slate-500 italic">No attendance records found.</td></tr>';
-            return;
-        }
-
-        docsToRender.forEach(student => {
-            const row = document.createElement('tr');
-            row.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
-            
-            const totalHours = student.totalHours !== undefined ? student.totalHours : 0;
-            const attendedHours = student.attendedHours !== undefined ? student.attendedHours : 0;
-            let percentage = totalHours > 0 ? ((attendedHours / totalHours) * 100).toFixed(1) : 0;
-            
-            let badgeStyle = "background:rgba(100,116,139,0.15); color:#94a3b8; border:1px solid rgba(100,116,139,0.25)";
-            if (totalHours > 0) {
-                if (percentage >= 75) badgeStyle = "background:rgba(16,185,129,0.12); color:#34d399; border:1px solid rgba(16,185,129,0.25)";
-                else if (percentage >= 60) badgeStyle = "background:rgba(245,158,11,0.12); color:#fbbf24; border:1px solid rgba(245,158,11,0.25)";
-                else badgeStyle = "background:rgba(239,68,68,0.12); color:#f87171; border:1px solid rgba(239,68,68,0.25)";
-            }
-
-            row.innerHTML = `
-                <td class="px-4 py-4 whitespace-nowrap">
-                    <div class="text-sm font-bold text-white">${student.name}</div>
-                </td>
-                <td class="px-4 py-4 whitespace-nowrap text-center text-sm font-medium text-slate-300">${totalHours}</td>
-                <td class="px-4 py-4 whitespace-nowrap text-center text-sm font-medium text-slate-300">${attendedHours}</td>
-                <td class="px-4 py-4 whitespace-nowrap text-right">
-                    <span class="px-3 py-1 rounded-full text-xs font-black" style="${badgeStyle}">${percentage}%</span>
-                </td>
+        mainButtons.forEach((main) => {
+          const subs = buttons.filter((b) => b.parentId === main.id);
+          if (subs.length) {
+            const header = document.createElement("button");
+            header.type = "button";
+            header.className = "hmc-list-item";
+            const iconCls = sanitizeIconClass(main.iconClass, "fa-solid fa-folder");
+            header.innerHTML = `
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <span class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--hmc-primary-soft); color:var(--hmc-primary);">
+                  <i class="${iconCls} text-xs"></i>
+                </span>
+                <span class="text-sm font-semibold truncate">${escapeHtml(main.label || "Menu")}</span>
+              </div>
+              <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200" style="color:var(--hmc-ink-subtle);"></i>
             `;
-            tbody.appendChild(row);
+            const subWrap = document.createElement("div");
+            subWrap.className = "hidden pl-4 ml-4 space-y-2 mt-2";
+            subWrap.style.borderLeft = "2px solid var(--hmc-border)";
+            subs.forEach((sub) => subWrap.appendChild(makeActionNode(sub)));
+
+            header.addEventListener("click", () => {
+              const open = !subWrap.classList.contains("hidden");
+              subWrap.classList.toggle("hidden", open);
+              header.querySelector(".fa-chevron-down").style.transform = open ? "rotate(0deg)" : "rotate(180deg)";
+            });
+
+            container.appendChild(header);
+            container.appendChild(subWrap);
+          } else {
+            container.appendChild(makeActionNode(main));
+          }
         });
+      }
+    ));
+  }
+
+  /* ── Avatar Helpers & Compression ── */
+  function updateAvatarUI(imageSrc) {
+    const ids = [
+      ["trigger-icon", "trigger-img"],
+      ["avatar-icon", "avatar-img"],
+      ["overlay-avatar-icon", "overlay-avatar-img"]
+    ];
+    ids.forEach(([iconId, imgId]) => {
+      const icon = document.getElementById(iconId);
+      const img = document.getElementById(imgId);
+      if (!icon || !img) return;
+      if (imageSrc) {
+        icon.classList.add("hidden");
+        img.src = imageSrc;
+        img.classList.remove("hidden");
+      } else {
+        icon.classList.remove("hidden");
+        img.classList.add("hidden");
+      }
+    });
+  }
+
+  function triggerProfilePicUpload() {
+    document.getElementById("profile-pic-input")?.click();
+  }
+
+  document.getElementById("dropdown-avatar").addEventListener("click", triggerProfilePicUpload);
+  document.getElementById("overlayAvatarTrigger").addEventListener("click", triggerProfilePicUpload);
+  document.getElementById("profile-pic-input").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !auth.currentUser) return;
+    if (!file.type.startsWith("image/")) {
+      showToast("Please select a valid image file.", "warning");
+      return;
     }
-
-    window.filterStudentAttendance = function() {
-        const searchInput = (document.getElementById('attendance-student-search')?.value || '').toLowerCase();
-        const cached = localStorage.getItem('hmc_cache_attendance_class');
-        if (!cached) return;
-        
-        let docs = JSON.parse(cached);
-        if (searchInput) {
-            docs = docs.filter(d => d.name.toLowerCase().includes(searchInput));
-        }
-        renderAttendanceTable(docs);
-    };
-
-    // ══════════════════════════════════════
-    // RENDER GLOBAL LIST
-    // ══════════════════════════════════════
-    function renderGlobalList(elementId, items, iconClass) {
-        const listEl = document.getElementById(elementId);
-        if (!listEl) return;
-        listEl.innerHTML = "";
-        if (items.length === 0) {
-            let msg = "No items published yet.";
-            if (elementId === 'attendance-list') msg = "No attendance sheets assigned to you.";
-            if (elementId === 'internal-marks-list') msg = "No internal marks sheets assigned to you.";
-            listEl.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">${msg}</div>`;
-            return;
-        }
-        items.forEach(item => {
-            const btn = document.createElement('a');
-            btn.className = "btn";
-            btn.href = item.link;
-            btn.target = "_blank";
-            btn.innerHTML = `<span>${item.label}</span><i class="fa-solid ${iconClass}"></i>`;
-            listEl.appendChild(btn);
-        });
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("Please choose an image smaller than 5 MB.", "warning");
+      return;
     }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = async () => {
+        const size = 256;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const minSide = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
 
-    // ══════════════════════════════════════
-    // LOAD CACHES AND RENDER INSTANTLY
-    // ══════════════════════════════════════
-    function loadCachesAndRender() {
+        localStorage.setItem("hmc_user_profile_pic", dataUrl);
+        updateAvatarUI(dataUrl);
         try {
-            const cachedUsers = localStorage.getItem('hmc_cache_users');
-            const cachedExamResults = localStorage.getItem('hmc_cache_exam_results_uids');
-            const cachedSuppResults = localStorage.getItem('hmc_cache_supp_results_uids');
-            const cachedSemHT = localStorage.getItem('hmc_cache_sem_hall_ticket_links');
-            const cachedSuppHT = localStorage.getItem('hmc_cache_supp_hall_ticket_links');
-
-            if (cachedUsers) allUsers = JSON.parse(cachedUsers);
-            if (cachedExamResults) examResultsUids = new Set(JSON.parse(cachedExamResults));
-            if (cachedSuppResults) suppResultsUids = new Set(JSON.parse(cachedSuppResults));
-            if (cachedSemHT) semHallTicketLinks = JSON.parse(cachedSemHT);
-            if (cachedSuppHT) suppHallTicketLinks = JSON.parse(cachedSuppHT);
-
-            updateStudentListsUI();
-
-            const cachedMaterials = localStorage.getItem('hmc_cache_study_materials');
-            if (cachedMaterials) renderGlobalList('study-materials-list', JSON.parse(cachedMaterials), 'fa-book-open');
-
-            const cachedTimetable = localStorage.getItem('hmc_cache_time_table');
-            if (cachedTimetable) renderGlobalList('timetable-list', JSON.parse(cachedTimetable), 'fa-clock');
-
-            const cachedInternships = localStorage.getItem('hmc_cache_internship_details');
-            if (cachedInternships) renderGlobalList('internship-details-list', JSON.parse(cachedInternships), 'fa-briefcase');
-
-            const cachedAttendance = localStorage.getItem('hmc_cache_attendance');
-            if (cachedAttendance) renderGlobalList('attendance-list', JSON.parse(cachedAttendance), 'fa-calendar-check');
-
-            const cachedInternalMarks = localStorage.getItem('hmc_cache_internal_marks');
-            if (cachedInternalMarks) renderGlobalList('internal-marks-list', JSON.parse(cachedInternalMarks), 'fa-clipboard-check');
-        } catch (e) {
-            console.error("Error loading cache:", e);
+          await updateDoc(doc(db, "users", auth.currentUser.uid), { profilePic: dataUrl });
+          showToast("Profile photo updated!", "success");
+        } catch (err) {
+          showToast("Failed to sync photo: " + err.message, "error");
         }
-    }
-
-    // ══════════════════════════════════════
-    // HIDE AUTH OVERLAY
-    // ══════════════════════════════════════
-    function hideAuthLoadingOverlay() {
-        const overlay = document.getElementById('auth-loading-overlay');
-        if (overlay) {
-            overlay.style.opacity = '0';
-            setTimeout(() => { overlay.style.display = 'none'; }, 400);
-        }
-    }
-
-    // ══════════════════════════════════════
-    // BROADCAST ACKNOWLEDGE
-    // ══════════════════════════════════════
-    function acknowledgeBroadcast() {
-        const modal = document.getElementById('broadcast-modal');
-        if (modal) modal.style.display = 'none';
-        if (window.currentBroadcastId) {
-            localStorage.setItem('hmc_last_seen_broadcast', window.currentBroadcastId);
-        }
-    }
-    window.acknowledgeBroadcast = acknowledgeBroadcast;
-
-    // ══════════════════════════════════════
-    // REAL-TIME LISTENERS
-    // ══════════════════════════════════════
-    function initializeRealtimeListeners(currentUid) {
-        if (listenersInitialized) return;
-        listenersInitialized = true;
-
-        // 1. Users list
-        usersUnsubscribe = onSnapshot(collection(db, "users"), (snapshot) => {
-            allUsers = [];
-            snapshot.forEach(docSnap => {
-                const data = docSnap.data();
-                if (data.approved === true) {
-                    allUsers.push({ uid: docSnap.id, ...data });
-                }
-            });
-            allUsers.sort((a, b) => {
-                const orderA = a.displayOrder !== undefined ? Number(a.displayOrder) : 999999;
-                const orderB = b.displayOrder !== undefined ? Number(b.displayOrder) : 999999;
-                if (orderA !== orderB) return orderA - orderB;
-                return a.name.localeCompare(b.name);
-            });
-            localStorage.setItem('hmc_cache_users', JSON.stringify(allUsers));
-            updateStudentListsUI();
-        }, (err) => console.error("Error listening to users:", err));
-
-        // Group Profile Listener
-        groupProfileUnsubscribe = onSnapshot(doc(db, "settings", "group_profile"), (docSnap) => {
-            const icon = document.getElementById('group-avatar-icon');
-            const img = document.getElementById('group-avatar-img');
-            if (docSnap.exists() && docSnap.data().groupImageUrl) {
-                const url = docSnap.data().groupImageUrl;
-                if (img) { img.src = url; img.style.display = 'block'; }
-                if (icon) icon.style.display = 'none';
-            } else {
-                if (img) { img.src = ''; img.style.display = 'none'; }
-                if (icon) icon.style.display = 'block';
-            }
-        }, (err) => console.error("Error listening to group profile:", err));
-
-        // 2. Exam results
-        examResultsUnsubscribe = onSnapshot(collection(db, "exam_results"), (snapshot) => {
-            examResultsUids = new Set();
-            snapshot.forEach(docSnap => {
-                const data = docSnap.data();
-                if (data.studentUid) examResultsUids.add(data.studentUid);
-            });
-            localStorage.setItem('hmc_cache_exam_results_uids', JSON.stringify(Array.from(examResultsUids)));
-            updateStudentListsUI();
-        }, (err) => console.error("Error listening to exam_results:", err));
-
-        // 3. Supplementary results
-        suppResultsUnsubscribe = onSnapshot(collection(db, "supplementary_results"), (snapshot) => {
-            suppResultsUids = new Set();
-            snapshot.forEach(docSnap => {
-                const data = docSnap.data();
-                if (data.studentUid) suppResultsUids.add(data.studentUid);
-            });
-            localStorage.setItem('hmc_cache_supp_results_uids', JSON.stringify(Array.from(suppResultsUids)));
-            updateStudentListsUI();
-        }, (err) => console.error("Error listening to supplementary_results:", err));
-
-        // 4. Hall tickets
-        hallTicketsUnsubscribe = onSnapshot(collection(db, "hall_tickets"), (snapshot) => {
-            semHallTicketLinks = {};
-            suppHallTicketLinks = {};
-            snapshot.forEach(docSnap => {
-                const data = docSnap.data();
-                if (data.studentUid && data.link) {
-                    if (data.label === "Sem Exam Hall Ticket") {
-                        semHallTicketLinks[data.studentUid] = data.link;
-                    } else if (data.label === "Supplementary Hall Ticket") {
-                        suppHallTicketLinks[data.studentUid] = data.link;
-                    }
-                }
-            });
-            localStorage.setItem('hmc_cache_sem_hall_ticket_links', JSON.stringify(semHallTicketLinks));
-            localStorage.setItem('hmc_cache_supp_hall_ticket_links', JSON.stringify(suppHallTicketLinks));
-            updateStudentListsUI();
-        }, (err) => console.error("Error listening to hall_tickets:", err));
-
-        // 5. Study Materials
-        studyMaterialsUnsubscribe = onSnapshot(collection(db, "study_materials"), (snapshot) => {
-            const items = [];
-            snapshot.forEach(docSnap => items.push({ id: docSnap.id, ...docSnap.data() }));
-            items.sort((a, b) => a.label.localeCompare(b.label));
-            localStorage.setItem('hmc_cache_study_materials', JSON.stringify(items));
-            renderGlobalList('study-materials-list', items, 'fa-book-open');
-        }, (err) => console.error("Error listening to study_materials:", err));
-
-        // 6. Time Table
-        timetableUnsubscribe = onSnapshot(collection(db, "time_table"), (snapshot) => {
-            const items = [];
-            snapshot.forEach(docSnap => items.push({ id: docSnap.id, ...docSnap.data() }));
-            items.sort((a, b) => a.label.localeCompare(b.label));
-            localStorage.setItem('hmc_cache_time_table', JSON.stringify(items));
-            renderGlobalList('timetable-list', items, 'fa-clock');
-        }, (err) => console.error("Error listening to time_table:", err));
-
-        // 7. Internship Details
-        internshipUnsubscribe = onSnapshot(collection(db, "internship_details"), (snapshot) => {
-            const items = [];
-            snapshot.forEach(docSnap => items.push({ id: docSnap.id, ...docSnap.data() }));
-            items.sort((a, b) => a.label.localeCompare(b.label));
-            localStorage.setItem('hmc_cache_internship_details', JSON.stringify(items));
-            renderGlobalList('internship-details-list', items, 'fa-briefcase');
-        }, (err) => console.error("Error listening to internship_details:", err));
-
-        // 8. Class Attendance (from dedicated attendance collection)
-        attendanceUnsubscribe = onSnapshot(collection(db, "attendance"), (snapshot) => {
-            const docs = [];
-            snapshot.forEach(d => {
-                docs.push({ id: d.id, ...d.data() });
-            });
-            docs.sort((a, b) => {
-                const orderA = a.displayOrder !== undefined ? Number(a.displayOrder) : 9999;
-                const orderB = b.displayOrder !== undefined ? Number(b.displayOrder) : 9999;
-                if (orderA !== orderB) return orderA - orderB;
-                return (a.name || '').localeCompare(b.name || '');
-            });
-            
-            localStorage.setItem('hmc_cache_attendance_class', JSON.stringify(docs));
-            renderAttendanceTable(docs);
-        }, (err) => console.error("Error listening to class attendance:", err));
-
-        // 9. Internal Marks (student-specific)
-        internalMarksUnsubscribe = onSnapshot(
-            query(collection(db, "internal_marks"), where("studentUid", "==", currentUid)),
-            (snapshot) => {
-                const items = [];
-                snapshot.forEach(docSnap => items.push({ id: docSnap.id, ...docSnap.data() }));
-                items.sort((a, b) => a.label.localeCompare(b.label));
-                localStorage.setItem('hmc_cache_internal_marks', JSON.stringify(items));
-                renderGlobalList('internal-marks-list', items, 'fa-clipboard-check');
-            },
-            (err) => console.error("Error listening to internal_marks:", err)
-        );
-
-        // 10. Broadcasts
-        broadcastsUnsubscribe = onSnapshot(
-            query(collection(db, "broadcasts"), orderBy("createdAt", "desc"), limit(1)),
-            (snapshot) => {
-                if (snapshot.empty) return;
-                const docSnap = snapshot.docs[0];
-                const broadcast = docSnap.data();
-                const lastSeenId = localStorage.getItem('hmc_last_seen_broadcast');
-                if (docSnap.id !== lastSeenId) {
-                    const modal = document.getElementById('broadcast-modal');
-                    const msgEl = document.getElementById('broadcast-message');
-                    if (modal && msgEl) {
-                        msgEl.innerText = broadcast.message;
-                        modal.style.display = 'flex';
-                        window.currentBroadcastId = docSnap.id;
-                    }
-                }
-            },
-            (err) => console.error("Error listening to broadcasts:", err)
-        );
-
-        // 11. Website Buttons (custom dynamic)
-        webButtonsUnsubscribe = onSnapshot(query(collection(db, "website_buttons"), orderBy("order", "asc")), (snapshot) => {
-            const container = document.getElementById('custom-dynamic-buttons-container');
-            if (!container) return;
-
-            if (snapshot.empty) {
-                container.innerHTML = "";
-                return;
-            }
-
-            const buttons = [];
-            snapshot.forEach(d => buttons.push({ id: d.id, ...d.data() }));
-
-            const mainButtons = buttons.filter(b => b.parentId === null);
-            let html = '';
-
-            mainButtons.forEach(main => {
-                const subs = buttons.filter(b => b.parentId === main.id);
-                if (subs.length > 0) {
-                    html += `<div class="btn" onclick="toggleAccordion('${main.id}')" style="justify-content:space-between;">
-                        <span>${main.label}</span>
-                        <div style="display:flex;align-items:center;gap:8px;">
-                            <i class="fa-solid fa-chevron-down" style="font-size:0.75rem;transition:transform 0.3s;" id="chevron-${main.id}"></i>
-                            <i class="${main.iconClass}"></i>
-                        </div>
-                    </div>
-                    <div id="accordion-${main.id}" style="display:none;margin-left:12px;padding-left:12px;border-left:2px solid rgba(139,92,246,0.3);margin-bottom:10px;">`;
-                    subs.forEach(sub => {
-                        const isUrl = sub.actionLink && sub.actionLink.startsWith('http');
-                        if (isUrl) {
-                            html += `<a href="${sub.actionLink}" target="_blank" class="btn"><span>${sub.label}</span><i class="${sub.iconClass}"></i></a>`;
-                        } else {
-                            html += `<div class="btn" onclick="showSection('${sub.actionLink}','${sub.label}')"><span>${sub.label}</span><i class="${sub.iconClass}"></i></div>`;
-                        }
-                    });
-                    html += `</div>`;
-                } else {
-                    const isUrl = main.actionLink && main.actionLink.startsWith('http');
-                    if (isUrl) {
-                        html += `<a href="${main.actionLink}" target="_blank" class="btn"><span>${main.label}</span><i class="${main.iconClass}"></i></a>`;
-                    } else {
-                        const action = main.actionLink ? `'${main.actionLink}','${main.label}'` : `'home-section','HMC 24-27'`;
-                        html += `<div class="btn" onclick="showSection(${action})"><span>${main.label}</span><i class="${main.iconClass}"></i></div>`;
-                    }
-                }
-            });
-            container.innerHTML = html;
-        }, (err) => console.error("Error listening to website_buttons:", err));
-    }
-
-    // ══════════════════════════════════════
-    // ACCORDION TOGGLE
-    // ══════════════════════════════════════
-    window.toggleAccordion = function(parentId) {
-        const content = document.getElementById('accordion-' + parentId);
-        const chevron = document.getElementById('chevron-' + parentId);
-        if (content) {
-            if (content.style.display === 'none') {
-                content.style.display = 'block';
-                if (chevron) chevron.style.transform = 'rotate(180deg)';
-            } else {
-                content.style.display = 'none';
-                if (chevron) chevron.style.transform = 'rotate(0deg)';
-            }
-        }
+      };
+      img.src = reader.result;
     };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  });
 
-    // ══════════════════════════════════════
-    // POPSTATE
-    // ══════════════════════════════════════
-    window.onpopstate = function(event) {
-        const sections = document.querySelectorAll('.section');
-        sections.forEach(sec => {
-            sec.style.display = 'none';
-            sec.classList.remove('active');
-        });
+  /* ── Profile Dropdown & Sheet ── */
+  const dropdown = document.getElementById("profile-dropdown");
+  document.getElementById("profile-trigger").addEventListener("click", (e) => {
+    e.stopPropagation();
+    dropdown.classList.toggle("active");
+  });
+  document.addEventListener("click", (e) => {
+    const container = document.getElementById("profile-menu-container");
+    if (container && !container.contains(e.target)) dropdown.classList.remove("active");
+  });
 
-        if (event.state && event.state.section) {
-            const activeSection = document.getElementById(event.state.section);
-            if (activeSection) {
-                activeSection.style.display = 'block';
-                activeSection.classList.add('active');
-            }
-            setPageTitle(event.state.section === 'home-section' ? 'HMC 24-27' : (event.state.title || 'HMC 24-27'));
-            if (event.state.section === 'sem-result-section') {
-                showSection('sem-result-section', event.state.title, event.state.studentUid);
-            } else if (event.state.section === 'supp-result-section') {
-                showSection('supp-result-section', event.state.title, event.state.studentUid);
-            } else {
-                if (currentSectionResultsUnsubscribe) {
-                    currentSectionResultsUnsubscribe();
-                    currentSectionResultsUnsubscribe = null;
-                }
-            }
-        } else {
-            const homeSection = document.getElementById('home-section');
-            if (homeSection) {
-                homeSection.style.display = 'block';
-                homeSection.classList.add('active');
-            }
-            setPageTitle('HMC 24-27');
-            if (currentSectionResultsUnsubscribe) {
-                currentSectionResultsUnsubscribe();
-                currentSectionResultsUnsubscribe = null;
-            }
-        }
+  function openProfileOverlay() {
+    dropdown.classList.remove("active");
+    const overlay = document.getElementById("profile-overlay");
+    overlay.classList.add("open");
+    requestAnimationFrame(() => overlay.classList.add("visible"));
+  }
+  function closeProfileOverlay() {
+    const overlay = document.getElementById("profile-overlay");
+    overlay.classList.remove("visible");
+    setTimeout(() => overlay.classList.remove("open"), 240);
+  }
 
-        const searchInput = document.getElementById('search-input');
-        if (searchInput) {
-            searchInput.value = '';
-            const elements = document.querySelectorAll('.section .btn, .section div[style*="margin-bottom"]');
-            elements.forEach(el => el.style.display = '');
-        }
-    };
+  document.getElementById("openProfileFromMenuBtn").addEventListener("click", openProfileOverlay);
+  document.getElementById("nav-profile").addEventListener("click", openProfileOverlay);
+  document.getElementById("closeProfileOverlayBtn").addEventListener("click", closeProfileOverlay);
+  document.getElementById("profile-overlay").addEventListener("click", (e) => {
+    if (e.target.id === "profile-overlay") closeProfileOverlay();
+  });
 
-    // ══════════════════════════════════════
-    // UNLOCK DASHBOARD
-    // ══════════════════════════════════════
-    function unlockDashboard() {
-        const dashboard = document.getElementById('main-dashboard');
-        if (dashboard) dashboard.style.display = 'block';
-
-        const bottomNav = document.getElementById('bottom-nav');
-        if (bottomNav) bottomNav.style.display = 'flex';
-
-        const profileMenu = document.getElementById('profile-menu-container');
-        if (profileMenu) profileMenu.style.display = 'block';
-
-        const displayName = localStorage.getItem('hmc_user_name') || 'Student';
-        const displayEmail = localStorage.getItem('hmc_user_email') || '';
-
-        const nameEl = document.getElementById('user-display-name');
-        const emailEl = document.getElementById('user-display-email');
-        const heroNameEl = document.getElementById('hero-student-name');
-        if (nameEl) nameEl.innerText = displayName;
-        if (emailEl) emailEl.innerText = displayEmail;
-        if (heroNameEl) heroNameEl.innerText = displayName;
-
-        const savedPic = localStorage.getItem('hmc_user_profile_pic');
-        if (savedPic) updateAvatarUI(savedPic);
+  document.getElementById("saveProfileOverlayBtn").addEventListener("click", async () => {
+    const user = auth.currentUser;
+    if (!user) return;
+    const phone = document.getElementById("profile-phone").value.trim();
+    const btn = document.getElementById("saveProfileOverlayBtn");
+    btn.disabled = true;
+    try {
+      await updateDoc(doc(db, "users", user.uid), { phone });
+      showToast("Profile saved successfully!", "success");
+      closeProfileOverlay();
+    } catch (e) {
+      showToast("Failed to save: " + e.message, "error");
+    } finally {
+      btn.disabled = false;
     }
+  });
 
-    // ══════════════════════════════════════
-    // PROFILE DROPDOWN
-    // ══════════════════════════════════════
-    function toggleProfileDropdown(event) {
-        if (event) event.stopPropagation();
-        const dropdown = document.getElementById('profile-dropdown');
-        if (dropdown) dropdown.classList.toggle('active');
-    }
-
-    document.addEventListener('click', function(event) {
-        const dropdown = document.getElementById('profile-dropdown');
-        const container = document.getElementById('profile-menu-container');
-        const headerAvatar = document.getElementById('header-avatar-img');
-        const headerAvatarIcon = document.getElementById('header-avatar-icon');
-        if (container && !container.contains(event.target)
-            && event.target !== headerAvatar
-            && event.target !== headerAvatarIcon) {
-            if (dropdown) dropdown.classList.remove('active');
-        }
+  document.getElementById("resetPasswordOverlayBtn").addEventListener("click", async () => {
+    const user = auth.currentUser;
+    if (!user?.email) return;
+    const ok = await showConfirm({
+      title: "Reset Password?",
+      message: `Send a password reset link to ${user.email}?`,
+      confirmText: "Send Link"
     });
+    if (!ok) return;
+    try {
+      await sendPasswordResetEmail(auth, user.email);
+      showToast(`Reset email sent to ${user.email}.`, "success");
+    } catch (e) {
+      showToast("Error: " + e.message, "error");
+    }
+  });
 
-    // ══════════════════════════════════════
-    // DOM CONTENT LOADED CHECK
-    // ══════════════════════════════════════
-    window.addEventListener('DOMContentLoaded', () => {
-        const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get('login') === 'success') {
-            localStorage.setItem('hmc_user_authenticated', 'true');
-            try {
-                history.replaceState({ section: 'home-section', title: 'HMC 24-27' }, '', window.location.pathname);
-            } catch(e) { console.log("Running locally"); }
-        } else if (localStorage.getItem('hmc_user_authenticated') !== 'true') {
-            window.location.href = "auth.html";
-        }
+  /* ── Home Search Filter ── */
+  document.getElementById("search-input")?.addEventListener("input", function () {
+    const q = this.value.toLowerCase().trim();
+    document.querySelectorAll("#home-section .feature-card, #home-section .more-card").forEach((card) => {
+      const text = (card.textContent || "").toLowerCase();
+      card.style.display = !q || text.includes(q) ? "" : "none";
     });
+  });
 
-    // ══════════════════════════════════════
-    // LOGOUT
-    // ══════════════════════════════════════
-    function logoutUser() {
-        if (usersUnsubscribe) { usersUnsubscribe(); usersUnsubscribe = null; }
-        if (examResultsUnsubscribe) { examResultsUnsubscribe(); examResultsUnsubscribe = null; }
-        if (suppResultsUnsubscribe) { suppResultsUnsubscribe(); suppResultsUnsubscribe = null; }
-        if (hallTicketsUnsubscribe) { hallTicketsUnsubscribe(); hallTicketsUnsubscribe = null; }
-        if (studyMaterialsUnsubscribe) { studyMaterialsUnsubscribe(); studyMaterialsUnsubscribe = null; }
-        if (timetableUnsubscribe) { timetableUnsubscribe(); timetableUnsubscribe = null; }
-        if (internshipUnsubscribe) { internshipUnsubscribe(); internshipUnsubscribe = null; }
-        if (attendanceUnsubscribe) { attendanceUnsubscribe(); attendanceUnsubscribe = null; }
-        if (internalMarksUnsubscribe) { internalMarksUnsubscribe(); internalMarksUnsubscribe = null; }
-        if (currentSectionResultsUnsubscribe) { currentSectionResultsUnsubscribe(); currentSectionResultsUnsubscribe = null; }
-        if (userDocUnsubscribe) { userDocUnsubscribe(); userDocUnsubscribe = null; }
-        if (webButtonsUnsubscribe) { webButtonsUnsubscribe(); webButtonsUnsubscribe = null; }
-        if (groupProfileUnsubscribe) { groupProfileUnsubscribe(); groupProfileUnsubscribe = null; }
-        if (typeof broadcastsUnsubscribe === "function") { broadcastsUnsubscribe(); broadcastsUnsubscribe = null; }
-        listenersInitialized = false;
+  /* ── Navigation Bindings ── */
+  document.querySelectorAll("[data-nav]").forEach((btn) => {
+    btn.addEventListener("click", () => showSection(btn.dataset.nav, sectionTitles[btn.dataset.nav]));
+  });
 
-        localStorage.removeItem('hmc_user_authenticated');
-        localStorage.removeItem('hmc_user_name');
-        localStorage.removeItem('hmc_user_email');
-        localStorage.removeItem('hmc_user_profile_pic');
-
-        signOut(auth).then(() => {
-            window.location.href = "auth.html";
-        }).catch(() => {
-            window.location.href = "auth.html";
-        });
+  window.onpopstate = (event) => {
+    if (event.state?.section) {
+      showSection(event.state.section, event.state.title, event.state.studentUid, false);
+    } else {
+      showSection("home-section", "HMC 24-27", null, false);
     }
+  };
 
-    // ══════════════════════════════════════
-    // STUDENT LISTENER (approvals)
-    // ══════════════════════════════════════
-    function setupStudentListener(user) {
-        if (userDocUnsubscribe) {
-            userDocUnsubscribe();
-            userDocUnsubscribe = null;
-        }
-
-        userDocUnsubscribe = onSnapshot(doc(db, "users", user.uid), async (docSnap) => {
-            if (!docSnap.exists()) {
-                // Document may not exist yet for brand-new signups; sign out gracefully
-                console.warn("User document not found. Signing out.");
-                hideAuthLoadingOverlay();
-                logoutUser();
-                return;
-            }
-
-            const userData = docSnap.data();
-
-            // ── Resolve status: supports both legacy boolean and new string schema ──
-            let userStatus = 'pending';
-            if (userData.role === 'admin' || userData.isAdmin === true) {
-                userStatus = 'admin';
-            } else if (userData.status === 'approved' || userData.approved === true) {
-                userStatus = 'approved';
-            } else if (userData.status === 'rejected' || userData.approved === 'rejected') {
-                userStatus = 'rejected';
-            }
-
-            if (userStatus === 'approved') {
-                localStorage.setItem('hmc_user_name', userData.name || '');
-                localStorage.setItem('hmc_user_email', userData.email || '');
-                if (userData.profilePic) {
-                    localStorage.setItem('hmc_user_profile_pic', userData.profilePic);
-                    updateAvatarUI(userData.profilePic);
-                }
-
-                // ── Sync profile data to hero card & overlay ──
-                const heroName = document.getElementById('hero-student-name');
-                const heroCourse = document.getElementById('hero-course');
-                const heroSemester = document.getElementById('hero-semester');
-                if (heroName) heroName.textContent = userData.name || 'Student';
-                if (heroCourse) heroCourse.textContent = userData.course || 'B.Com';
-                if (heroSemester) heroSemester.textContent = userData.semester || '2024–2027';
-
-                // ── Populate profile overlay fields ──
-                const profileName     = document.getElementById('profile-name');
-                const profileCourse   = document.getElementById('profile-course');
-                const profileSemester = document.getElementById('profile-semester');
-                const profilePhone    = document.getElementById('profile-phone');
-                if (profileName)     profileName.value     = userData.name     || '';
-                if (profileCourse)   profileCourse.value   = userData.course   || '';
-                if (profileSemester) profileSemester.value = userData.semester || '';
-                if (profilePhone)    profilePhone.value    = userData.phone    || '';
-
-                const pendingEl = document.getElementById('pending-container');
-                if (pendingEl) pendingEl.style.display = 'none';
-                unlockDashboard();
-                loadCachesAndRender();
-                hideAuthLoadingOverlay();
-                initializeRealtimeListeners(user.uid);
-
-            } else if (userStatus === 'rejected') {
-                hideAuthLoadingOverlay();
-                alert("Your account access has been rejected by Admin.");
-                logoutUser();
-
-            } else {
-                // pending — keep user signed in but show the pending screen only
-                hideAuthLoadingOverlay();
-                const dashboard = document.getElementById('main-dashboard');
-                if (dashboard) dashboard.style.display = 'none';
-                const bottomNav = document.getElementById('bottom-nav');
-                if (bottomNav) bottomNav.style.display = 'none';
-                const profileMenu = document.getElementById('profile-menu-container');
-                if (profileMenu) profileMenu.style.display = 'none';
-                const pending = document.getElementById('pending-container');
-                if (pending) pending.style.display = 'flex';
-            }
-        }, (err) => {
-            console.error("Error listening to user document:", err);
-            hideAuthLoadingOverlay();
-        });
+  /* ── Logout ── */
+  async function logoutUser(skipConfirm = false) {
+    if (!skipConfirm) {
+      const ok = await showConfirm({
+        title: "Sign Out?",
+        message: "Are you sure you want to log out of the HMC Student Portal?",
+        confirmText: "Log Out",
+        cancelText: "Stay",
+        danger: true
+      });
+      if (!ok) return;
     }
+    stopDataListeners();
+    if (userDocUnsub) { try { userDocUnsub(); } catch {} userDocUnsub = null; }
+    localStorage.removeItem("hmc_user_authenticated");
+    localStorage.removeItem("hmc_user_name");
+    localStorage.removeItem("hmc_user_email");
+    localStorage.removeItem("hmc_user_profile_pic");
+    try { await signOut(auth); } catch {}
+    window.location.href = "auth.html";
+  }
 
-    // ══════════════════════════════════════
-    // AUTH STATE CHANGED
-    // ══════════════════════════════════════
-    onAuthStateChanged(auth, (user) => {
-        if (user) {
-            let isAdmin = (user.email === "enishad7788@gmail.com");
-            getDoc(doc(db, "users", user.uid)).then((docSnap) => {
-                if (docSnap.exists()) {
-                    const userData = docSnap.data();
-                    if (userData.role === 'admin' || userData.isAdmin === true) isAdmin = true;
-                }
-                if (isAdmin) {
-                    window.location.href = "admin.html";
-                } else {
-                    setupStudentListener(user);
-                }
-            }).catch((err) => {
-                console.error("Error verifying admin status:", err);
-                if (isAdmin) {
-                    window.location.href = "admin.html";
-                } else {
-                    setupStudentListener(user);
-                }
-            });
-        } else {
-            if (usersUnsubscribe) { usersUnsubscribe(); usersUnsubscribe = null; }
-            if (examResultsUnsubscribe) { examResultsUnsubscribe(); examResultsUnsubscribe = null; }
-            if (suppResultsUnsubscribe) { suppResultsUnsubscribe(); suppResultsUnsubscribe = null; }
-            if (hallTicketsUnsubscribe) { hallTicketsUnsubscribe(); hallTicketsUnsubscribe = null; }
-            if (studyMaterialsUnsubscribe) { studyMaterialsUnsubscribe(); studyMaterialsUnsubscribe = null; }
-            if (timetableUnsubscribe) { timetableUnsubscribe(); timetableUnsubscribe = null; }
-            if (internshipUnsubscribe) { internshipUnsubscribe(); internshipUnsubscribe = null; }
-            if (attendanceUnsubscribe) { attendanceUnsubscribe(); attendanceUnsubscribe = null; }
-            if (internalMarksUnsubscribe) { internalMarksUnsubscribe(); internalMarksUnsubscribe = null; }
-            if (currentSectionResultsUnsubscribe) { currentSectionResultsUnsubscribe(); currentSectionResultsUnsubscribe = null; }
-            if (userDocUnsubscribe) { userDocUnsubscribe(); userDocUnsubscribe = null; }
-            if (webButtonsUnsubscribe) { webButtonsUnsubscribe(); webButtonsUnsubscribe = null; }
-            if (typeof broadcastsUnsubscribe === "function") { broadcastsUnsubscribe(); broadcastsUnsubscribe = null; }
-            listenersInitialized = false;
+  document.getElementById("dropdownLogoutBtn").addEventListener("click", () => logoutUser(false));
+  document.getElementById("overlayLogoutBtn").addEventListener("click", () => logoutUser(false));
+  document.getElementById("pendingLogoutBtn").addEventListener("click", () => logoutUser(true));
 
-            if (localStorage.getItem('hmc_user_authenticated') === 'true') {
-                localStorage.removeItem('hmc_user_authenticated');
-            }
-            hideAuthLoadingOverlay();
-            window.location.href = "auth.html";
-        }
+  /* ── Hide Loading Overlay ── */
+  function hideAuthOverlay() {
+    const ov = document.getElementById("auth-loading-overlay");
+    if (!ov) return;
+    ov.style.opacity = "0";
+    setTimeout(() => { ov.style.display = "none"; }, 300);
+  }
+
+  /* ── Unlock Dashboard ── */
+  function unlockDashboard(userData) {
+    document.getElementById("main-dashboard").classList.remove("hidden");
+    document.getElementById("bottom-nav").classList.remove("hidden");
+    document.getElementById("profile-menu-container").classList.remove("hidden");
+
+    const name = userData.name || localStorage.getItem("hmc_user_name") || "Student";
+    const email = userData.email || localStorage.getItem("hmc_user_email") || "";
+    const course = userData.course || "HM College";
+    const semester = userData.semester || "Batch 2024–2027";
+
+    document.getElementById("hero-student-name").textContent = name;
+    document.getElementById("hero-course").textContent = course;
+    document.getElementById("hero-semester").textContent = semester;
+    document.getElementById("user-display-name").textContent = name;
+    document.getElementById("user-display-email").textContent = email;
+
+    document.getElementById("profile-name").value = userData.name || "";
+    document.getElementById("profile-course").value = userData.course || "";
+    document.getElementById("profile-semester").value = userData.semester || "";
+    document.getElementById("profile-phone").value = userData.phone || "";
+
+    const pic = userData.profilePic || localStorage.getItem("hmc_user_profile_pic");
+    if (pic) updateAvatarUI(pic);
+
+    // Handle initial URL hash deep-link
+    const hash = window.location.hash.replace("#", "");
+    if (hash && sectionTitles[hash] && hash !== "home-section") {
+      showSection(hash, sectionTitles[hash], null, false);
+    } else {
+      syncNavHighlight("home-section");
+    }
+  }
+
+  /* ── Auth State & Approval Listener ── */
+  function setupStudentListener(user) {
+    if (userDocUnsub) { try { userDocUnsub(); } catch {} userDocUnsub = null; }
+    userDocUnsub = onSnapshot(doc(db, "users", user.uid), (docSnap) => {
+      if (!docSnap.exists()) {
+        hideAuthOverlay();
+        logoutUser(true);
+        return;
+      }
+      const userData = docSnap.data();
+      const status = resolveUserStatus(userData);
+
+      if (status === "approved") {
+        localStorage.setItem("hmc_user_authenticated", "true");
+        localStorage.setItem("hmc_user_name", userData.name || "");
+        localStorage.setItem("hmc_user_email", userData.email || user.email || "");
+        if (userData.profilePic) localStorage.setItem("hmc_user_profile_pic", userData.profilePic);
+
+        const pendingEl = document.getElementById("pending-container");
+        pendingEl.classList.add("hidden");
+        pendingEl.style.display = "none";
+
+        unlockDashboard(userData);
+        loadCachesAndRender();
+        hideAuthOverlay();
+        initializeRealtimeListeners(user.uid);
+      } else if (status === "rejected") {
+        hideAuthOverlay();
+        showToast("Your account access has been rejected by Admin.", "error", 5000);
+        setTimeout(() => logoutUser(true), 1200);
+      } else {
+        hideAuthOverlay();
+        document.getElementById("main-dashboard").classList.add("hidden");
+        document.getElementById("bottom-nav").classList.add("hidden");
+        document.getElementById("profile-menu-container").classList.add("hidden");
+        const pendingEl = document.getElementById("pending-container");
+        pendingEl.classList.remove("hidden");
+        pendingEl.style.display = "flex";
+      }
+    }, (err) => {
+      console.error("User listener error:", err);
+      hideAuthOverlay();
+      showToast("Error verifying your session. Please refresh.", "error");
     });
+  }
 
-    // ══════════════════════════════════════
-    // PROFILE PICTURE UPLOAD
-    // ══════════════════════════════════════
-    function triggerProfilePicUpload() {
-        const fileInput = document.getElementById('profile-pic-input');
-        if (fileInput) fileInput.click();
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      stopDataListeners();
+      if (userDocUnsub) { try { userDocUnsub(); } catch {} userDocUnsub = null; }
+      localStorage.removeItem("hmc_user_authenticated");
+      hideAuthOverlay();
+      window.location.href = "auth.html";
+      return;
     }
 
-    function handleProfilePicChange(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        if (file.size > 1.5 * 1024 * 1024) {
-            alert("Please select an image smaller than 1.5 MB.");
-            return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const base64String = e.target.result;
-            localStorage.setItem('hmc_user_profile_pic', base64String);
-            updateAvatarUI(base64String);
-
-            const user = auth.currentUser;
-            if (user) {
-                updateDoc(doc(db, "users", user.uid), {
-                    profilePic: base64String
-                }).then(() => {
-                    console.log("Profile picture updated in database successfully!");
-                }).catch(err => {
-                    alert("Database sync failed: " + err.message);
-                });
-            }
-        };
-        reader.readAsDataURL(file);
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("login") === "success") {
+      try { history.replaceState({ section: "home-section", title: "HMC 24-27" }, "", window.location.pathname); } catch {}
     }
 
-    function updateAvatarUI(imageSrc) {
-        // Top-right trigger
-        const triggerIcon = document.getElementById('trigger-icon');
-        const triggerImg  = document.getElementById('trigger-img');
-        if (triggerIcon && triggerImg) {
-            triggerIcon.style.display = 'none';
-            triggerImg.src = imageSrc;
-            triggerImg.style.display = 'block';
-        }
-        // Dropdown avatar
-        const avatarIcon = document.getElementById('avatar-icon');
-        const avatarImg  = document.getElementById('avatar-img');
-        if (avatarIcon && avatarImg) {
-            avatarIcon.style.display = 'none';
-            avatarImg.src = imageSrc;
-            avatarImg.style.display = 'block';
-        }
-        // Hero header avatar
-        const headerAvatarIcon = document.getElementById('header-avatar-icon');
-        const headerAvatarImg  = document.getElementById('header-avatar-img');
-        if (headerAvatarIcon && headerAvatarImg) {
-            headerAvatarIcon.style.display = 'none';
-            headerAvatarImg.src = imageSrc;
-            headerAvatarImg.style.display = 'block';
-        }
-        // Hero profile icon
-        const profileIconHero = document.getElementById('profile-icon-hero');
-        const profileImgHero  = document.getElementById('profile-img-hero');
-        if (profileIconHero && profileImgHero) {
-            profileIconHero.style.display = 'none';
-            profileImgHero.src = imageSrc;
-            profileImgHero.style.display = 'block';
-        }
-        // Profile overlay avatar
-        const overlayIcon = document.getElementById('overlay-avatar-icon');
-        const overlayImg  = document.getElementById('overlay-avatar-img');
-        if (overlayIcon && overlayImg) {
-            overlayIcon.style.display = 'none';
-            overlayImg.src = imageSrc;
-            overlayImg.style.display = 'block';
-        }
+    let isAdmin = user.email === ADMIN_EMAIL;
+    try {
+      const snap = await getDoc(doc(db, "users", user.uid));
+      if (snap.exists() && resolveUserStatus(snap.data()) === "admin") isAdmin = true;
+    } catch (e) {
+      console.warn("Role check fallback:", e);
     }
 
-    // ══════════════════════════════════════
-    // SEARCH FILTER  (Quick Access + More Sections)
-    // ══════════════════════════════════════
-    const searchInput = document.getElementById('search-input');
-    if (searchInput) {
-        searchInput.addEventListener('input', function() {
-            const q = this.value.toLowerCase().trim();
-            const homeSection = document.getElementById('home-section');
-            if (!homeSection) return;
-
-            // Target all feature-card buttons (Quick Access + More Sections)
-            const cards = homeSection.querySelectorAll('.feature-card, .more-card');
-            cards.forEach(card => {
-                const text = (card.innerText || card.textContent || '').toLowerCase();
-                card.style.display = (!q || text.includes(q)) ? '' : 'none';
-            });
-
-            // When empty restore grid display (flex/block can be reset by clearing)
-            if (!q) {
-                cards.forEach(card => { card.style.display = ''; });
-            }
-        });
+    if (isAdmin) {
+      window.location.href = "admin.html";
+    } else {
+      setupStudentListener(user);
     }
+  });
 
-    // ══════════════════════════════════════
-    // PROFILE OVERLAY FUNCTIONS
-    // ══════════════════════════════════════
-    function openProfileOverlay() {
-        const overlay = document.getElementById('profile-overlay');
-        const content = document.getElementById('profile-overlay-content');
-        if (!overlay || !content) return;
-        overlay.style.display = 'flex';
-        // Trigger CSS transition
-        requestAnimationFrame(() => {
-            overlay.style.opacity = '1';
-            content.style.transform = 'translateY(0)';
-        });
-    }
-
-    function closeProfileOverlay() {
-        const overlay = document.getElementById('profile-overlay');
-        const content = document.getElementById('profile-overlay-content');
-        if (!overlay || !content) return;
-        overlay.style.opacity = '0';
-        content.style.transform = 'translateY(100%)';
-        setTimeout(() => { overlay.style.display = 'none'; }, 300);
-    }
-
-    async function saveStudentProfile() {
-        const user = auth.currentUser;
-        if (!user) { alert('Not signed in.'); return; }
-
-        const phone = document.getElementById('profile-phone')?.value.trim() || '';
-
-        try {
-            await updateDoc(doc(db, "users", user.uid), { phone: phone });
-            closeProfileOverlay();
-        } catch (e) {
-            alert('Failed to save: ' + e.message);
-        }
-    }
-
-    function sendResetPasswordEmail() {
-        const user = auth.currentUser;
-        if (!user || !user.email) { alert('No email address on file.'); return; }
-        sendPasswordResetEmail(auth, user.email)
-            .then(() => alert(`Password reset email sent to ${user.email}. Please check your inbox.`))
-            .catch(e => alert('Error: ' + e.message));
-    }
-
-    // ══════════════════════════════════════
-    // EXPOSE GLOBALS
-    // ══════════════════════════════════════
-    window.showSection = showSection;
-    window.toggleProfileDropdown = toggleProfileDropdown;
-    window.logoutUser = logoutUser;
-    window.triggerProfilePicUpload = triggerProfilePicUpload;
-    window.handleProfilePicChange = handleProfilePicChange;
-    window.openProfileOverlay = openProfileOverlay;
-    window.closeProfileOverlay = closeProfileOverlay;
-    window.saveStudentProfile = saveStudentProfile;
-    window.sendResetPasswordEmail = sendResetPasswordEmail;
-
-    // ══════════════════════════════════════
-    // THEME TOGGLE
-    // ══════════════════════════════════════
-    function toggleTheme() {
-        const html = document.documentElement;
-        const icon = document.getElementById('theme-icon');
-        if (html.classList.contains('dark')) {
-            html.classList.remove('dark');
-            localStorage.setItem('hmc_theme', 'light');
-            if (icon) { icon.classList.remove('fa-sun'); icon.classList.add('fa-moon'); }
-        } else {
-            html.classList.add('dark');
-            localStorage.setItem('hmc_theme', 'dark');
-            if (icon) { icon.classList.remove('fa-moon'); icon.classList.add('fa-sun'); }
-        }
-    }
-    window.toggleTheme = toggleTheme;
-
-    // Sync icon state on load
-    (function() {
-        const icon = document.getElementById('theme-icon');
-        if (!icon) return;
-        if (document.documentElement.classList.contains('dark')) {
-            icon.classList.remove('fa-moon'); icon.classList.add('fa-sun');
-        } else {
-            icon.classList.remove('fa-sun'); icon.classList.add('fa-moon');
-        }
-    })();
+  // Expose minimal globals required by inline onclick attributes
+  window.showSection = showSection;
+  window.goHome = () => showSection("home-section", "HMC 24-27");
 </script>
 </body>
 </html>

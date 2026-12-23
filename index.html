@@ -1353,7 +1353,13 @@
             el.rel = "noopener noreferrer";
           } else {
             el.type = "button";
-            el.addEventListener("click", () => showSection(item.actionLink || "home-section", item.label));
+            el.addEventListener("click", () => {
+  if (item.actionLink === "not-available") {
+    alert(item.label + " - Not Available");
+  } else {
+    showSection(item.actionLink || "home-section", item.label);
+  }
+});
           }
           el.innerHTML = `
             <div class="flex items-center gap-3 min-w-0 flex-1">

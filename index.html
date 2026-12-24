@@ -688,24 +688,69 @@
     </div>
 
     <div class="space-y-3 mb-5">
-      <div>
-        <label class="block text-[11px] font-bold uppercase tracking-wider mb-1" style="color:var(--hmc-ink-muted);">Full Name</label>
-        <input type="text" id="profile-name" readonly class="hmc-input">
-      </div>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider mb-1" style="color:var(--hmc-ink-muted);">Course</label>
-          <input type="text" id="profile-course" readonly class="hmc-input">
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider mb-1" style="color:var(--hmc-ink-muted);">Semester</label>
-          <input type="text" id="profile-semester" readonly class="hmc-input">
-        </div>
-      </div>
-      <div>
-        <label for="profile-phone" class="block text-[11px] font-bold uppercase tracking-wider mb-1" style="color:var(--hmc-ink-muted);">Phone Number</label>
-        <input type="tel" id="profile-phone" placeholder="Enter your phone number" inputmode="tel" class="hmc-input">
-      </div>
+  <div>
+    <label class="text-xs font-bold">Full Name</label>
+    <input id="profile-name" readonly class="hmc-input">
+  </div>
+  <div>
+    <label class="text-xs font-bold">Admission Number</label>
+    <input id="profile-admission" readonly class="hmc-input">
+  </div>
+  <div class="grid grid-cols-2 gap-3">
+    <div>
+      <label class="text-xs font-bold">Date of Birth</label>
+      <input id="profile-dob" readonly class="hmc-input">
+    </div>
+    <div>
+      <label class="text-xs font-bold">Gender</label>
+      <input id="profile-gender" readonly class="hmc-input">
+    </div>
+  </div>
+  <div>
+    <label class="text-xs font-bold">Address</label>
+    <textarea id="profile-address" readonly class="hmc-input"></textarea>
+  </div>
+  <div>
+    <label class="text-xs font-bold">Email</label>
+    <input id="profile-email" readonly class="hmc-input">
+  </div>
+  <div>
+    <label class="text-xs font-bold">Phone Number</label>
+    <input type="tel" id="profile-phone" class="hmc-input">
+  </div>
+  <div class="grid grid-cols-2 gap-3">
+    <div>
+      <label class="text-xs font-bold">Course</label>
+      <input id="profile-course" readonly class="hmc-input">
+    </div>
+    <div>
+      <label class="text-xs font-bold">Department</label>
+      <input id="profile-department" readonly class="hmc-input">
+    </div>
+  </div>
+  <div class="grid grid-cols-2 gap-3">
+    <div>
+      <label class="text-xs font-bold">Semester</label>
+      <input id="profile-semester" readonly class="hmc-input">
+    </div>
+    <div>
+      <label class="text-xs font-bold">Admission Year</label>
+      <input id="profile-year" readonly class="hmc-input">
+    </div>
+  </div>
+  <div>
+    <label class="text-xs font-bold">College Name</label>
+    <input id="profile-college" readonly class="hmc-input">
+  </div>
+  <div>
+    <label class="text-xs font-bold">ABC ID</label>
+    <input id="profile-abc" readonly class="hmc-input">
+  </div>
+  <button type="button" id="resetPasswordOverlayBtn" class="hmc-btn hmc-btn-secondary w-full">
+    <i class="fa-solid fa-key" style="color:var(--hmc-primary);"></i>
+    Send Password Reset Email
+  </button>
+    </div>
       <button type="button" id="resetPasswordOverlayBtn" class="hmc-btn hmc-btn-secondary w-full">
         <i class="fa-solid fa-key" style="color:var(--hmc-primary);"></i> Send Password Reset Email
       </button>
@@ -1618,9 +1663,24 @@
     document.getElementById("profile-course").value = userData.course || "";
     document.getElementById("profile-semester").value = userData.semester || "";
     document.getElementById("profile-phone").value = userData.phone || "";
+    document.getElementById("profile-admission").value = userData.admissionNumber || "";
+document.getElementById("profile-dob").value = userData.dob || "";
+document.getElementById("profile-gender").value = userData.gender || "";
+document.getElementById("profile-address").value = userData.address || "";
+document.getElementById("profile-email").value = userData.email || "";
+document.getElementById("profile-department").value = userData.department || "";
+document.getElementById("profile-year").value = userData.admissionYear || "";
+document.getElementById("profile-college").value = userData.collegeName || "";
+document.getElementById("profile-abc").value = userData.abcId || "";
 
-    const pic = userData.profilePic || localStorage.getItem("hmc_user_profile_pic");
-    if (pic) updateAvatarUI(pic);
+    const rawPic = userData.photoURL || userData.profilePic || localStorage.getItem("hmc_user_profile_pic") || "";
+const driveMatch = rawPic.match(/\/file\/d\/([^/]+)/) || rawPic.match(/[?&]id=([^&]+)/);
+
+const pic = driveMatch
+    ? `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1000`
+    : rawPic;
+
+if (pic) updateAvatarUI(pic);
 
     // Handle initial URL hash deep-link
     const hash = window.location.hash.replace("#", "");

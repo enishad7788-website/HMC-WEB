@@ -451,40 +451,108 @@
             </div>
           </div>
 
-          <form id="profileForm" class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold mb-1.5" style="color:var(--hmc-ink-secondary);">Full Name</label>
-                <input type="text" id="pf-name" readonly class="hmc-input">
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1.5" style="color:var(--hmc-ink-secondary);">Email Address</label>
-                <input type="email" id="pf-email" readonly class="hmc-input">
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1.5" style="color:var(--hmc-ink-secondary);">Course</label>
-                <input type="text" id="pf-course" readonly class="hmc-input" placeholder="Not assigned yet">
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1.5" style="color:var(--hmc-ink-secondary);">Semester / Batch</label>
-                <input type="text" id="pf-semester" readonly class="hmc-input" placeholder="Not assigned yet">
-              </div>
-            </div>
+          
+<form id="profileForm" class="space-y-4">
 
-            <div>
-              <label for="pf-phone" class="block text-xs font-semibold mb-1.5" style="color:var(--hmc-ink-secondary);">Phone Number <span class="font-normal" style="color:var(--hmc-ink-subtle);">(Editable)</span></label>
-              <input type="tel" id="pf-phone" class="hmc-input" placeholder="Enter your phone number" inputmode="tel">
-            </div>
+  <h3 class="font-bold text-sm">Personal Information</h3>
 
-            <div class="flex flex-col sm:flex-row gap-3 pt-2">
-              <button type="submit" id="saveProfileBtn" class="hmc-btn hmc-btn-primary flex-1">
-                <i class="fa-solid fa-floppy-disk"></i> Save Changes
-              </button>
-              <button type="button" id="resetPwBtn" class="hmc-btn hmc-btn-secondary flex-1">
-                <i class="fa-solid fa-key"></i> Reset Password
-              </button>
-            </div>
-          </form>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+    <div>
+      <label class="block text-xs font-semibold mb-1.5">Full Name</label>
+      <input type="text" id="pf-name" readonly class="hmc-input">
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold mb-1.5">Admission Number</label>
+      <input type="text" id="pf-admission" readonly class="hmc-input">
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold mb-1.5">Date of Birth</label>
+      <input type="text" id="pf-dob" readonly class="hmc-input">
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold mb-1.5">Gender</label>
+      <input type="text" id="pf-gender" readonly class="hmc-input">
+    </div>
+
+  </div>
+
+  <div>
+    <label class="block text-xs font-semibold mb-1.5">Address</label>
+    <textarea id="pf-address" readonly rows="3" class="hmc-input"></textarea>
+  </div>
+
+  <h3 class="font-bold text-sm pt-3">Contact Information</h3>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+    <div>
+      <label class="block text-xs font-semibold mb-1.5">Email Address</label>
+      <input type="email" id="pf-email" readonly class="hmc-input">
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold mb-1.5">Mobile Number (Editable)</label>
+      <input type="tel" id="pf-phone" class="hmc-input" inputmode="tel">
+    </div>
+
+  </div>
+
+  <h3 class="font-bold text-sm pt-3">Academic Information</h3>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+    <div>
+      <label class="block text-xs font-semibold mb-1.5">Course</label>
+      <input type="text" id="pf-course" readonly class="hmc-input">
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold mb-1.5">Department</label>
+      <input type="text" id="pf-department" readonly class="hmc-input">
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold mb-1.5">Semester</label>
+      <input type="text" id="pf-semester" readonly class="hmc-input">
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold mb-1.5">Admission Year</label>
+      <input type="text" id="pf-year" readonly class="hmc-input">
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold mb-1.5">College Name</label>
+      <input type="text" id="pf-college" readonly class="hmc-input">
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold mb-1.5">ABC ID</label>
+      <input type="text" id="pf-abc" readonly class="hmc-input">
+    </div>
+
+  </div>
+
+  <div class="flex flex-col sm:flex-row gap-3 pt-2">
+
+    <button type="submit" id="saveProfileBtn"
+      class="hmc-btn hmc-btn-primary flex-1">
+      <i class="fa-solid fa-floppy-disk"></i> Save Changes
+    </button>
+
+    <button type="button" id="resetPwBtn"
+      class="hmc-btn hmc-btn-secondary flex-1">
+      <i class="fa-solid fa-key"></i> Reset Password
+    </button>
+
+  </div>
+
+</form>
+          
         </div>
 
         <div class="hmc-card p-5 flex items-center justify-between gap-3">
@@ -823,52 +891,7 @@
     }
   });
 
-  /* ── Profile Photo Upload (compressed client-side) ── */
-  document.getElementById("profilePicTrigger").addEventListener("click", () => {
-    document.getElementById("pf-pic-input").click();
-  });
-
-  document.getElementById("pf-pic-input").addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    if (!file || !currentUser) return;
-    if (!file.type.startsWith("image/")) {
-      showToast("Please select a valid image file.", "warning");
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      showToast("Please choose an image smaller than 5 MB.", "warning");
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = async () => {
-        const size = 256;
-        const canvas = document.createElement("canvas");
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext("2d");
-        const minSide = Math.min(img.width, img.height);
-        const sx = (img.width - minSide) / 2;
-        const sy = (img.height - minSide) / 2;
-        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
-
-        updateAvatars(dataUrl);
-        localStorage.setItem("hmc_user_profile_pic", dataUrl);
-        try {
-          await updateDoc(doc(db, "users", currentUser.uid), { profilePic: dataUrl });
-          showToast("Profile photo updated!", "success");
-        } catch (err) {
-          showToast("Failed to save photo: " + err.message, "error");
-        }
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-    e.target.value = "";
-  });
+  
 
   /* ── Password Reset ── */
   document.getElementById("resetPwBtn").addEventListener("click", async () => {
@@ -967,9 +990,23 @@
       document.getElementById("pf-course").value = course;
       document.getElementById("pf-semester").value = semester;
       document.getElementById("pf-phone").value = phone;
+      document.getElementById("pf-admission").value = userData.admissionNumber || "";
+document.getElementById("pf-dob").value = userData.dob || "";
+document.getElementById("pf-gender").value = userData.gender || "";
+document.getElementById("pf-address").value = userData.address || "";
+document.getElementById("pf-department").value = userData.department || "";
+document.getElementById("pf-year").value = userData.admissionYear || "";
+document.getElementById("pf-college").value = userData.collegeName || "";
+document.getElementById("pf-abc").value = userData.abcId || "";
 
-      const pic = userData.profilePic || localStorage.getItem("hmc_user_profile_pic");
-      if (pic) updateAvatars(pic);
+      const rawPic = userData.photoURL || userData.profilePic || localStorage.getItem("hmc_user_profile_pic") || "";
+
+const driveMatch = rawPic.match(/\/file\/d\/([^/]+)/) || rawPic.match(/[?&]id=([^&]+)/);
+const pic = driveMatch
+    ? `https://drive.google.com/uc?export=view&id=${driveMatch[1]}`
+    : rawPic;
+
+if (pic) updateAvatars(pic);
 
       initStudentListeners(user.uid);
 

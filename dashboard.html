@@ -1003,7 +1003,7 @@ document.getElementById("pf-abc").value = userData.abcId || "";
 
 const driveMatch = rawPic.match(/\/file\/d\/([^/]+)/) || rawPic.match(/[?&]id=([^&]+)/);
 const pic = driveMatch
-    ? `https://drive.google.com/uc?export=view&id=${driveMatch[1]}`
+    ? `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1000`
     : rawPic;
 
 if (pic) updateAvatars(pic);

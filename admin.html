@@ -1638,24 +1638,24 @@
   }
 
   function getStudentPhotoUrl(url) {
-  if (!url) return "";
+    if (!url) return "";
 
-  const match = url.match(
-    /drive\.google\.com\/file\/d\/([^/]+)/
-  );
+    const match = url.match(
+        /drive\.google\.com\/file\/d\/([^/]+)/
+    );
 
-  if (match) {
-    return `https://drive.google.com/uc?export=view&id=${match[1]}`;
+    if (match) {
+        return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+    }
+
+    const openMatch = url.match(/[?&]id=([^&]+)/);
+
+    if (url.includes("drive.google.com") && openMatch) {
+        return `https://drive.google.com/thumbnail?id=${openMatch[1]}&sz=w1000`;
+    }
+
+    return url;
   }
-
-  const openMatch = url.match(/[?&]id=([^&]+)/);
-
-  if (url.includes("drive.google.com") && openMatch) {
-    return `https://drive.google.com/uc?export=view&id=${openMatch[1]}`;
-  }
-
-  return url;
-}
 
 function openEditStudentModal(s) {
   document.getElementById("edit-student-uid").value = s.id;

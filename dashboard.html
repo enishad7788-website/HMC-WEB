@@ -128,6 +128,9 @@
       <button type="button" class="dash-sidebar-btn" data-tab="profile">
         <i class="fa-regular fa-user"></i> My Profile
       </button>
+      <button type="button" class="dash-sidebar-btn" data-tab="student-id">
+  <i class="fa-solid fa-id-card"></i> Digital ID
+      </button>
 
       <div class="pt-4 mt-4" style="border-top:1px solid var(--hmc-border);">
         <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest" style="color:var(--hmc-ink-subtle);">Quick Links</div>
@@ -429,6 +432,86 @@
         </div>
       </section>
 
+      <!-- DIGITAL STUDENT ID PANEL -->
+<section id="panel-student-id" class="dash-panel space-y-5">
+  <div class="hmc-card p-5 sm:p-6">
+    <div class="flex items-center justify-between gap-3 mb-5">
+      <div>
+        <h2 class="text-lg font-extrabold" style="color:var(--hmc-ink);">
+          Digital Student ID
+        </h2>
+        <p class="text-xs mt-1" style="color:var(--hmc-ink-muted);">
+          Your official digital identity card
+        </p>
+      </div>
+      <i class="fa-solid fa-id-card text-2xl" style="color:var(--hmc-primary);"></i>
+    </div>
+
+    <!-- FRONT SIDE -->
+    <div id="student-id-front" class="rounded-2xl overflow-hidden mb-5"
+      style="background:linear-gradient(145deg,#171044,#312078);color:white;">
+      <div class="p-4 flex items-center gap-3 border-b border-white/20">
+        <img src="assets/hmc-logo.png" alt="HMC Logo"
+          class="w-12 h-12 rounded-full object-cover bg-white p-1"
+          onerror="this.style.display='none'">
+        <div>
+          <h3 id="id-college" class="font-extrabold text-sm">HMC</h3>
+          <p class="text-[10px] tracking-widest text-white/70">STUDENT IDENTITY CARD</p>
+        </div>
+      </div>
+
+      <div class="p-5 flex gap-4 items-center">
+        <img id="id-photo" alt="Student Photo"
+          class="w-24 h-28 rounded-xl object-cover bg-white/20 border-2 border-white/40">
+        <div class="min-w-0">
+          <h2 id="id-name" class="font-extrabold text-lg leading-tight">Student Name</h2>
+          <p class="text-xs text-white/70 mt-2">ADMISSION NUMBER</p>
+          <p id="id-admission" class="font-bold tracking-wider">—</p>
+          <p id="id-course" class="text-xs mt-2">—</p>
+          <p id="id-department" class="text-xs text-white/70 mt-1">—</p>
+        </div>
+      </div>
+
+      <div class="px-5 pb-4 flex justify-between text-xs text-white/80">
+        <span id="id-semester">Semester —</span>
+        <span id="id-year">Batch —</span>
+      </div>
+    </div>
+
+    <!-- BACK SIDE -->
+    <div id="student-id-back" class="rounded-2xl overflow-hidden mb-5"
+      style="background:#f8fafc;color:#172554;border:1px solid #dbe3f0;">
+      <div class="p-4 border-b" style="border-color:#dbe3f0;">
+        <h3 class="font-extrabold text-sm">STUDENT INFORMATION</h3>
+        <p id="id-back-college" class="text-xs mt-1">HMC</p>
+      </div>
+
+      <div class="p-4 flex gap-4 items-center">
+        <div class="flex-1 min-w-0 space-y-2 text-xs">
+          <p><b>Email:</b> <span id="id-email">—</span></p>
+          <p><b>Mobile:</b> <span id="id-phone">—</span></p>
+          <p><b>Date of Birth:</b> <span id="id-dob">—</span></p>
+          <p><b>Address:</b> <span id="id-address">—</span></p>
+          <p><b>ABC ID:</b> <span id="id-abc">—</span></p>
+        </div>
+        <div class="w-24 h-24 bg-white rounded-lg flex items-center justify-center flex-shrink-0">
+          <img id="id-qr" alt="Student QR Code" class="w-24 h-24">
+        </div>
+      </div>
+
+      <div class="px-4 py-3 text-center text-[10px] border-t"
+        style="border-color:#dbe3f0;">
+        If found, please return this card to the college office.
+      </div>
+    </div>
+
+    <button type="button" id="download-student-id"
+      class="hmc-btn hmc-btn-primary w-full">
+      <i class="fa-solid fa-download"></i> Download Digital ID
+    </button>
+  </div>
+</section>
+
       <!-- ── PROFILE PANEL ── -->
       <section id="panel-profile" class="dash-panel space-y-5">
         <div class="hmc-card p-5 sm:p-6">
@@ -592,6 +675,10 @@
     <i class="fa-regular fa-user"></i>
     <span>Profile</span>
   </button>
+  <button type="button" class="hmc-bottom-nav-item" data-tab="student-id">
+  <i class="fa-solid fa-id-card"></i>
+  <span>Digital ID</span>
+  </button>
 </nav>
 
 <script type="module">
@@ -629,7 +716,8 @@
     academics: "My Academics",
     resources: "Study Resources",
     notices: "College Announcements",
-    profile: "My Profile"
+    profile: "My Profile",
+"student-id": "Digital Student ID"
   };
 
   function cleanupListeners() {
@@ -1007,6 +1095,45 @@ const pic = driveMatch
     : rawPic;
 
 if (pic) updateAvatars(pic);
+      
+      // DIGITAL STUDENT ID DATA
+const setID = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value || "—";
+};
+
+setID("id-name", name);
+setID("id-admission", userData.admissionNumber);
+setID("id-course", course);
+setID("id-department", userData.department);
+setID("id-semester", semester ? `Semester ${semester}` : "");
+setID("id-year", userData.admissionYear ? `Batch ${userData.admissionYear}` : "");
+setID("id-college", userData.collegeName || "HMC");
+setID("id-back-college", userData.collegeName || "HMC");
+
+setID("id-email", email);
+setID("id-phone", phone);
+setID("id-dob", userData.dob);
+setID("id-address", userData.address);
+setID("id-abc", userData.abcId);
+
+const idPhoto = document.getElementById("id-photo");
+if (pic) {
+    idPhoto.src = pic;
+} else {
+    idPhoto.removeAttribute("src");
+}
+
+// QR CODE
+const qrData = JSON.stringify({
+    college: userData.collegeName || "HMC",
+    name: name,
+    admissionNumber: userData.admissionNumber || ""
+});
+
+document.getElementById("id-qr").src =
+    "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" +
+    encodeURIComponent(qrData);
 
       initStudentListeners(user.uid);
 
@@ -1016,6 +1143,65 @@ if (pic) updateAvatars(pic);
       showToast("Failed to load profile data. Please refresh.", "error");
     }
   });
+  // DOWNLOAD DIGITAL STUDENT ID AS PDF
+document.getElementById("download-student-id")
+    ?.addEventListener("click", () => {
+
+    const front = document.getElementById("student-id-front");
+    const back = document.getElementById("student-id-back");
+
+    const printWindow = window.open("", "_blank");
+
+    if (!printWindow) {
+        showToast("Please allow pop-ups to download your ID.", "error");
+        return;
+    }
+
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Digital Student ID</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+        <style>
+          @page { size: A4; margin: 15mm; }
+          body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            padding: 20px;
+          }
+          .id-card {
+            width: 85.6mm;
+            min-height: 54mm;
+            overflow: hidden;
+            border-radius: 12px;
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+          img { max-width: 100%; }
+          @media print {
+            body { padding: 0; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="id-card">${front.innerHTML}</div>
+        <div class="id-card">${back.innerHTML}</div>
+        <script>
+          window.onload = () => setTimeout(() => window.print(), 800);
+        <\/script>
+      </body>
+      </html>
+    `);
+
+    printWindow.document.close();
+});
 </script>
 </body>
 </html>

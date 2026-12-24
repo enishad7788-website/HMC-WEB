@@ -791,17 +791,28 @@
     <form id="editStudentForm" class="space-y-3.5">
       <input type="hidden" id="edit-student-uid">
 
-      <!-- Photo -->
-      <div class="text-center">
-        <img id="edit-student-photo-preview"
-          alt="Student photo preview"
-          class="w-24 h-24 rounded-full object-cover mx-auto mb-2 border"
-          style="display:none;">
-        <label class="block text-xs font-semibold mb-2">Student Photo</label>
-        <input type="file" id="edit-student-photo"
-          accept="image/png,image/jpeg,image/webp" class="hmc-input">
-        <p class="text-xs mt-1" style="color:var(--hmc-ink-muted);">JPG, PNG or WebP · Maximum 5 MB</p>
-      </div>
+      <!-- Student Photo URL -->
+<div class="text-center">
+  <img id="edit-student-photo-preview"
+    alt="Student photo preview"
+    class="w-24 h-24 rounded-full object-cover mx-auto mb-2 border"
+    style="display:none;">
+
+  <label class="block text-xs font-semibold mb-2">
+    Student Photo URL
+  </label>
+
+  <input
+    type="url"
+    id="edit-student-photo-url"
+    placeholder="Paste Google Drive image URL"
+    class="hmc-input"
+  >
+
+  <p class="text-xs mt-1" style="color:var(--hmc-ink-muted);">
+    Paste a Google Drive sharing link.
+  </p>
+</div>
 
       <!-- Personal Information -->
       <h4 class="font-bold text-sm pt-2">Personal Information</h4>
@@ -1626,7 +1637,27 @@
     });
   }
 
-  function openEditStudentModal(s) {
+  function getStudentPhotoUrl(url) {
+  if (!url) return "";
+
+  const match = url.match(
+    /drive\.google\.com\/file\/d\/([^/]+)/
+  );
+
+  if (match) {
+    return `https://drive.google.com/uc?export=view&id=${match[1]}`;
+  }
+
+  const openMatch = url.match(/[?&]id=([^&]+)/);
+
+  if (url.includes("drive.google.com") && openMatch) {
+    return `https://drive.google.com/uc?export=view&id=${openMatch[1]}`;
+  }
+
+  return url;
+}
+
+function openEditStudentModal(s) {
   document.getElementById("edit-student-uid").value = s.id;
 
   const fields = {
@@ -1650,97 +1681,79 @@
     document.getElementById(id).value = value ?? "";
   });
 
-  const preview = document.getElementById("edit-student-photo-preview");
   const photoUrl = s.photoURL || s.photoUrl || "";
+  const photoInput = document.getElementById("edit-student-photo-url");
+  const preview = document.getElementById("edit-student-photo-preview");
 
-  preview.src = photoUrl ? sanitizeUrl(photoUrl) : "";
+  photoInput.value = photoUrl;
+
+  preview.src = photoUrl ? getStudentPhotoUrl(photoUrl) : "";
   preview.style.display = photoUrl ? "block" : "none";
 
-  document.getElementById("edit-student-photo").value = "";
   document.getElementById("edit-student-modal").classList.remove("hidden");
 }
 
-document.getElementById("edit-student-photo").addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  const preview = document.getElementById("edit-student-photo-preview");
+// Photo URL preview
+document.getElementById("edit-student-photo-url")
+  .addEventListener("input", (e) => {
+    const url = getStudentPhotoUrl(e.target.value.trim());
+    const preview = document.getElementById("edit-student-photo-preview");
 
-  if (!file) return;
+    preview.src = url;
+    preview.style.display = url ? "block" : "none";
+  });
 
-  if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
-    e.target.value = "";
-    showToast("Select a valid image smaller than 5 MB.", "error");
-    return;
-  }
+document.getElementById("editStudentForm")
+  .addEventListener("submit", async (e) => {
+    e.preventDefault();
 
-  preview.src = URL.createObjectURL(file);
-  preview.style.display = "block";
-});
+    const uid = document.getElementById("edit-student-uid").value;
+    const name = document.getElementById("edit-student-name").value.trim();
 
-document.getElementById("editStudentForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
+    if (!uid || !name) return;
 
-  const uid = document.getElementById("edit-student-uid").value;
-  const name = document.getElementById("edit-student-name").value.trim();
+    const submitBtn = e.submitter;
+    if (submitBtn) submitBtn.disabled = true;
 
-  if (!uid || !name) return;
+    try {
+      const photoURL = document.getElementById(
+        "edit-student-photo-url"
+      ).value.trim();
 
-  const submitBtn = e.submitter;
-  if (submitBtn) submitBtn.disabled = true;
+      const profile = {
+        name,
+        admissionNumber: document.getElementById("edit-student-admission").value.trim(),
+        dob: document.getElementById("edit-student-dob").value,
+        gender: document.getElementById("edit-student-gender").value,
+        address: document.getElementById("edit-student-address").value.trim(),
+        email: document.getElementById("edit-student-email").value.trim().toLowerCase(),
+        phone: document.getElementById("edit-student-phone").value.trim(),
+        course: document.getElementById("edit-student-course").value.trim(),
+        department: document.getElementById("edit-student-department").value.trim(),
+        semester: document.getElementById("edit-student-semester").value.trim(),
+        admissionYear: document.getElementById("edit-student-year").value,
+        collegeName: document.getElementById("edit-student-college").value.trim(),
+        abcId: document.getElementById("edit-student-abc").value.trim(),
+        photoURL,
+        displayOrder: Number(
+          document.getElementById("edit-student-order").value
+        ) || 9999,
+        updatedAt: new Date().toISOString()
+      };
 
-  try {
-    const profile = {
-      name,
-      admissionNumber: document.getElementById("edit-student-admission").value.trim(),
-      dob: document.getElementById("edit-student-dob").value,
-      gender: document.getElementById("edit-student-gender").value,
-      address: document.getElementById("edit-student-address").value.trim(),
-      email: document.getElementById("edit-student-email").value.trim().toLowerCase(),
-      phone: document.getElementById("edit-student-phone").value.trim(),
-      course: document.getElementById("edit-student-course").value.trim(),
-      department: document.getElementById("edit-student-department").value.trim(),
-      semester: document.getElementById("edit-student-semester").value.trim(),
-      admissionYear: document.getElementById("edit-student-year").value,
-      collegeName: document.getElementById("edit-student-college").value.trim(),
-      abcId: document.getElementById("edit-student-abc").value.trim(),
-      displayOrder: Number(document.getElementById("edit-student-order").value) || 9999,
-      updatedAt: new Date().toISOString()
-    };
+      await updateDoc(doc(db, "users", uid), profile);
 
-    const photoFile = document.getElementById("edit-student-photo").files[0];
+      closeModal("edit-student-modal");
+      logActivity(`Updated profile for "${name}"`);
+      showToast("Student profile updated successfully!", "success");
 
-    if (photoFile) {
-      const extension = photoFile.name.split(".").pop().toLowerCase();
-      const allowed = ["jpg", "jpeg", "png", "webp"];
-
-      if (!allowed.includes(extension)) {
-        throw new Error("Only JPG, PNG and WebP photos are allowed.");
-      }
-
-      const photoRef = storageRef(
-        storage,
-        `student-photos/${uid}/profile-${Date.now()}.${extension}`
-      );
-
-      await uploadBytes(photoRef, photoFile, {
-        contentType: photoFile.type
-      });
-
-      profile.photoURL = await getDownloadURL(photoRef);
+    } catch (err) {
+      console.error("Student profile update error:", err);
+      showToast("Error: " + err.message, "error");
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
-
-    await updateDoc(doc(db, "users", uid), profile);
-
-    closeModal("edit-student-modal");
-    logActivity(`Updated profile for "${name}"`);
-    showToast("Student profile updated successfully!", "success");
-
-  } catch (err) {
-    console.error("Student profile update error:", err);
-    showToast("Error: " + err.message, "error");
-  } finally {
-    if (submitBtn) submitBtn.disabled = false;
-  }
-});
+  });
 
   async function approveStudent(s) {
     try {

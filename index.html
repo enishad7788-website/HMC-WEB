@@ -265,7 +265,8 @@
       </div>
     </div>
     <nav class="flex-1 overflow-y-auto p-3 space-y-1" aria-label="Student portal navigation">
-      <button type="button" class="portal-nav-link active" data-nav="home-section"><i class="fa-solid fa-house"></i> Overview</button>
+      <button type="button" class="portal-nav-link active" data-nav="home-section"><i class="fa-solid fa-house"></i> Home</button>
+      <button type="button" class="portal-nav-link" data-nav="overview-section"><i class="fa-solid fa-table-columns"></i> Overview</button>
       <button type="button" class="portal-nav-link" data-nav="academics-section"><i class="fa-solid fa-graduation-cap"></i> Academics</button>
       <button type="button" class="portal-nav-link" data-nav="attendance-section"><i class="fa-solid fa-calendar-check"></i> Attendance</button>
       <button type="button" class="portal-nav-link" data-nav="resources-section"><i class="fa-solid fa-book-open"></i> Resources</button>
@@ -393,83 +394,6 @@
         </div>
       </div>
 
-      <!-- Personal overview retained from the student dashboard -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="hmc-card p-5 lg:col-span-2">
-          <div class="flex items-start justify-between gap-3 mb-4">
-            <div>
-              <h2 class="text-sm font-bold" style="color:var(--hmc-ink);">My Attendance</h2>
-              <p class="text-xs mt-0.5" style="color:var(--hmc-ink-muted);">Your personal record from the attendance register</p>
-            </div>
-            <span id="dash-att-badge" class="hmc-badge hmc-badge-neutral">No Data</span>
-          </div>
-          <div id="dash-att-loading" class="flex items-center gap-4">
-            <div class="hmc-skeleton w-24 h-24 rounded-full flex-shrink-0"></div>
-            <div class="flex-1 space-y-2.5">
-              <div class="hmc-skeleton h-4 w-2/3"></div>
-              <div class="hmc-skeleton h-3 w-full"></div>
-              <div class="hmc-skeleton h-3 w-1/2"></div>
-            </div>
-          </div>
-          <div id="dash-att-content" class="hidden flex flex-col sm:flex-row items-center gap-5">
-            <div class="relative w-28 h-28 flex-shrink-0">
-              <svg class="w-28 h-28 -rotate-90" viewBox="0 0 100 100" aria-label="Attendance percentage">
-                <circle class="ring-track" cx="50" cy="50" r="42" fill="none" stroke-width="9"></circle>
-                <circle id="dash-att-ring" class="ring-progress" cx="50" cy="50" r="42" fill="none" stroke-width="9" stroke-linecap="round" stroke="var(--hmc-success)" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span id="dash-att-pct" class="text-xl font-extrabold tabular-nums" style="color:var(--hmc-ink);">0%</span>
-                <span class="text-[10px] font-semibold uppercase tracking-wide" style="color:var(--hmc-ink-muted);">Present</span>
-              </div>
-            </div>
-            <div class="flex-1 w-full min-w-0">
-              <div class="grid grid-cols-3 gap-2.5 mb-3">
-                <div class="rounded-xl p-3 text-center" style="background:var(--hmc-surface-alt);border:1px solid var(--hmc-border);">
-                  <div id="dash-att-total" class="text-lg font-extrabold tabular-nums" style="color:var(--hmc-ink);">0</div>
-                  <div class="text-[10px] font-semibold uppercase" style="color:var(--hmc-ink-muted);">Total</div>
-                </div>
-                <div class="rounded-xl p-3 text-center" style="background:var(--hmc-surface-alt);border:1px solid var(--hmc-border);">
-                  <div id="dash-att-attended" class="text-lg font-extrabold tabular-nums" style="color:var(--hmc-success);">0</div>
-                  <div class="text-[10px] font-semibold uppercase" style="color:var(--hmc-ink-muted);">Attended</div>
-                </div>
-                <div class="rounded-xl p-3 text-center" style="background:var(--hmc-surface-alt);border:1px solid var(--hmc-border);">
-                  <div id="dash-att-missed" class="text-lg font-extrabold tabular-nums" style="color:var(--hmc-danger);">0</div>
-                  <div class="text-[10px] font-semibold uppercase" style="color:var(--hmc-ink-muted);">Missed</div>
-                </div>
-              </div>
-              <p id="dash-att-tip" class="text-xs leading-relaxed" style="color:var(--hmc-ink-secondary);"></p>
-            </div>
-          </div>
-          <div id="dash-att-empty" class="hidden text-center py-6">
-            <div class="hmc-empty-icon mx-auto"><i class="fa-regular fa-calendar-xmark"></i></div>
-            <p class="text-sm font-semibold" style="color:var(--hmc-ink);">No attendance record yet</p>
-            <p class="text-xs mt-1" style="color:var(--hmc-ink-muted);">Your personal attendance will appear here when added by an administrator.</p>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <button type="button" data-nav="academics-section" class="hmc-card hmc-card-interactive p-4 text-left cursor-pointer">
-            <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style="background:var(--hmc-primary-soft);color:var(--hmc-primary);"><i class="fa-solid fa-graduation-cap text-sm"></i></div>
-            <div id="dash-count-exam" class="text-2xl font-extrabold tabular-nums" style="color:var(--hmc-ink);">—</div>
-            <div class="text-[11px] font-semibold mt-0.5" style="color:var(--hmc-ink-muted);">Exam Results</div>
-          </button>
-          <button type="button" data-nav="academics-section" class="hmc-card hmc-card-interactive p-4 text-left cursor-pointer">
-            <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style="background:var(--hmc-warning-bg);color:var(--hmc-warning);"><i class="fa-solid fa-file-invoice text-sm"></i></div>
-            <div id="dash-count-supp" class="text-2xl font-extrabold tabular-nums" style="color:var(--hmc-ink);">—</div>
-            <div class="text-[11px] font-semibold mt-0.5" style="color:var(--hmc-ink-muted);">Supp. Results</div>
-          </button>
-          <button type="button" data-nav="academics-section" class="hmc-card hmc-card-interactive p-4 text-left cursor-pointer">
-            <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style="background:var(--hmc-info-bg);color:var(--hmc-info);"><i class="fa-solid fa-clipboard-check text-sm"></i></div>
-            <div id="dash-count-internal" class="text-2xl font-extrabold tabular-nums" style="color:var(--hmc-ink);">—</div>
-            <div class="text-[11px] font-semibold mt-0.5" style="color:var(--hmc-ink-muted);">Internal Marks</div>
-          </button>
-          <button type="button" data-nav="academics-section" class="hmc-card hmc-card-interactive p-4 text-left cursor-pointer">
-            <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style="background:var(--hmc-success-bg);color:var(--hmc-success);"><i class="fa-solid fa-id-card text-sm"></i></div>
-            <div id="dash-count-hall" class="text-2xl font-extrabold tabular-nums" style="color:var(--hmc-ink);">—</div>
-            <div class="text-[11px] font-semibold mt-0.5" style="color:var(--hmc-ink-muted);">Hall Tickets</div>
-          </button>
-        </div>
-      </div>
-
       <!-- Quick Access Grid (3-col phone, 4-col tablet/desktop) -->
       <div>
         <div class="flex items-center justify-between mb-3">
@@ -580,6 +504,89 @@
               <i class="fa-regular fa-envelope text-sm"></i>
             </a>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="overview-section" class="section space-y-6">
+      <div>
+        <h1 class="text-2xl font-extrabold" style="color:var(--hmc-ink);">Dashboard Overview</h1>
+        <p class="text-sm mt-1" style="color:var(--hmc-ink-muted);">A summary of your attendance and academic records.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="hmc-card p-5 lg:col-span-2">
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-sm font-bold" style="color:var(--hmc-ink);">My Attendance</h2>
+              <p class="text-xs mt-0.5" style="color:var(--hmc-ink-muted);">Your personal record from the attendance register</p>
+            </div>
+            <span id="dash-att-badge" class="hmc-badge hmc-badge-neutral">No Data</span>
+          </div>
+          <div id="dash-att-loading" class="flex items-center gap-4">
+            <div class="hmc-skeleton w-24 h-24 rounded-full flex-shrink-0"></div>
+            <div class="flex-1 space-y-2.5">
+              <div class="hmc-skeleton h-4 w-2/3"></div>
+              <div class="hmc-skeleton h-3 w-full"></div>
+              <div class="hmc-skeleton h-3 w-1/2"></div>
+            </div>
+          </div>
+          <div id="dash-att-content" class="hidden flex flex-col sm:flex-row items-center gap-5">
+            <div class="relative w-28 h-28 flex-shrink-0">
+              <svg class="w-28 h-28 -rotate-90" viewBox="0 0 100 100" aria-label="Attendance percentage">
+                <circle class="ring-track" cx="50" cy="50" r="42" fill="none" stroke-width="9"></circle>
+                <circle id="dash-att-ring" class="ring-progress" cx="50" cy="50" r="42" fill="none" stroke-width="9" stroke-linecap="round" stroke="var(--hmc-success)" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="dash-att-pct" class="text-xl font-extrabold tabular-nums" style="color:var(--hmc-ink);">0%</span>
+                <span class="text-[10px] font-semibold uppercase tracking-wide" style="color:var(--hmc-ink-muted);">Present</span>
+              </div>
+            </div>
+            <div class="flex-1 w-full min-w-0">
+              <div class="grid grid-cols-3 gap-2.5 mb-3">
+                <div class="rounded-xl p-3 text-center" style="background:var(--hmc-surface-alt);border:1px solid var(--hmc-border);">
+                  <div id="dash-att-total" class="text-lg font-extrabold tabular-nums" style="color:var(--hmc-ink);">0</div>
+                  <div class="text-[10px] font-semibold uppercase" style="color:var(--hmc-ink-muted);">Total</div>
+                </div>
+                <div class="rounded-xl p-3 text-center" style="background:var(--hmc-surface-alt);border:1px solid var(--hmc-border);">
+                  <div id="dash-att-attended" class="text-lg font-extrabold tabular-nums" style="color:var(--hmc-success);">0</div>
+                  <div class="text-[10px] font-semibold uppercase" style="color:var(--hmc-ink-muted);">Attended</div>
+                </div>
+                <div class="rounded-xl p-3 text-center" style="background:var(--hmc-surface-alt);border:1px solid var(--hmc-border);">
+                  <div id="dash-att-missed" class="text-lg font-extrabold tabular-nums" style="color:var(--hmc-danger);">0</div>
+                  <div class="text-[10px] font-semibold uppercase" style="color:var(--hmc-ink-muted);">Missed</div>
+                </div>
+              </div>
+              <p id="dash-att-tip" class="text-xs leading-relaxed" style="color:var(--hmc-ink-secondary);"></p>
+            </div>
+          </div>
+          <div id="dash-att-empty" class="hidden text-center py-6">
+            <div class="hmc-empty-icon mx-auto"><i class="fa-regular fa-calendar-xmark"></i></div>
+            <p class="text-sm font-semibold" style="color:var(--hmc-ink);">No attendance record yet</p>
+            <p class="text-xs mt-1" style="color:var(--hmc-ink-muted);">Your personal attendance will appear here when added by an administrator.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" data-nav="academics-section" class="hmc-card hmc-card-interactive p-4 text-left cursor-pointer">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style="background:var(--hmc-primary-soft);color:var(--hmc-primary);"><i class="fa-solid fa-graduation-cap text-sm"></i></div>
+            <div id="dash-count-exam" class="text-2xl font-extrabold tabular-nums" style="color:var(--hmc-ink);">—</div>
+            <div class="text-[11px] font-semibold mt-0.5" style="color:var(--hmc-ink-muted);">Exam Results</div>
+          </button>
+          <button type="button" data-nav="academics-section" class="hmc-card hmc-card-interactive p-4 text-left cursor-pointer">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style="background:var(--hmc-warning-bg);color:var(--hmc-warning);"><i class="fa-solid fa-file-invoice text-sm"></i></div>
+            <div id="dash-count-supp" class="text-2xl font-extrabold tabular-nums" style="color:var(--hmc-ink);">—</div>
+            <div class="text-[11px] font-semibold mt-0.5" style="color:var(--hmc-ink-muted);">Supp. Results</div>
+          </button>
+          <button type="button" data-nav="academics-section" class="hmc-card hmc-card-interactive p-4 text-left cursor-pointer">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style="background:var(--hmc-info-bg);color:var(--hmc-info);"><i class="fa-solid fa-clipboard-check text-sm"></i></div>
+            <div id="dash-count-internal" class="text-2xl font-extrabold tabular-nums" style="color:var(--hmc-ink);">—</div>
+            <div class="text-[11px] font-semibold mt-0.5" style="color:var(--hmc-ink-muted);">Internal Marks</div>
+          </button>
+          <button type="button" data-nav="academics-section" class="hmc-card hmc-card-interactive p-4 text-left cursor-pointer">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style="background:var(--hmc-success-bg);color:var(--hmc-success);"><i class="fa-solid fa-id-card text-sm"></i></div>
+            <div id="dash-count-hall" class="text-2xl font-extrabold tabular-nums" style="color:var(--hmc-ink);">—</div>
+            <div class="text-[11px] font-semibold mt-0.5" style="color:var(--hmc-ink-muted);">Hall Tickets</div>
+          </button>
         </div>
       </div>
     </section>
@@ -895,7 +902,8 @@
       <button type="button" id="closePortalDrawerBtn" class="hmc-btn-icon" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <nav id="portal-drawer-nav" class="flex-1 overflow-y-auto p-3 space-y-1" aria-label="Portal menu">
-      <button type="button" class="portal-nav-link active" data-nav="home-section"><i class="fa-solid fa-house"></i> Overview</button>
+      <button type="button" class="portal-nav-link active" data-nav="home-section"><i class="fa-solid fa-house"></i> Home</button>
+      <button type="button" class="portal-nav-link" data-nav="overview-section"><i class="fa-solid fa-table-columns"></i> Overview</button>
       <button type="button" class="portal-nav-link" data-nav="academics-section"><i class="fa-solid fa-graduation-cap"></i> Academics</button>
       <button type="button" class="portal-nav-link" data-nav="attendance-section"><i class="fa-solid fa-calendar-check"></i> Attendance</button>
       <button type="button" class="portal-nav-link" data-nav="resources-section"><i class="fa-solid fa-book-open"></i> Resources</button>
@@ -1023,9 +1031,9 @@
     <i class="fa-solid fa-house"></i>
     <span>Home</span>
   </button>
-  <button type="button" data-nav="academics-section" class="hmc-bottom-nav-item">
-    <i class="fa-solid fa-graduation-cap"></i>
-    <span>Academics</span>
+  <button type="button" data-nav="overview-section" class="hmc-bottom-nav-item">
+    <i class="fa-solid fa-table-columns"></i>
+    <span>Overview</span>
   </button>
   <button type="button" id="nav-attendance" data-nav="attendance-section" class="hmc-bottom-nav-item">
     <i class="fa-solid fa-calendar-check"></i>
@@ -1071,7 +1079,8 @@
   const db = getFirestore(app);
 
   const sectionTitles = {
-    "home-section": "HMC 24-27",
+    "home-section": "Home",
+    "overview-section": "Dashboard Overview",
     "academics-section": "My Academics",
     "resources-section": "Study Resources",
     "announcements-section": "Notice Board",
@@ -2212,7 +2221,7 @@ setIdText("id-abc", userData.abcId);
     if (hash && sectionTitles[hash] && hash !== "home-section") {
       showSection(hash, sectionTitles[hash], null, false);
     } else {
-      syncNavHighlight("home-section");
+      showSection("home-section", sectionTitles["home-section"], null, false);
     }
   }
 

@@ -278,6 +278,13 @@
         <a href="https://hmcmanjeri.embase.in/" target="_blank" rel="noopener noreferrer" class="portal-nav-link"><i class="fa-solid fa-database"></i> Embase</a>
         <a href="https://student.uoc.ac.in/" target="_blank" rel="noopener noreferrer" class="portal-nav-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> UoC Student Portal</a>
       </div>
+      <div id="desktop-search-slot" class="pt-4 mt-4" style="border-top:1px solid var(--hmc-border);">
+        <div id="portal-search-control" class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
+          <input type="text" id="search-input" aria-label="Search Home services" placeholder="Search Home services…"
+                 class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/95 dark:bg-slate-900/90 text-slate-900 dark:text-white placeholder-slate-400 text-sm border-0 focus:outline-none focus:ring-2 focus:ring-blue-300" style="min-height:44px; font-size:16px;">
+        </div>
+      </div>
     </nav>
     <div class="p-3" style="border-top:1px solid var(--hmc-border);">
       <div class="flex items-center gap-2.5 p-2.5 rounded-xl mb-2" style="background:var(--hmc-surface-alt);">
@@ -384,14 +391,6 @@
           </div>
         </div>
 
-        <!-- Search inside Hero -->
-        <div class="relative z-10 mt-5 flex flex-col sm:flex-row gap-2.5">
-          <div class="relative flex-1">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
-            <input type="text" id="search-input" placeholder="Find a portal service…"
-                   class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/95 dark:bg-slate-900/90 text-slate-900 dark:text-white placeholder-slate-400 text-sm border-0 focus:outline-none focus:ring-2 focus:ring-blue-300" style="min-height:44px; font-size:16px;">
-          </div>
-        </div>
       </div>
 
       <!-- Quick Access Grid (3-col phone, 4-col tablet/desktop) -->
@@ -915,6 +914,7 @@
         <a href="https://hmcmanjeri.embase.in/" target="_blank" rel="noopener noreferrer" class="portal-nav-link"><i class="fa-solid fa-database"></i> Embase</a>
         <a href="https://student.uoc.ac.in/" target="_blank" rel="noopener noreferrer" class="portal-nav-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> UoC Student Portal</a>
       </div>
+      <div id="drawer-search-slot" class="pt-4 mt-4" style="border-top:1px solid var(--hmc-border);"></div>
     </nav>
     <div class="p-3" style="border-top:1px solid var(--hmc-border);">
       <button type="button" id="drawer-logout-btn" class="hmc-btn hmc-btn-danger w-full"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
@@ -1158,6 +1158,20 @@
 
   const portalDrawer = document.getElementById("portal-drawer");
   const drawerPanel = document.getElementById("portal-drawer-panel");
+  const portalSearchControl = document.getElementById("portal-search-control");
+  const desktopSearchSlot = document.getElementById("desktop-search-slot");
+  const drawerSearchSlot = document.getElementById("drawer-search-slot");
+  function placePortalSearch() {
+    const target = window.matchMedia("(min-width: 1024px)").matches
+      ? desktopSearchSlot
+      : drawerSearchSlot;
+    if (target && portalSearchControl?.parentElement !== target) {
+      target.appendChild(portalSearchControl);
+    }
+  }
+  placePortalSearch();
+  window.addEventListener("resize", placePortalSearch);
+
   const drawerTriggers = [
     document.getElementById("headerMenuBtn"),
     document.getElementById("bottomMenuBtn")
